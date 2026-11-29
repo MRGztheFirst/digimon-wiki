@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Logo, Wordmark } from "./logo";
+import { OwnerLinks } from "./owner-links";
 import { useI18n, useSitePathname } from "@/i18n/client";
 
 export function SiteFooter() {
@@ -17,7 +18,7 @@ export function SiteFooter() {
             <Wordmark />
           </div>
           <p className="max-w-xs text-sm leading-relaxed text-muted">
-            {t("Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation; este projeto não é afiliado a elas.")}
+            <OwnerLinks text={t("Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation. Este projeto não é afiliado a elas.")} />
           </p>
         </div>
         <FooterCol title={t("Explorar")} links={[["/digimon", t("Enciclopédia")], ["/linhas", t("Linhas evolutivas")], ["/universos", t("Digimon por Universo")], ["/vantagens", t("Vantagens em batalha")], ["/curiosidades", t("Curiosidades")]]} />

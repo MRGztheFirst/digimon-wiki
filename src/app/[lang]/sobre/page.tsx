@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, Code, Database, GitBranch, Heart, L
 import { db } from "@/lib/db";
 import { Container, PageHeader } from "@/components/ui";
 import { DigimonAvatar } from "@/components/digimon-avatar";
+import { OwnerLinks } from "@/components/owner-links";
 import { getI18n, localeFromParams } from "@/i18n/server";
 
 const REPO = "https://github.com/MRGztheFirst/digimon-wiki";
@@ -170,7 +171,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
 
             <div className="card reveal space-y-2 border-dashed p-5">
               <div className="flex items-center gap-2 text-sm font-semibold"><Scale size={16} className="text-muted" />{t("Aviso legal")}</div>
-              <p className="text-sm leading-relaxed text-muted">{t("Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation; este projeto não é afiliado a elas.")}</p>
+              <p className="text-sm leading-relaxed text-muted"><OwnerLinks text={t("Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation. Este projeto não é afiliado a elas.")} /></p>
             </div>
           </aside>
         </div>

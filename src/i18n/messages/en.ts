@@ -102,7 +102,7 @@ const en: Record<string, string> = {
   "Em revisão": "Under review",
   "Enciclopédia": "Encyclopedia",
   "Enciclopédia de Digimon com linhas evolutivas interativas, diferenças entre jogos e mídias, pesquisa avançada e comparador.": "Digimon encyclopedia with interactive evolution lines, differences between games and media, advanced search and a comparison tool.",
-  "Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation; este projeto não é afiliado a elas.": "Fan-made encyclopedia. Digimon, their names and artwork are property of Bandai Namco and Toei Animation; this project is not affiliated with them.",
+  "Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation. Este projeto não é afiliado a elas.": "Fan-made encyclopedia. Digimon, their names and artwork are property of Bandai Namco and Toei Animation. This project is not affiliated with them.",
   "Enciclopédia — busca avançada": "Encyclopedia — advanced search",
   "Entre jogos": "Across games",
   "Escolha qualquer Digimon para ver sua árvore completa: evoluções anteriores, posteriores, ramificações, DNA, Armor, Spirit, Burst Mode, X-Antibody e outras formas especiais.": "Pick any Digimon to see its full tree: previous and next evolutions, branches, DNA, Armor, Spirit, Burst Mode, X-Antibody and other special forms.",

@@ -102,7 +102,7 @@ const ja: Record<string, string> = {
   "Em revisão": "レビュー中",
   "Enciclopédia": "図鑑",
   "Enciclopédia de Digimon com linhas evolutivas interativas, diferenças entre jogos e mídias, pesquisa avançada e comparador.": "インタラクティブな進化ツリー、作品ごとの違い、詳細検索、比較機能を備えたデジモン図鑑。",
-  "Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation; este projeto não é afiliado a elas.": "ファンによる非公式の図鑑。デジモンおよびその名称・イラストの権利はバンダイナムコと東映アニメーションに帰属する。本プロジェクトは両社とは無関係である。",
+  "Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation. Este projeto não é afiliado a elas.": "ファンによる非公式の図鑑。デジモンおよびその名称・イラストの権利はバンダイナムコと東映アニメーションに帰属する。本プロジェクトは両社とは無関係である。",
   "Enciclopédia — busca avançada": "図鑑 — 詳細検索",
   "Entre jogos": "ゲーム間",
   "Escolha qualquer Digimon para ver sua árvore completa: evoluções anteriores, posteriores, ramificações, DNA, Armor, Spirit, Burst Mode, X-Antibody e outras formas especiais.": "デジモンを選ぶと、進化前・進化後・分岐、ジョグレス、アーマー、スピリット、バーストモード、X抗体などの特殊形態を含む進化ツリー全体を表示する。",
