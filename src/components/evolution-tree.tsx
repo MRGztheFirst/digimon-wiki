@@ -10,6 +10,7 @@ import { EVOLUTION_KINDS, MEDIA_KINDS, MEDIA_KIND_KEYS, evoKindOf, mediaKindOf }
 import { DigimonAvatar } from "./digimon-avatar";
 import { MediaPicker, type MediaChoice } from "./media-picker";
 import { AttributeIcon } from "./icons";
+import { Dw1Card } from "./dw1-requirements";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/client";
 
@@ -702,8 +703,10 @@ function ContextList({ contexts }: { contexts: GEdge["contexts"] }) {
                 </div>
                 {c.requirements && (
                   <div className="mt-1 text-xs">
-                    <span className="text-muted">{t("Requisitos:")} </span>
-                    {c.requirements}
+                    {c.dw1 ? <Dw1Card b={c.dw1} /> : <><span className="text-muted">{t("Requisitos:")} </span>{c.requirements}</>}
+                    {c.source?.url && (
+                      <a href={c.source.url} target="_blank" rel="noreferrer" className="mt-1 block text-[11px] text-accent hover:underline">{t("Fonte:")} {c.source.title}</a>
+                    )}
                   </div>
                 )}
                 {c.notes && <div className="mt-1 text-xs text-muted">{c.notes}</div>}

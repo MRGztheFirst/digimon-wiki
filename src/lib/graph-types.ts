@@ -1,3 +1,5 @@
+import type { Dw1Breakdown } from "./dw1";
+
 export type GSource = { title: string; url: string | null } | null;
 
 export type GNode = {
@@ -25,6 +27,7 @@ export type GContext = {
   notes: string | null;
   status: string;
   source: GSource;
+  dw1: Dw1Breakdown | null;
 };
 
 export type GEdge = {

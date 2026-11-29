@@ -32,7 +32,7 @@ export const evolutions: EvoSeed[] = [
   { from: "agumon", to: "monochromon", status: "media", ctx: [[DW]] },
   { from: "agumon", to: "geogreymon", status: "media", notes: "Linha do Agumon de Masaru Daimon.", ctx: [[DS]] },
   { from: "agumon", to: "wargreymon", kind: "warp", status: "media", notes: "Warp Digivolution com o poder dos Brasões, na reta final de Adventure.", ctx: [[ADV]] },
-  { from: "greymon", to: "metalgreymon", status: "official", notes: "No V-Pet Digital Monster Ver.1, o resultado é a variante Vírus de MetalGreymon.", ctx: [[V1, null, "Resulta na variante Vírus."], [DW], [ADV, "Brasão da Coragem"], [CS], [HM], [NO]] },
+  { from: "greymon", to: "metalgreymon", status: "official", notes: "No V-Pet Digital Monster Ver.1, o resultado é a variante Vírus de MetalGreymon.", ctx: [[V1, null, "Resulta na variante Vírus."], [ADV, "Brasão da Coragem"], [CS], [HM], [NO]] },
   { from: "greymon", to: "skullgreymon", kind: "dark", status: "media", notes: "No anime, ocorre quando a evolução é forçada de forma errada.", ctx: [[ADV]] },
   { from: "metalgreymon", to: "wargreymon", status: "official", ctx: [[ADV], [CS], [HM], [NO]] },
   { from: "wargreymon", to: "omegamon", kind: "dna", status: "official", partners: ["metalgarurumon"],
@@ -45,7 +45,7 @@ export const evolutions: EvoSeed[] = [
   { from: "shinegreymon", to: "shinegreymon-burst-mode", kind: "burst", status: "media", ctx: [[DS]] },
 
   { from: "punimon", to: "tsunomon", status: "official", ctx: [[DW]] },
-  { from: "tsunomon", to: "gabumon", status: "official", ctx: [[DW], [ADV]] },
+  { from: "tsunomon", to: "gabumon", status: "official", ctx: [[ADV]] },
   { from: "gabumon", to: "garurumon", status: "official", ctx: [[DW], [ADV], [CS], [HM]] },
   { from: "garurumon", to: "weregarurumon", status: "official", ctx: [[ADV, "Brasão da Amizade"], [CS], [HM]] },
   { from: "weregarurumon", to: "metalgarurumon", status: "official", ctx: [[ADV], [CS], [HM]] },

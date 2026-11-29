@@ -11,6 +11,8 @@ import { MEDIA_ICONS } from "@/components/media-timeline";
 import { EVOLUTION_KINDS, FEATURE_CATEGORIES, MEDIA_KINDS, evoKindOf, mediaKindOf, type FeatureCategory } from "@/lib/constants";
 import { cn, yearRange } from "@/lib/utils";
 import { getI18n, localeFromParams } from "@/i18n/server";
+import { DW1_MEDIA, dw1Breakdown } from "@/lib/dw1";
+import { Dw1Table } from "@/components/dw1-requirements";
 
 export function generateStaticParams() {
   return [];
@@ -36,6 +38,39 @@ const EVO_LIMIT = 300;
 const FACES = 5;
 
 const delay = (ms: number): React.CSSProperties => ({ animationDelay: `${ms}ms` });
+
+function FeatureBody({ text }: { text: string }) {
+  const lines = text.split("\n");
+  const blocks: (string | string[])[] = [];
+  for (const line of lines) {
+    const item = line.match(/^- (.*)$/)?.[1];
+    const last = blocks[blocks.length - 1];
+    if (item === undefined) blocks.push(line);
+    else if (Array.isArray(last)) last.push(item);
+    else blocks.push([item]);
+  }
+  return (
+    <div className="mt-1 space-y-2 text-sm text-muted">
+      {blocks.map((b, i) =>
+        Array.isArray(b) ? (
+          <ul key={i} className="space-y-1.5">
+            {b.map((item) => {
+              const [head, ...rest] = item.split(" — ");
+              return (
+                <li key={item} className="flex gap-2">
+                  <span className="mt-[0.55rem] h-1 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                  <span>{rest.length ? <><span className="font-medium text-fg/90">{head}</span> — {rest.join(" — ")}</> : item}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p key={i}>{b}</p>
+        ),
+      )}
+    </div>
+  );
+}
 
 export default async function MediaPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { slug } = await params;
@@ -203,7 +238,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                     {m.features.filter((f) => f.category === cat).map((f) => (
                       <li key={f.id}>
                         <h4 className="font-semibold">{td(f.title)}</h4>
-                        <p className="mt-1 text-sm text-muted">{td(f.body)}</p>
+                        <FeatureBody text={td(f.body)} />
                         {f.source?.url && <a href={f.source.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-accent hover:underline">{t("Fonte:")} {f.source.title}</a>}
                       </li>
                     ))}
@@ -236,7 +271,14 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
               {more && <input type="checkbox" id="evo-more" className="peer sr-only" />}
               <ol className="card divide-y divide-line/70 px-4 sm:px-5">
                 {shownGroups.map((g, i) => {
-                  const notes = g.items.filter((c) => c.requirements || c.notes);
+                  const guide = m.slug === DW1_MEDIA
+                    ? g.items.flatMap((c) => {
+                        const b = dw1Breakdown(c.evolution.from.name, c.evolution.to.name, c.requirements, locale);
+                        return b ? [{ id: c.id, name: c.evolution.to.name, b }] : [];
+                      })
+                    : [];
+                  const inTable = new Set(guide.map((r) => r.id));
+                  const notes = g.items.filter((c) => (c.requirements && !inTable.has(c.id)) || c.notes);
                   return (
                     <li key={g.from.id} className={cn("reveal gap-x-4 gap-y-2.5 py-3.5 sm:grid-cols-[13rem_1rem_minmax(0,1fr)] sm:items-start", more && i >= GROUP_PREVIEW ? "hidden group-has-checked/evo:grid" : "grid")}>
                       <Link href={`/linhas/${g.from.slug}?midia=${m.slug}`} title={t("Ver a linha evolutiva nesta obra")} className="group/from flex min-w-0 items-center gap-3">
@@ -266,9 +308,10 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                             );
                           })}
                         </ul>
+                        {guide.length > 0 && <Dw1Table rows={guide} />}
                         {notes.map((c) => (
                           <p key={c.id} className="mt-2 text-xs text-muted">
-                            <span className="font-medium text-fg/80">{c.evolution.to.name}:</span> {[td(c.requirements), td(c.notes)].filter(Boolean).join(" · ")}
+                            <span className="font-medium text-fg/80">{c.evolution.to.name}:</span> {[!inTable.has(c.id) && td(c.requirements), td(c.notes)].filter(Boolean).join(" · ")}
                           </p>
                         ))}
                       </div>

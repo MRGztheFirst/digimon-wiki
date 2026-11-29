@@ -5,6 +5,7 @@ import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, localeFromAcceptLanguage, make
 import { uiMessages } from "./messages";
 import { translateImported } from "./imported";
 import { translateAttack } from "./attacks";
+import { translateDw1 } from "@/lib/dw1";
 import contentEn from "./content/en.json";
 import contentJa from "./content/ja.json";
 
@@ -39,6 +40,8 @@ export const getI18n = cache(async () => {
     if (!v) return v;
     const out = t(v);
     if (out !== v) return out as T;
+    const dw1 = translateDw1(v, locale);
+    if (dw1 !== v) return dw1 as T;
     const attack = translateAttack(v, locale);
     return (attack !== v ? attack : translateImported(v, locale)) as T;
   };

@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "./db";
 import type { GraphData, GEdge, GNode } from "./graph-types";
 import { getI18n } from "@/i18n/server";
+import { DW1_MEDIA, dw1Breakdown } from "./dw1";
 
 const nodeSelect = {
   id: true,
@@ -14,6 +15,8 @@ const nodeSelect = {
 } as const;
 
 const edgeInclude = {
+  from: { select: { name: true } },
+  to: { select: { name: true } },
   partners: { select: { digimonId: true } },
   source: { select: { title: true, url: true } },
   contexts: {
@@ -32,7 +35,7 @@ function fetchEdges(where: object) {
 
 type I18n = Awaited<ReturnType<typeof getI18n>>;
 
-function toEdge(e: RawEdge, { td, ln }: I18n): GEdge {
+function toEdge(e: RawEdge, { td, ln, locale }: I18n): GEdge {
   return {
     id: e.id,
     from: e.fromId,
@@ -53,6 +56,7 @@ function toEdge(e: RawEdge, { td, ln }: I18n): GEdge {
       notes: td(c.notes),
       status: c.status,
       source: c.source,
+      dw1: c.media.slug === DW1_MEDIA ? dw1Breakdown(e.from.name, e.to.name, c.requirements, locale) : null,
     })),
   };
 }

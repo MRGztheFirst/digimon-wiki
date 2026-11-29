@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { createPrisma } from "./client";
 import { MEDIA_FILE, PAGES_FILE, wikimonTitle, type MediaCache, type PageCache } from "./fetch-wikimon";
 import { importWikimonInfo } from "./import-wikimon-info";
+import { importDw1 } from "./import-dw1";
 
 const prisma = createPrisma();
 
@@ -328,6 +329,7 @@ async function main() {
     }
   }
   for (let i = 0; i < rows.length; i += 2000) await prisma.evolutionContext.createMany({ data: rows.slice(i, i + 2000) });
+  await importDw1(prisma);
 
   const stats = new Map<string, StatRow & { digimonId: number; game: string }>();
   for (const [title, text] of Object.entries(pages.pages)) {

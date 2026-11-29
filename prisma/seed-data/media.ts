@@ -1,3 +1,5 @@
+import { DW1_RULES } from "../../src/lib/dw1";
+
 type Feature = { category: string; title: string; body: string; status?: string };
 type MediaSeed = {
   slug: string; name: string; nameJp?: string; kind: string; year?: number; endYear?: number;
@@ -59,7 +61,7 @@ export const media: MediaSeed[] = [
     stages: ["digiovo", "em-treinamento-1", "em-treinamento-2", "novato", "campeao", "perfeito"],
     features: [
       { category: "evolution-system", title: "Evolução por criação", body: "O parceiro evolui automaticamente quando cumpre condições acumuladas durante a criação. Cada Digimon tem um tempo de vida; ao final, volta a ser um Digiovo e o ciclo recomeça.", status: "media" },
-      { category: "requirements", title: "Condições de evolução", body: "As condições combinam parâmetros como atributos (HP, MP, Ataque, Defesa, Velocidade e Cérebro), peso, erros de cuidado e condições bônus. Os valores exatos variam por espécie.", status: "media" },
+      { category: "requirements", title: "Condições de evolução", body: DW1_RULES, status: "media" },
       { category: "particularity", title: "Sem parceiros Mega", body: "A criação de parceiros vai até o estágio Perfeito.", status: "media" },
       { category: "exclusive-system", title: "Evoluções de \"falha\"", body: "Quando nenhum critério adequado é atingido, o parceiro pode se tornar Digimon como Numemon ou Sukamon.", status: "media" },
     ] },
