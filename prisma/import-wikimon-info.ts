@@ -26,6 +26,14 @@ const ATTRS: Record<string, string> = {
   None: "no-data",
 };
 
+const GROUPS: Record<string, string> = {
+  "Royal Knights": "royal-knights",
+  "Seven Great Demon Lords": "seven-great-demon-lords",
+  "Three Archangels": "three-great-angels",
+  "Warrior Ten": "legendary-warriors",
+  "Dark Masters": "dark-masters",
+};
+
 const norm = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
 const slugify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -156,7 +164,40 @@ export async function importWikimonInfo(prisma: Prisma, pages: PageCache) {
     counts.modes++;
   }
 
+  const groupRows = await prisma.group.findMany({ select: { id: true, slug: true, members: { select: { digimonId: true } } } });
+  const groupBySlug = new Map(groupRows.map((g) => [g.slug, g.id]));
+  const groupMembers = new Map(groupRows.map((g) => [g.id, new Set(g.members.map((m) => m.digimonId))]));
+  const baseOf = new Map((await prisma.digimon.findMany({ select: { id: true, baseId: true } })).map((d) => [d.id, d.baseId]));
+  const nameOf = new Map(all.map((d) => [d.id, d.name]));
+  const listed = new Map<number, Set<number>>();
+  for (const d of all) {
+    const title = wikimonTitle(pages, d.name);
+    const fields = title ? infobox(pages.pages[title] ?? "") : null;
+    if (!fields) continue;
+    for (const g of numbered(fields, "g")) {
+      const id = groupBySlug.get(GROUPS[g] ?? "");
+      if (id) listed.set(id, (listed.get(id) ?? new Set()).add(d.id));
+    }
+  }
+  const addedByGroup = new Map<string, number>();
+  for (const [groupId, ids] of listed) {
+    const current = groupMembers.get(groupId)!;
+    const memberNames = new Set([...ids, ...current].map((id) => nameOf.get(id)));
+    const rows = [...ids].filter((id) => {
+      const base = baseOf.get(id);
+      const name = nameOf.get(id) ?? "";
+      const root = name.split(/ \(|: /)[0];
+      if (current.has(id) || /\(X-Antibody\)/.test(name)) return false;
+      if (base && (ids.has(base) || current.has(base))) return false;
+      return root === name || !memberNames.has(root);
+    });
+    if (!rows.length) continue;
+    await prisma.groupMember.createMany({ data: rows.map((digimonId) => ({ digimonId, groupId })) });
+    addedByGroup.set(groupRows.find((g) => g.id === groupId)!.slug, rows.length);
+  }
+
   console.log(`Nomes arrumados: ${renamed}. Nomes em inglês adicionados: ${counts.names}.`);
+  console.log(`Membros de grupos adicionados: ${[...addedByGroup].map(([g, n]) => `${g} ${n}`).join(", ") || "nenhum"}.`);
   console.log(`Preenchidos pelo Wikimon: ${counts.stages} estágios, ${counts.attributes} atributos, ${counts.families} Digimon com família.`);
   console.log(`Modos ligados à forma base: ${counts.modes}.${unlinked.length ? ` Sem forma base no banco: ${unlinked.join(", ")}.` : ""}`);
   if (unknownFamilies.size) console.log(`Famílias do Wikimon sem cadastro: ${[...unknownFamilies].map(([f, n]) => `${f} (${n})`).join(", ")}.`);
