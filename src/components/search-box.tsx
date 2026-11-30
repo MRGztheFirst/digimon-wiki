@@ -1,6 +1,6 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChartNoAxesColumnIncreasing, Globe, Hexagon, Search, Shield, SlidersHorizontal, Swords, Tags, Users, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { DigimonAvatar } from "./digimon-avatar";
@@ -18,20 +18,27 @@ export type SearchResult = {
   attribute: { name: string; color: string } | null;
 };
 
-export function useDigimonSearch(q: string, locale?: string) {
+export type SearchTerm = { kind: string; href: string; label: string; sub: string; color: string | null };
+
+export function useDigimonSearch(q: string, locale?: string, everything = false) {
   const [results, setResults] = useState<SearchResult[]>([]);
+  const [terms, setTerms] = useState<SearchTerm[]>([]);
   const [loading, setLoading] = useState(false);
   useEffect(() => {
     if (!q.trim()) {
       setResults([]);
+      setTerms([]);
       return;
     }
     const ctrl = new AbortController();
     setLoading(true);
     const t = setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
+      fetch(`/api/search?q=${encodeURIComponent(q)}${everything ? "&all=1&limit=6" : ""}`, { signal: ctrl.signal })
         .then((r) => r.json())
-        .then((j) => setResults(j.results ?? []))
+        .then((j) => {
+          setResults(j.results ?? []);
+          setTerms(j.terms ?? []);
+        })
         .catch(() => {})
         .finally(() => setLoading(false));
     }, 150);
@@ -39,8 +46,8 @@ export function useDigimonSearch(q: string, locale?: string) {
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [q, locale]);
-  return { results, loading };
+  }, [q, locale, everything]);
+  return { results, terms, loading };
 }
 
 type Props = {
@@ -49,17 +56,49 @@ type Props = {
   onPick?: (r: SearchResult) => void;
   autoFocus?: boolean;
   className?: string;
+  menuClassName?: string;
 };
 
-export function SearchBox({ compact, placeholder, onPick, autoFocus, className }: Props) {
+type Option = { href: string; digimon?: SearchResult; term?: SearchTerm };
+
+const TERM_ICONS: Record<string, LucideIcon> = {
+  universo: Globe,
+  estagio: ChartNoAxesColumnIncreasing,
+  atributo: Hexagon,
+  tipo: Tags,
+  familia: Shield,
+  grupo: Users,
+};
+
+function TermIcon({ kind }: { kind: string }) {
+  const Icon = TERM_ICONS[kind] ?? Tags;
+  return (
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[6px] bg-primary/10 text-primary" aria-hidden="true">
+      <Icon size={18} />
+    </span>
+  );
+}
+
+export function SearchBox({ compact, placeholder, onPick, autoFocus, className, menuClassName }: Props) {
   const { locale, t } = useI18n();
   const router = useRouter();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const { results, loading } = useDigimonSearch(q, locale);
+  const everything = !onPick;
+  const { results, terms, loading } = useDigimonSearch(q, locale, everything);
   const listId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
+  const term = q.trim();
+
+  const options: Option[] = [...results.map((d) => ({ href: `/digimon/${d.slug}`, digimon: d })), ...terms.map((x) => ({ href: x.href, term: x }))];
+  const enc = encodeURIComponent(term);
+  const more = [
+    { href: `/digimon?habilidade=${enc}`, icon: Swords, label: t("Golpes e habilidades com “{q}”", { q: term }) },
+    { href: `/digimon?para=${enc}`, icon: ArrowRight, label: t("Quem evolui para “{q}”", { q: term }) },
+    { href: `/digimon?de=${enc}`, icon: ArrowLeft, label: t("Quem evolui de “{q}”", { q: term }) },
+    { href: `/digimon?q=${enc}`, icon: SlidersHorizontal, label: t("Ver todos os resultados na busca avançada") },
+  ];
 
   useEffect(() => {
     const onDoc = (e: MouseEvent) => {
@@ -68,18 +107,22 @@ export function SearchBox({ compact, placeholder, onPick, autoFocus, className }
     document.addEventListener("mousedown", onDoc);
     return () => document.removeEventListener("mousedown", onDoc);
   }, []);
-  useEffect(() => setActive(0), [results]);
+  useEffect(() => setActive(0), [results, terms]);
 
-  function pick(r: SearchResult) {
+  function visit(href: string) {
     setOpen(false);
-    if (onPick) {
-      onPick(r);
+    router.push(href);
+  }
+  function pick(o: Option) {
+    if (onPick && o.digimon) {
+      setOpen(false);
+      onPick(o.digimon);
       setQ("");
-    } else router.push(`/digimon/${r.slug}`);
+    } else visit(o.href);
   }
   function submit() {
-    if (results[active] && open) return pick(results[active]);
-    if (!onPick && q.trim()) router.push(`/digimon?q=${encodeURIComponent(q.trim())}`);
+    if (options[active] && open) return pick(options[active]);
+    if (!onPick && term) visit(`/digimon?q=${enc}`);
   }
 
   return (
@@ -97,7 +140,7 @@ export function SearchBox({ compact, placeholder, onPick, autoFocus, className }
           onKeyDown={(e) => {
             if (e.key === "ArrowDown") {
               e.preventDefault();
-              setActive((a) => Math.min(a + 1, results.length - 1));
+              setActive((a) => Math.min(a + 1, options.length - 1));
             } else if (e.key === "ArrowUp") {
               e.preventDefault();
               setActive((a) => Math.max(a - 1, 0));
@@ -112,41 +155,65 @@ export function SearchBox({ compact, placeholder, onPick, autoFocus, className }
             compact ? "h-9 rounded-[6px] border-transparent pl-9 pr-3 text-sm" : "h-14 rounded-[8px] pl-12 pr-4 text-base shadow-sm sm:text-[17px]",
           )}
           role="combobox"
-          aria-expanded={open && results.length > 0}
+          aria-expanded={open && options.length > 0}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-label={t("Buscar Digimon")}
         />
       </div>
-      {open && q.trim() && (
-        <div id={listId} role="listbox" className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-[8px] border border-line bg-surface text-fg shadow-xl shadow-black/20">
-          {results.length === 0 ? (
-            <div className="px-4 py-3 text-sm text-muted">{loading ? t("Buscando...") : onPick ? t("Nenhum resultado.") : t("Nenhum resultado. Pressione Enter para a busca avançada.")}</div>
+      {open && term && (
+        <div id={listId} role="listbox" className={cn("absolute top-full z-50 mt-1 max-h-[75vh] overflow-y-auto rounded-[8px] border border-line bg-surface text-fg shadow-xl shadow-black/20", menuClassName ?? "left-0 right-0")}>
+          {options.length === 0 ? (
+            <div className="px-4 py-3 text-sm text-muted">{loading ? t("Buscando...") : onPick ? t("Nenhum resultado.") : t("Nenhum Digimon ou página com esse nome. Tente as outras buscas abaixo.")}</div>
           ) : (
-            results.map((r, i) => (
-              <button
-                key={r.id}
-                type="button"
-                role="option"
-                aria-selected={i === active}
-                onMouseEnter={() => setActive(i)}
-                onClick={() => pick(r)}
-                className={cn("flex w-full items-center gap-3 px-3 py-2 text-left", i === active && "bg-surface-2")}
-              >
-                <DigimonAvatar name={r.name} imageUrl={r.imageUrl} className="h-10 w-10 shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-display text-[15px] font-semibold">{r.name}</div>
-                  <div className="truncate text-[13px] text-muted">
-                    {[r.nameJp, r.stage?.name, r.attribute?.name?.split(" (")[0]].filter(Boolean).join(" · ")}
-                  </div>
+            options.map((o, i) => {
+              const first = o.term && (i === 0 || !options[i - 1].term);
+              return (
+                <div key={o.href}>
+                  {first && <div className={cn("px-3 pb-1 pt-2 font-mono text-[10.5px] uppercase tracking-wider text-muted", i > 0 && "border-t border-line")}>{t("Universos e classificações")}</div>}
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={i === active}
+                    onMouseEnter={() => setActive(i)}
+                    onClick={() => pick(o)}
+                    className={cn("flex w-full items-center gap-3 px-3 py-2 text-left", i === active && "bg-surface-2")}
+                  >
+                    {o.digimon ? (
+                      <>
+                        <DigimonAvatar name={o.digimon.name} imageUrl={o.digimon.imageUrl} className="h-10 w-10 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate font-display text-[15px] font-semibold">{o.digimon.name}</div>
+                          <div className="truncate text-[13px] text-muted">
+                            {[o.digimon.nameJp, o.digimon.stage?.name, o.digimon.attribute?.name?.split(" (")[0]].filter(Boolean).join(" · ")}
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      o.term && (
+                        <>
+                          <TermIcon kind={o.term.kind} />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[15px] font-medium">{o.term.label}</div>
+                            <div className="truncate text-[13px] text-muted">{o.term.sub}</div>
+                          </div>
+                        </>
+                      )
+                    )}
+                  </button>
                 </div>
-              </button>
-            ))
+              );
+            })
           )}
-          {!onPick && (
-            <button type="button" onClick={() => router.push(`/digimon?q=${encodeURIComponent(q.trim())}`)} className="w-full border-t border-line px-3 py-2 text-left text-[13px] text-muted hover:bg-surface-2 hover:text-primary">
-              {t("Ver todos os resultados na busca avançada")} →
-            </button>
+          {everything && (
+            <div className="border-t border-line py-1">
+              {more.map((m) => (
+                <button key={m.href} type="button" onClick={() => visit(m.href)} className="flex w-full items-center gap-2.5 px-3 py-1.5 text-left text-[13px] text-muted hover:bg-surface-2 hover:text-primary">
+                  <m.icon size={14} aria-hidden="true" className="shrink-0" />
+                  <span className="truncate">{m.label}</span>
+                </button>
+              ))}
+            </div>
           )}
         </div>
       )}
