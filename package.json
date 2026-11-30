@@ -4,7 +4,8 @@
   "private": true,
   "description": "Digimon Database — enciclopédia e explorador de linhas evolutivas de Digimon",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H localhost",
+    "dev:lan": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "tsc --noEmit",
