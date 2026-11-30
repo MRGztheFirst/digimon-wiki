@@ -112,17 +112,15 @@ export function EvolutionTree({ graph, slug, choices, current }: { graph: GraphD
   const lanes = useMemo(() => {
     const bySrcCol = new Map<number, { id: number; y: number }[]>();
     const srcs = new Set(edges.flatMap((e) => [e.from, ...e.partners]));
-    for (const id of srcs) {
-      const p = pos.get(id);
-      if (p) (bySrcCol.get(p.col) ?? bySrcCol.set(p.col, []).get(p.col)!).push({ id, y: p.y });
-    }
+    const points = [...[...srcs].flatMap((id) => pos.get(id) ?? []), ...layout.waypoints];
+    for (const p of points) (bySrcCol.get(p.col) ?? bySrcCol.set(p.col, []).get(p.col)!).push({ id: p.id, y: p.y });
     const m = new Map<number, number>();
     for (const list of bySrcCol.values()) {
       list.sort((a, b) => a.y - b.y);
       list.forEach((s, i) => m.set(s.id, 14 + (list.length > 1 ? (i / (list.length - 1)) * (COL_GAP - 28) : (COL_GAP - 28) / 2)));
     }
     return m;
-  }, [edges, pos]);
+  }, [edges, pos, layout]);
   const lineage = useMemo(() => {
     if (focusId == null) return null;
     const nodesSet = new Set([focusId]);
@@ -267,7 +265,7 @@ export function EvolutionTree({ graph, slug, choices, current }: { graph: GraphD
         {view === "tree" ? (
           <div
             ref={scrollRef}
-            className={cn("card scroll-slim relative cursor-grab overflow-auto p-4 active:cursor-grabbing", full && "min-h-[60vh] flex-1 lg:min-h-0")}
+            className={cn("card scroll-slim relative cursor-grab select-none overflow-auto p-4 active:cursor-grabbing", full && "min-h-[60vh] flex-1 lg:min-h-0")}
             style={{ maxHeight: full ? undefined : "75vh" }}
             onPointerDown={(ev) => {
               const el = scrollRef.current;
@@ -306,13 +304,19 @@ export function EvolutionTree({ graph, slug, choices, current }: { graph: GraphD
                       if (!a || !b) return null;
                       const x1 = a.x + NODE_W, y1 = a.y + NODE_H / 2, x2 = b.x - 2, y2 = b.y + NODE_H / 2;
                       let d: string, mx: number, my: number;
-                      if (b.col === a.col + 1) {
-                        const lx = x1 + (lanes.get(src) ?? COL_GAP / 2);
-                        const r = Math.min(8, Math.abs(y2 - y1) / 2);
-                        const s = Math.sign(y2 - y1);
-                        d = r < 1
-                          ? `M${x1},${y1} H${x2}`
-                          : `M${x1},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + s * r} V${y2 - s * r} Q${lx},${y2} ${lx + r},${y2} H${x2}`;
+                      if (b.col > a.col) {
+                        const hops = [a, ...(layout.routes.get(`${e.id}:${src}`) ?? []), b];
+                        d = `M${x1},${y1}`;
+                        let lx = x1;
+                        for (let h = 1; h < hops.length; h++) {
+                          const p = hops[h - 1], q = hops[h];
+                          const px = p.x + NODE_W, py = p.y + NODE_H / 2, qx = h === hops.length - 1 ? x2 : q.x, qy = q.y + NODE_H / 2;
+                          lx = px + (lanes.get(p.id) ?? COL_GAP / 2);
+                          const r = Math.min(8, Math.abs(qy - py) / 2);
+                          const s = Math.sign(qy - py);
+                          if (h > 1) d += ` H${px}`;
+                          d += r < 1 ? ` H${qx}` : ` H${lx - r} Q${lx},${py} ${lx},${py + s * r} V${qy - s * r} Q${lx},${qy} ${lx + r},${qy} H${qx}`;
+                        }
                         mx = (lx + x2) / 2;
                         my = y2;
                       } else {

@@ -61,6 +61,7 @@ export const ROW_GAP = 18;
 export const HEADER_H = 36;
 
 export type Placed = GNode & { x: number; y: number; col: number };
+export type Waypoint = { id: number; x: number; y: number; col: number };
 
 export function layoutGraph(nodes: GNode[], edges: GEdge[]) {
   const orders = [...new Set(nodes.map((n) => n.stageOrder))].sort((a, b) => a - b);
@@ -93,10 +94,34 @@ export function layoutGraph(nodes: GNode[], edges: GEdge[]) {
 
   const preds = new Map<number, number[]>();
   const succs = new Map<number, number[]>();
+  const linked = new Set<string>();
+  const link = (s: number, t: number) => {
+    if (linked.has(`${s}>${t}`)) return;
+    linked.add(`${s}>${t}`);
+    (preds.get(t) ?? preds.set(t, []).get(t)!).push(s);
+    (succs.get(s) ?? succs.set(s, []).get(s)!).push(t);
+  };
+  const waypointIds = new Map<string, number>();
+  const chains = new Map<string, number[]>();
   for (const e of edges)
     for (const s of [e.from, ...e.partners]) {
-      (preds.get(e.to) ?? preds.set(e.to, []).get(e.to)!).push(s);
-      (succs.get(s) ?? succs.set(s, []).get(s)!).push(e.to);
+      const cs = col.get(s);
+      const ct = col.get(e.to);
+      const via: number[] = [];
+      if (cs != null && ct != null)
+        for (let c = cs + 1; c < ct; c++) {
+          const key = `${e.to}:${e.kind}:${c}`;
+          let w = waypointIds.get(key);
+          if (w == null) {
+            w = -(waypointIds.size + 1);
+            waypointIds.set(key, w);
+            col.set(w, c);
+            columns[c].push(w);
+          }
+          via.push(w);
+        }
+      [s, ...via, e.to].forEach((id, i, all) => i > 0 && link(all[i - 1], id));
+      chains.set(`${e.id}:${s}`, via);
     }
   const rowOf = () => {
     const m = new Map<number, number>();
@@ -123,15 +148,19 @@ export function layoutGraph(nodes: GNode[], edges: GEdge[]) {
   const width = nCols * (NODE_W + COL_GAP) - COL_GAP;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const placed: Placed[] = [];
+  const waypoints = new Map<number, Waypoint>();
   columns.forEach((c, ci) => {
     const offset = ((maxRows - c.length) * (NODE_H + ROW_GAP)) / 2;
     c.forEach((id, ri) => {
-      placed.push({ ...byId.get(id)!, col: ci, x: ci * (NODE_W + COL_GAP), y: HEADER_H + offset + ri * (NODE_H + ROW_GAP) });
+      const at = { col: ci, x: ci * (NODE_W + COL_GAP), y: HEADER_H + offset + ri * (NODE_H + ROW_GAP) };
+      if (id < 0) waypoints.set(id, { id, ...at });
+      else placed.push({ ...byId.get(id)!, ...at });
     });
   });
   const headers = columns.map((c, ci) => {
-    const names = [...new Set(c.map((id) => byId.get(id)!.stageName))];
+    const names = [...new Set(c.filter((id) => id >= 0).map((id) => byId.get(id)!.stageName))];
     return { col: ci, x: ci * (NODE_W + COL_GAP), label: names.join(" / ") };
   });
-  return { placed, width: Math.max(width, NODE_W), height, headers };
+  const routes = new Map([...chains].map(([k, via]) => [k, via.map((w) => waypoints.get(w)!)]));
+  return { placed, waypoints: [...waypoints.values()], routes, width: Math.max(width, NODE_W), height, headers };
 }

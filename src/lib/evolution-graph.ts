@@ -69,8 +69,8 @@ export async function buildEvolutionGraph(rootId: number, { mediaId = null, maxD
   const edges = new Map<number, GEdge>();
   const nodeIds = new Set<number>([rootId]);
 
-  async function walk(direction: "up" | "down", imported: boolean | null, depthLimit: number) {
-    let frontier = [rootId];
+  async function walk(direction: "up" | "down", imported: boolean | null, depthLimit: number, start: number[] = [rootId]) {
+    let frontier = [...start];
     const seen = new Set<number>(frontier);
     for (let depth = 0; depth < depthLimit && frontier.length; depth++) {
       const scope = imported === null ? { contexts: { some: { mediaId: mediaId! } } } : { imported };
@@ -99,6 +99,7 @@ export async function buildEvolutionGraph(rootId: number, { mediaId = null, maxD
       }
       frontier = next;
     }
+    return seen;
   }
 
   if (mediaId != null) {
@@ -107,8 +108,10 @@ export async function buildEvolutionGraph(rootId: number, { mediaId = null, maxD
   } else {
     await walk("up", false, maxDepth);
     await walk("down", false, maxDepth);
-    await walk("up", true, 2);
-    await walk("down", true, 2);
+    const ancestors = await walk("up", true, 2);
+    const descendants = await walk("down", true, 2);
+    await walk("up", false, maxDepth, [...ancestors]);
+    await walk("down", false, maxDepth, [...descendants]);
   }
 
   const rows = await db.digimon.findMany({ where: { id: { in: [...nodeIds] } }, select: nodeSelect });
