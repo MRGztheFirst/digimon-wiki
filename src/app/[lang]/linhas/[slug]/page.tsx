@@ -10,12 +10,35 @@ import { param } from "@/lib/utils";
 import { editorEnabled } from "@/lib/editor";
 import { getI18n, localeFromParams } from "@/i18n/server";
 
+const MAX_NAMES = 5;
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   await localeFromParams(params);
-  const { t } = await getI18n();
-  const d = await db.digimon.findUnique({ where: { slug }, select: { name: true } });
-  return { title: d ? t("Linha evolutiva de {name}", { name: d.name }) : t("Linha evolutiva") };
+  const { t, locale } = await getI18n();
+  const d = await db.digimon.findUnique({
+    where: { slug },
+    select: {
+      name: true,
+      evolutionsTo: { where: { status: { not: "community" } }, select: { kind: true, from: { select: { name: true } } } },
+      evolutionsFrom: { where: { status: { not: "community" } }, select: { kind: true, to: { select: { name: true } } } },
+    },
+  });
+  if (!d) return { title: t("Linha evolutiva") };
+  const ja = locale === "ja";
+  const list = (evos: { kind: string; name: string }[]) => {
+    const unique = [...new Set([...evos].sort((a, b) => Number(b.kind === "normal") - Number(a.kind === "normal")).map((e) => e.name))];
+    const shown = unique.slice(0, MAX_NAMES).join(ja ? "、" : ", ");
+    return unique.length > MAX_NAMES ? t("{list} e mais {n}", { list: shown, n: unique.length - MAX_NAMES }) : shown;
+  };
+  const from = d.evolutionsTo.map((e) => ({ kind: e.kind, name: e.from.name }));
+  const to = d.evolutionsFrom.map((e) => ({ kind: e.kind, name: e.to.name }));
+  const description = [
+    t("Árvore evolutiva interativa de {name}.", { name: d.name }),
+    from.length ? t("Evolui de {list}.", { list: list(from) }) : null,
+    to.length ? t("Evolui para {list}.", { list: list(to) }) : null,
+  ].filter(Boolean).join(ja ? "" : " ");
+  return { title: t("Linha evolutiva de {name}", { name: d.name }), description };
 }
 
 export default async function LinePage({ params, searchParams }: { params: Promise<{ lang: string; slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {

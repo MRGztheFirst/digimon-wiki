@@ -578,6 +578,10 @@ const en: Record<string, string> = {
   "Criador e mantenedor do Digimon DB.": "Creator and maintainer of Digimon DB.",
   "Aviso legal": "Legal notice",
   "Digimon favorito": "Favorite Digimon",
+  "Árvore evolutiva interativa de {name}.": "Interactive evolution tree of {name}.",
+  "Evolui de {list}.": "Evolves from {list}.",
+  "Evolui para {list}.": "Evolves to {list}.",
+  "{list} e mais {n}": "{list} and {n} more",
 };
 
 export default en;

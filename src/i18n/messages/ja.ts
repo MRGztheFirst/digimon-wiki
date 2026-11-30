@@ -578,6 +578,10 @@ const ja: Record<string, string> = {
   "Criador e mantenedor do Digimon DB.": "Digimon DBの制作・運営者。",
   "Aviso legal": "免責事項",
   "Digimon favorito": "好きなデジモン",
+  "Árvore evolutiva interativa de {name}.": "{name}のインタラクティブ進化ツリー。",
+  "Evolui de {list}.": "進化元：{list}。",
+  "Evolui para {list}.": "進化先：{list}。",
+  "{list} e mais {n}": "{list}ほか{n}体",
 };
 
 export default ja;
