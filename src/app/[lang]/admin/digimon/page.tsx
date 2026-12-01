@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Plus, Search } from "lucide-react";
 import { db } from "@/lib/db";
 import { AdminTitle, Flash } from "../_components/form";

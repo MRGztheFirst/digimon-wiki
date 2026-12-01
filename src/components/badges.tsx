@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { EVOLUTION_KINDS, MEDIA_KINDS, REVIEW_STATUSES, STATUSES, evoKindOf, mediaKindOf, reviewOf, statusOf } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { AttributeIcon, FamilyIcon } from "./icons";

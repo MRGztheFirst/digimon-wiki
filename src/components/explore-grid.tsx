@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { artSources, cn } from "@/lib/utils";
 import { AttributeIcon, FamilyIcon } from "@/components/icons";
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { Shuffle } from "lucide-react";
 import { db } from "@/lib/db";
 import { cardSelect } from "@/lib/queries";

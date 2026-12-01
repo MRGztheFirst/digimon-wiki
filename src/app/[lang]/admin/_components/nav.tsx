@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { BookMarked, ExternalLink, GitBranch, Gauge, Layers, Shield, Tag, Tv, Users, Star, Clapperboard, Library } from "lucide-react";
 import { Logo } from "@/components/logo";

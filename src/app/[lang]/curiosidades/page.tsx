@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Metadata } from "next";
 import { ArrowRight, CalendarClock, ChevronDown, ChevronUp, Crown, Dna, Layers, Lightbulb, Shapes, User, Users } from "lucide-react";
 import { db } from "@/lib/db";

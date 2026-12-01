@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { AlertTriangle, CheckCircle2, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { AdminTitle, Flash, Panel } from "./_components/form";

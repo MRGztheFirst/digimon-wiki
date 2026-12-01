@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Metadata } from "next";
 import { Diff, Equal, Plus, RotateCcw, X } from "lucide-react";
 import { db } from "@/lib/db";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowUpRight, Info } from "lucide-react";
 import { db } from "@/lib/db";
 import { Container, PageHeader, Section } from "@/components/ui";

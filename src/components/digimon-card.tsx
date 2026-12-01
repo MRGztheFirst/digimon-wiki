@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { DigimonAvatar } from "./digimon-avatar";
 import { AttributeIcon } from "./icons";
 import { padNumber, cn } from "@/lib/utils";

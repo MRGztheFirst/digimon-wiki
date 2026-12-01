@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { ArrowRight, ArrowUpRight, BookOpen, Code, Database, GitBranch, Heart, Languages, Mail, MessageCircle, MessageSquareWarning, Scale, Share2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { Container, PageHeader } from "@/components/ui";

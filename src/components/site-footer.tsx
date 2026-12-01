@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { Logo, Wordmark } from "./logo";
 import { OwnerLinks } from "./owner-links";
 import { useI18n, useSitePathname } from "@/i18n/client";

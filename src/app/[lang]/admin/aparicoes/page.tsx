@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { db } from "@/lib/db";
 import { AdminTitle, Flash, Input, Panel, Select } from "../_components/form";
 import { DeleteButton, DigimonPicker, SubmitButton } from "../_components/client";

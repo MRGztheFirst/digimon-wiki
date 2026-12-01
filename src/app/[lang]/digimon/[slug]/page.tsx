@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { AlertTriangle, ArrowLeft, ArrowRight, BookMarked, ChevronDown, ChevronUp, GitBranch, Info, Pencil, Scale, Sparkles, Swords, Tv } from "lucide-react";
