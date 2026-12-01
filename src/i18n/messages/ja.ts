@@ -626,6 +626,8 @@ const ja: Record<string, string> = {
   "Requisito geral:": "共通条件：",
   "Requisito geral": "共通条件",
   "A fonte não diz em qual obra esse requisito vale.": "出典には、この条件がどの作品のものかは記載されていません。",
+  "Perfil oficial (tradução do inglês)": "公式プロフィール（英語からの翻訳）",
+  "Ver o perfil original em inglês": "英語の原文プロフィールを見る",
 };
 
 export default ja;

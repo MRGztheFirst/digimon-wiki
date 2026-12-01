@@ -15,6 +15,7 @@ import { STAT_GAMES } from "@/lib/game-stats";
 import { DigimonStats } from "@/components/digimon-stats";
 import { editorEnabled } from "@/lib/editor";
 import { getI18n, localeFromParams } from "@/i18n/server";
+import { translatedProfile } from "@/i18n/profiles";
 
 const PLAIN_PREVIEW = 12;
 const ctxInclude ={ include: { media: { select: { slug: true, name: true, nameJp: true, kind: true } } } } as const;
@@ -120,10 +121,11 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
     ["curiosidades", t("Curiosidades"), hasTrivia], ["relacionados", t("Relacionados"), hasRelated],
   ] as const).filter(([, , show]) => show);
 
-  const profiles = ([["ja", d.profileJp], ["en", d.profileEn]] as const)
+  const profiles: { lang: "ja" | "en" | "pt"; text: string }[] = ([["ja", d.profileJp], ["en", d.profileEn]] as const)
     .filter((p): p is readonly ["ja" | "en", string] => !!p[1])
     .map(([lang, text]) => ({ lang, text }));
-  const profile = profiles.find((p) => p.lang === locale) ?? profiles.find((p) => p.lang === "en") ?? profiles[0];
+  const ptProfile = d.profileEn ? translatedProfile(d.slug, locale) : null;
+  const profile = ptProfile ? { lang: "pt" as const, text: ptProfile } : profiles.find((p) => p.lang === locale) ?? profiles.find((p) => p.lang === "en") ?? profiles[0];
   const otherProfiles = profiles.filter((p) => p !== profile);
   const summary = td(d.summary);
 
@@ -180,12 +182,12 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
               {profile && (
                 <figure className={summary ? "mt-5 border-t border-line pt-5" : ""}>
                   <figcaption className="label mb-3">
-                    {profile.lang === locale ? t("Perfil oficial") : profile.lang === "en" ? t("Perfil oficial (em inglês)") : t("Perfil oficial (em japonês)")}
+                    {ptProfile ? t("Perfil oficial (tradução do inglês)") : profile.lang === locale ? t("Perfil oficial") : profile.lang === "en" ? t("Perfil oficial (em inglês)") : t("Perfil oficial (em japonês)")}
                   </figcaption>
                   <blockquote lang={profile.lang} className={profile.lang === "ja" ? "font-jp text-[15px] leading-8" : "text-[15px] leading-7"}>{profile.text}</blockquote>
                   {otherProfiles.map((p) => (
                     <details key={p.lang} className="mt-4 text-sm">
-                      <summary className="cursor-pointer text-muted hover:text-fg">{p.lang === "ja" ? t("Ver o perfil original em japonês") : t("Ver o perfil em inglês")}</summary>
+                      <summary className="cursor-pointer text-muted hover:text-fg">{p.lang === "ja" ? t("Ver o perfil original em japonês") : ptProfile ? t("Ver o perfil original em inglês") : t("Ver o perfil em inglês")}</summary>
                       <blockquote lang={p.lang} className={`mt-2 text-muted ${p.lang === "ja" ? "font-jp text-[15px] leading-8" : "text-[15px] leading-7"}`}>{p.text}</blockquote>
                     </details>
                   ))}

@@ -626,6 +626,8 @@ const en: Record<string, string> = {
   "Requisito geral:": "General requirement:",
   "Requisito geral": "General requirement",
   "A fonte não diz em qual obra esse requisito vale.": "The source doesn’t say which work this requirement applies to.",
+  "Perfil oficial (tradução do inglês)": "Official profile (translated from English)",
+  "Ver o perfil original em inglês": "See the original English profile",
 };
 
 export default en;
