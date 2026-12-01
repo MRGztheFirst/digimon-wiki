@@ -23,7 +23,7 @@ export function Logo({ size = 28, onBar = false }: { size?: number; onBar?: bool
 export function Wordmark({ className, short = false }: { className?: string; short?: boolean }) {
   return (
     <span className={`whitespace-nowrap font-brand text-[19px] font-bold leading-none tracking-[-0.01em] ${className ?? ""}`}>
-      Digimon<span className={`font-medium opacity-75${short ? " max-[359px]:hidden" : ""}`}> Database</span>
+      Digimon<span className={`font-medium opacity-75${short ? " max-[413px]:hidden" : ""}`}> Database</span>
     </span>
   );
 }

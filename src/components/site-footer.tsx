@@ -23,7 +23,7 @@ export function SiteFooter() {
         </div>
         <FooterCol title={t("Explorar")} links={[["/digimon", t("Enciclopédia")], ["/linhas", t("Linhas evolutivas")], ["/universos", t("Digimon por Universo")], ["/vantagens", t("Vantagens em batalha")], ["/curiosidades", t("Curiosidades")]]} />
         <FooterCol title={t("Classificações")} links={[["/estagios", t("Estágios")], ["/atributos", t("Atributos")], ["/tipos", t("Tipos")], ["/familias", t("Famílias")], ["/grupos", t("Grupos")], ["/anos", t("Por ano")]]} />
-        <FooterCol title={t("Referência")} links={[["/sobre", t("Sobre o projeto")], ["/fontes", t("Fontes")],["/comparar", t("Comparador")], ["/universos/comparar", t("Comparar entre jogos")]]} />
+        <FooterCol title={t("Referência")} links={[["/sobre", t("Sobre o projeto")], ["/fontes", t("Fontes")],["/comparar", t("Comparador")], ["/universos/comparar", t("Comparar entre jogos")], ["/apoiar", t("Apoiar o site")]]} />
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-7xl px-4 py-5 text-xs leading-relaxed text-muted md:px-6">

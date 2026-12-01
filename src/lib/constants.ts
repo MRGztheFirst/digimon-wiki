@@ -92,3 +92,5 @@ export type ReviewStatus = keyof typeof REVIEW_STATUSES;
 export function reviewOf(v: string | null | undefined): ReviewStatus {
   return (v && v in REVIEW_STATUSES ? v : "draft") as ReviewStatus;
 }
+
+export const CONTACT_EMAIL = "digimondb.contato@gmail.com";

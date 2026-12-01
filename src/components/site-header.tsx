@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, HandHeart, Menu, X } from "lucide-react";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSelect } from "./language-select";
 import { SearchBox } from "./search-box";
 import { Logo, Wordmark } from "./logo";
-import { LINES_ICON, NAV, isActive, itemActive, type NavItem, type NavLink } from "@/lib/nav";
+import { NAV, isActive, itemActive, type NavItem, type NavLink } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { useI18n, useSitePathname } from "@/i18n/client";
 
@@ -73,6 +73,24 @@ export function SiteHeader() {
         <nav ref={nav} className="hidden h-full items-stretch lg:flex" aria-label={t("Principal")}>
           {NAV.map((item) => {
             const active = itemActive(pathname, item);
+            if (item.href && item.highlight)
+              return (
+                <div key={item.label} className="flex items-center pl-2">
+                  <Link
+                    href={item.href}
+                    aria-label={t(item.label)}
+                    title={t(item.label)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-sm font-medium transition-colors xl:px-3",
+                      active ? "border-white bg-white text-bar" : "border-white/35 bg-white/10 text-white hover:border-white/70 hover:bg-white/20",
+                    )}
+                  >
+                    {item.icon && <item.icon size={15} aria-hidden="true" />}
+                    <span className="hidden xl:inline">{t(item.label)}</span>
+                  </Link>
+                </div>
+              );
             if (item.href)
               return (
                 <Link key={item.label} href={item.href} className={cn(TOP, active ? "font-medium text-white" : "text-white/75 hover:text-white")}>
@@ -102,10 +120,18 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           {pathname !== "/" && (
-            <div ref={search} className="hidden w-56 md:block xl:w-72">
+            <div ref={search} className="hidden w-56 md:block lg:w-36 xl:w-72">
               <SearchBox compact placeholder={t("Buscar Digimon, golpes...")} menuClassName="right-0 w-[min(26rem,calc(100vw-2rem))]" />
             </div>
           )}
+          <Link
+            href="/apoiar"
+            aria-label={t("Apoiar o site")}
+            title={t("Apoiar o site")}
+            className="btn h-9 w-9 border-white/25 p-0 text-white hover:border-white/60 lg:hidden"
+          >
+            <HandHeart size={17} aria-hidden="true" />
+          </Link>
           <LanguageSelect onBar />
           <ThemeToggle onBar />
           <button
@@ -172,7 +198,6 @@ function PanelLink({ link, active }: { link: NavLink; active: boolean }) {
 
 function MobileMenu({ pathname }: { pathname: string }) {
   const { t } = useI18n();
-  const Lines = LINES_ICON;
   return (
     <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-white/15 bg-bar px-4 pb-5 pt-3 lg:hidden">
       <div className="mb-1 md:hidden">
@@ -183,7 +208,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
           <div key={item.label} className="border-b border-white/15 py-3 last:border-0">
             {item.href ? (
               <Link href={item.href} className={cn("flex items-center gap-3 py-1.5 text-[15px] text-white", isActive(pathname, item.href) && "font-semibold")}>
-                <Lines size={17} aria-hidden="true" className="text-white/70" />
+                {item.icon && <item.icon size={17} aria-hidden="true" className="text-white/70" />}
                 {t(item.label)}
               </Link>
             ) : (

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, Code, Database, GitBranch, Heart, Languages, MessageCircle, MessageSquareWarning, Scale, Share2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Code, Database, GitBranch, Heart, Languages, Mail, MessageCircle, MessageSquareWarning, Scale, Share2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { Container, PageHeader } from "@/components/ui";
 import { DigimonAvatar } from "@/components/digimon-avatar";
 import { OwnerLinks } from "@/components/owner-links";
 import { getI18n, localeFromParams } from "@/i18n/server";
+import { CONTACT_EMAIL } from "@/lib/constants";
 
 const REPO = "https://github.com/MRGztheFirst/digimon-wiki";
 const GITHUB = "https://github.com/MRGztheFirst";
@@ -51,6 +52,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   ];
 
   const contacts: [React.ComponentType<{ size?: number }>, string, string, string][] = [
+    [Mail, t("E-mail"), CONTACT_EMAIL, `mailto:${CONTACT_EMAIL}`],
     [MessageCircle, "Reddit", "u/yArt__", REDDIT],
     [Code, "GitHub", "MRGztheFirst", GITHUB],
     [GitBranch, t("Código do site"), "digimon-wiki", REPO],

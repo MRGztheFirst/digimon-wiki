@@ -4,6 +4,7 @@ import {
   Columns3,
   Dices,
   GitBranch,
+  HandHeart,
   Globe,
   Hexagon,
   Info,
@@ -20,7 +21,7 @@ import {
 
 export type NavLink = { href: string; label: string; description: string; icon: LucideIcon };
 export type NavSection = { title?: string; links: NavLink[] };
-export type NavItem = { label: string; href?: string; sections?: NavSection[] };
+export type NavItem = { label: string; href?: string; icon?: LucideIcon; highlight?: boolean; sections?: NavSection[] };
 
 export const NAV: NavItem[] = [
   {
@@ -46,7 +47,7 @@ export const NAV: NavItem[] = [
       },
     ],
   },
-  { label: "Linhas evolutivas", href: "/linhas" },
+  { label: "Linhas evolutivas", href: "/linhas", icon: GitBranch },
   {
     label: "Universos",
     sections: [
@@ -77,9 +78,8 @@ export const NAV: NavItem[] = [
       },
     ],
   },
+  { label: "Apoiar", href: "/apoiar", icon: HandHeart, highlight: true },
 ];
-
-export const LINES_ICON = GitBranch;
 
 export const isActive = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
