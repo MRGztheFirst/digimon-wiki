@@ -63,15 +63,36 @@ export const HEADER_H = 36;
 export type Placed = GNode & { x: number; y: number; col: number };
 export type Waypoint = { id: number; x: number; y: number; col: number };
 
+function backEdges(nodes: GNode[], edges: GEdge[], col: Map<number, number>) {
+  const out = new Map<number, [string, number][]>();
+  for (const e of edges) for (const s of [e.from, ...e.partners]) (out.get(s) ?? out.set(s, []).get(s)!).push([`${e.id}:${s}`, e.to]);
+  for (const list of out.values()) list.sort((a, b) => (col.get(a[1]) ?? 0) - (col.get(b[1]) ?? 0));
+  const state = new Map<number, "open" | "done">();
+  const back = new Set<string>();
+  const visit = (id: number) => {
+    state.set(id, "open");
+    for (const [key, to] of out.get(id) ?? []) {
+      const s = state.get(to);
+      if (s === "open") back.add(key);
+      else if (!s) visit(to);
+    }
+    state.set(id, "done");
+  };
+  [...nodes].sort((a, b) => col.get(a.id)! - col.get(b.id)!).forEach((n) => state.has(n.id) || visit(n.id));
+  return back;
+}
+
 export function layoutGraph(nodes: GNode[], edges: GEdge[]) {
   const orders = [...new Set(nodes.map((n) => n.stageOrder))].sort((a, b) => a - b);
   const col = new Map<number, number>();
   nodes.forEach((n) => col.set(n.id, orders.indexOf(n.stageOrder)));
+  const back = backEdges(nodes, edges, col);
 
   for (let iter = 0; iter < nodes.length + 2; iter++) {
     let changed = false;
     for (const e of edges) {
       for (const src of [e.from, ...e.partners]) {
+        if (back.has(`${e.id}:${src}`)) continue;
         const cs = col.get(src);
         const ct = col.get(e.to);
         if (cs == null || ct == null) continue;
