@@ -12,6 +12,7 @@ import { yearRange } from "@/lib/utils";
 import { AttributeIcon, FamilyIcon } from "@/components/icons";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { ExploreGrid, type ExploreData } from "@/components/explore-grid";
+import { DailyTeaser } from "@/components/daily-teaser";
 
 export const revalidate = 3600;
 
@@ -129,6 +130,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 </span>
               ))}
             </div>
+            <DailyTeaser className="mt-6" />
           </div>
 
           {spot && (

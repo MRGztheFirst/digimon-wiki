@@ -692,6 +692,18 @@ const ja: Record<string, string> = {
   "Perto": "近い",
   "Diferente": "違う",
   "Maior ou menor": "上か下か",
+  "Ver resultado": "結果を見る",
+  "Continuar": "続ける",
+  "Jogar agora": "今すぐ遊ぶ",
+  "Acerte em dias seguidos e sua sequência evolui: de Digitama até WarGreymon.": "連続で正解すると連勝が進化します。デジタマからウォーグレイモンまで！",
+  "Próxima evolução: {name}, com {n} dias seguidos": "次の進化：{name}（{n}日連続で）",
+  "{n} dia seguido": "{n}日連続",
+  "{n} dias seguidos": "{n}日連続",
+  "Evolução da sequência": "連勝の進化",
+  "Acerte hoje para chocar seu Digitama.": "今日正解してデジタマを孵そう。",
+  "Sua sequência chegou ao WarGreymon!": "連勝がウォーグレイモンに到達！",
+  "Falta {n} vitória seguida para {name}.": "{name}まであと{n}連勝。",
+  "Faltam {n} vitórias seguidas para {name}.": "{name}まであと{n}連勝。",
 };
 
 export default ja;

@@ -692,6 +692,18 @@ const en: Record<string, string> = {
   "Perto": "Close",
   "Diferente": "Different",
   "Maior ou menor": "Higher or lower",
+  "Ver resultado": "See result",
+  "Continuar": "Continue",
+  "Jogar agora": "Play now",
+  "Acerte em dias seguidos e sua sequência evolui: de Digitama até WarGreymon.": "Win on consecutive days and your streak evolves: from Digitama all the way to WarGreymon.",
+  "Próxima evolução: {name}, com {n} dias seguidos": "Next evolution: {name}, at {n} days in a row",
+  "{n} dia seguido": "{n} day in a row",
+  "{n} dias seguidos": "{n} days in a row",
+  "Evolução da sequência": "Streak evolution",
+  "Acerte hoje para chocar seu Digitama.": "Win today to hatch your Digitama.",
+  "Sua sequência chegou ao WarGreymon!": "Your streak reached WarGreymon!",
+  "Falta {n} vitória seguida para {name}.": "{n} more win in a row to reach {name}.",
+  "Faltam {n} vitórias seguidas para {name}.": "{n} more wins in a row to reach {name}.",
 };
 
 export default en;

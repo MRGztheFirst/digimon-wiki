@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Award, CalendarDays, Check, Eye, Flag, Flame, Hexagon, Layers, Search, Share2, Tags, Timer, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUp, Award, CalendarDays, Check, CircleHelp, Eye, Flag, Hexagon, Layers, Search, Share2, Tags, Target, Timer, Trophy, X } from "lucide-react";
 import Link from "@/components/link";
 import { DigimonAvatar } from "@/components/digimon-avatar";
 import { useI18n } from "@/i18n/client";
 import { localizePath } from "@/i18n/config";
 import { artSources, cn } from "@/lib/utils";
+import { StreakBadge, StreakLadder } from "@/components/streak-badge";
+import { EMPTY_STATS, MAX_GUESSES, SAVE_KEY, STATS_KEY, STREAK_FORMS, currentStreak, msToNext, readStore, today as todayIndex, writeStore, type DailySave as Saved, type DailyStats as Stats } from "@/lib/daily";
 
 type Raw = {
   stages: Record<string, [string, number, string]>;
@@ -31,18 +33,8 @@ type Mon = {
 
 type State = "hit" | "near" | "miss";
 type Cell = { state: State; dir?: "up" | "down"; content: React.ReactNode };
-type Saved = { day: number; guesses: string[]; hint?: boolean };
-type Stats = { played: number; wins: number; streak: number; best: number; last: number; lastWin: number };
 
-const MAX_GUESSES = 8;
 const HINT_AFTER = 4;
-const DAY_MS = 86_400_000;
-const FIRST_DAY = Date.UTC(2026, 11, 1);
-const BRASILIA_MS = 3 * 3_600_000;
-const clock = () => Date.now() - BRASILIA_MS;
-const SAVE_KEY = "digimondb:desafio";
-const STATS_KEY = "digimondb:desafio:stats";
-const EMPTY_STATS: Stats = { played: 0, wins: 0, streak: 0, best: 0, last: -1, lastWin: -1 };
 const GRID = "grid grid-cols-[minmax(160px,1.3fr)_repeat(5,minmax(100px,1fr))] gap-1.5";
 
 function normalize(s: string) {
@@ -75,21 +67,6 @@ function pickSecret(pool: Mon[], day: number) {
   return best;
 }
 
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function write(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
-}
-
 function setState(a: number[], b: number[]): State {
   if (a.length === b.length && a.every((x) => b.includes(x))) return "hit";
   return a.some((x) => b.includes(x)) ? "near" : "miss";
@@ -119,7 +96,7 @@ function useCountdown() {
   const [left, setLeft] = useState("");
   useEffect(() => {
     const tick = () => {
-      const ms = DAY_MS - (clock() % DAY_MS);
+      const ms = msToNext();
       const h = Math.floor(ms / 3_600_000);
       const m = Math.floor((ms % 3_600_000) / 60_000);
       const s = Math.floor((ms % 60_000) / 1000);
@@ -153,19 +130,23 @@ export function DailyGame() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [help, setHelp] = useState(false);
+  const [ladder, setLadder] = useState(false);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const countdown = useCountdown();
 
   useEffect(() => {
-    const today = Math.floor((clock() - FIRST_DAY) / DAY_MS);
-    const saved = read<Saved>(SAVE_KEY, { day: today, guesses: [] });
+    const today = todayIndex();
+    const saved = readStore<Saved>(SAVE_KEY, { day: today, guesses: [] });
     setDay(today);
     if (saved.day === today) {
       setGuesses(saved.guesses);
       setHint(!!saved.hint);
     }
-    setStats(read(STATS_KEY, EMPTY_STATS));
+    const stored = readStore(STATS_KEY, EMPTY_STATS);
+    setStats(stored);
+    if (stored.played === 0 && !(saved.day === today && saved.guesses.length)) setHelp(true);
     fetch(localizePath("/desafio/dados", locale))
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then(setRaw)
@@ -186,6 +167,7 @@ export function DailyGame() {
   const won = !!secret && rows.some((m) => m.slug === secret.slug);
   const over = won || rows.length >= MAX_GUESSES;
   const misses = rows.filter((m) => m.slug !== secret?.slug).length;
+  const streak = day === null ? 0 : currentStreak(stats, day);
 
   const display = (m: Mon) => (locale === "ja" && m.nameJp ? m.nameJp : m.name);
 
@@ -243,7 +225,7 @@ export function DailyGame() {
     if (!secret || day === null) return;
     const win = next.includes(secret.slug);
     if (!win && next.length < MAX_GUESSES) return;
-    const prev = read(STATS_KEY, EMPTY_STATS);
+    const prev = readStore(STATS_KEY, EMPTY_STATS);
     if (prev.last === day) return;
     const streak = win ? (prev.lastWin === day - 1 ? prev.streak + 1 : 1) : 0;
     const updated: Stats = {
@@ -254,7 +236,7 @@ export function DailyGame() {
       last: day,
       lastWin: win ? day : prev.lastWin,
     };
-    write(STATS_KEY, updated);
+    writeStore(STATS_KEY, updated);
     setStats(updated);
   }
 
@@ -262,7 +244,7 @@ export function DailyGame() {
     if (over || day === null || guesses.includes(m.slug)) return;
     const next = [...guesses, m.slug];
     setGuesses(next);
-    write(SAVE_KEY, { day, guesses: next, hint });
+    writeStore(SAVE_KEY, { day, guesses: next, hint });
     setQuery("");
     setOpen(false);
     finish(next);
@@ -271,7 +253,7 @@ export function DailyGame() {
 
   function showHint() {
     setHint(true);
-    if (day !== null) write(SAVE_KEY, { day, guesses, hint: true });
+    if (day !== null) writeStore(SAVE_KEY, { day, guesses, hint: true });
   }
 
   function onKey(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -333,9 +315,29 @@ export function DailyGame() {
           </div>
 
           <div className="min-w-0 flex-1 space-y-4">
+            <div className="space-y-1">
+            <div className="flex items-center justify-between gap-3">
+              <p className="label whitespace-nowrap">{t("Digimon do Dia")} #{day}</p>
+              <div className="flex items-center gap-2">
+                {streak > 0 && (
+                  <button type="button" onClick={() => { setHelp(true); setLadder(true); }} className="rounded-full transition-transform hover:scale-105" aria-label={t("Evolução da sequência")}>
+                    <span className="sm:hidden"><StreakBadge n={streak} compact /></span>
+                    <span className="hidden sm:block"><StreakBadge n={streak} /></span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setHelp((h) => !h)}
+                  aria-expanded={help}
+                  className={cn("btn h-7 gap-1.5 rounded-full px-2.5 text-xs", help ? "btn-primary" : "btn-ghost")}
+                >
+                  <CircleHelp size={14} aria-hidden="true" />
+                  {t("Como jogar")}
+                </button>
+              </div>
+            </div>
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
               <div className="min-w-0">
-                <p className="label">{t("Digimon do Dia")} #{day}</p>
                 {over ? (
                   <p className="font-display text-2xl font-semibold sm:text-3xl">
                     {won ? t("Você acertou!") : t("Não foi dessa vez")}
@@ -355,6 +357,7 @@ export function DailyGame() {
                   />
                 ))}
               </div>
+            </div>
             </div>
 
             {over ? (
@@ -445,13 +448,35 @@ export function DailyGame() {
 
         {over && (
           <div className="relative grid grid-cols-2 border-t border-line sm:grid-cols-4">
-            <Stat icon={Trophy} label={t("Vitórias")} value={`${stats.wins}/${stats.played}`} />
-            <Stat icon={Flame} label={t("Sequência")} value={String(stats.streak)} />
-            <Stat icon={Award} label={t("Melhor sequência")} value={String(stats.best)} />
-            <Stat icon={Timer} label={t("Próximo em")} value={countdown} />
+            <Stat icon={<Trophy size={15} className="text-muted" />} label={t("Vitórias")} value={`${stats.wins}/${stats.played}`} />
+            <Stat icon={streak > 0 ? <StreakBadge n={streak} compact /> : null} label={t("Sequência")} value={streak > 0 ? "" : "0"} />
+            <Stat icon={<Award size={15} className="text-muted" />} label={t("Melhor sequência")} value={String(stats.best)} />
+            <Stat icon={<Timer size={15} className="text-muted" />} label={t("Próximo em")} value={countdown} />
           </div>
         )}
       </section>
+
+      {help && (
+        <section className="card rise-in p-5 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-semibold">{t("Como jogar")}</h2>
+            <button type="button" onClick={() => setHelp(false)} className="btn btn-ghost h-8 w-8 p-0" aria-label={t("Fechar")}>
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <ol className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <HelpStep visual={<Target size={18} />}>{t("Todo dia há um Digimon secreto, o mesmo para todo mundo. Você tem {max} tentativas.", { max: MAX_GUESSES })}</HelpStep>
+            <HelpStep visual={<span className="flex gap-0.5"><span className="h-3.5 w-3.5 rounded-[3px] bg-emerald-500" /><span className="h-3.5 w-3.5 rounded-[3px] bg-amber-400" /></span>}>
+              {t("Verde: igual ao secreto. Amarelo: parecido (mesmo nível de estágio, ou parte dos tipos e famílias em comum).")}
+            </HelpStep>
+            <HelpStep visual={<span className="flex"><ArrowUp size={15} /><ArrowDown size={15} /></span>}>{t("As setas dizem se o estágio ou o ano de estreia do secreto é maior ou menor.")}</HelpStep>
+            <HelpStep visual={<Eye size={18} />}>{t("Depois de {n} erros, você pode ver uma imagem borrada do Digimon.", { n: HINT_AFTER })}</HelpStep>
+            <HelpStep visual={<DigimonAvatar name={STREAK_FORMS[0].name} imageUrl={STREAK_FORMS[0].image} sizes="48px" className="h-7 w-7 rounded-full!" />}>{t("Acerte em dias seguidos e sua sequência evolui: de Digitama até WarGreymon.")}</HelpStep>
+            <HelpStep visual={<Timer size={18} />}>{t("Um novo Digimon aparece todo dia à meia-noite (horário de Brasília).")}</HelpStep>
+          </ol>
+          <StreakLadder n={streak} open={ladder} onToggle={() => setLadder((v) => !v)} className="mt-5 border-t border-line pt-4" />
+        </section>
+      )}
 
       {rows.length > 0 && (
           <div className="scroll-slim pb-2 max-md:overflow-x-auto max-md:overflow-y-hidden">
@@ -496,8 +521,8 @@ export function DailyGame() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 text-xs text-muted">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {rows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
           <Legend className={SWATCH.hit} label={t("Igual")} />
           <Legend className={SWATCH.near} label={t("Perto")} />
           <Legend className={SWATCH.miss} label={t("Diferente")} />
@@ -506,18 +531,17 @@ export function DailyGame() {
             {t("Maior ou menor")}
           </span>
         </div>
-        <details className="group w-full text-sm sm:w-auto sm:max-w-sm">
-          <summary className="cursor-pointer list-none text-xs font-medium text-fg underline decoration-line underline-offset-4 hover:decoration-fg sm:text-right">{t("Como jogar")}</summary>
-          <ul className="fade-in mt-3 list-disc space-y-1.5 pl-5 text-muted">
-            <li>{t("Todo dia há um Digimon secreto, o mesmo para todo mundo. Você tem {max} tentativas.", { max: MAX_GUESSES })}</li>
-            <li>{t("Verde: igual ao secreto. Amarelo: parecido (mesmo nível de estágio, ou parte dos tipos e famílias em comum).")}</li>
-            <li>{t("As setas dizem se o estágio ou o ano de estreia do secreto é maior ou menor.")}</li>
-            <li>{t("Depois de {n} erros, você pode ver uma imagem borrada do Digimon.", { n: HINT_AFTER })}</li>
-            <li>{t("Um novo Digimon aparece todo dia à meia-noite (horário de Brasília).")}</li>
-          </ul>
-        </details>
-      </div>
+      )}
     </div>
+  );
+}
+
+function HelpStep({ visual, children }: { visual: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-3">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-primary/10 text-primary" aria-hidden="true">{visual}</span>
+      <p className="pt-1 text-sm leading-relaxed text-muted">{children}</p>
+    </li>
   );
 }
 
@@ -530,11 +554,11 @@ function Legend({ className, label }: { className: string; label: string }) {
   );
 }
 
-function Stat({ label, value, icon: Icon }: { label: string; value: string; icon: React.ComponentType<{ size?: number; className?: string }> }) {
+function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
   return (
     <div className="border-line px-4 py-3 text-center [&:not(:first-child)]:border-l max-sm:[&:nth-child(3)]:border-l-0 max-sm:[&:nth-child(n+3)]:border-t">
       <div className="flex items-center justify-center gap-1.5 font-mono text-lg font-semibold tabular-nums">
-        <Icon size={15} className="text-muted" />
+        {icon}
         {value}
       </div>
       <div className="text-[11px] text-muted">{label}</div>
