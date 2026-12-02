@@ -1,10 +1,10 @@
 name: Limpar cache da Cloudflare
 
-on: deployment_status
+on: status
 
 jobs:
   limpar:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    if: github.event.context == 'Vercel' && github.event.state == 'success' && contains(github.event.branches.*.name, 'main')
     runs-on: ubuntu-latest
     steps:
       - name: Limpar todo o cache
