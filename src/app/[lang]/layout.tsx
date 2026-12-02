@@ -70,7 +70,7 @@ export default async function RootLayout({ children, params }: { children: React
           <SiteFooter />
           <ReportButton />
         </I18nProvider>
-        <Analytics />
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

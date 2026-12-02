@@ -3,6 +3,7 @@ import {
   ChartNoAxesColumnIncreasing,
   Columns3,
   Dices,
+  Gamepad2,
   GitBranch,
   HandHeart,
   Globe,
@@ -64,6 +65,7 @@ export const NAV: NavItem[] = [
     sections: [
       {
         links: [
+          { href: "/desafio", label: "Digimon do Dia", description: "Adivinhe o Digimon secreto de hoje", icon: Gamepad2 },
           { href: "/comparar", label: "Comparar Digimon", description: "Status, golpes e evoluções lado a lado", icon: Scale },
           { href: "/vantagens", label: "Vantagens em batalha", description: "Quem vence quem em cada jogo", icon: Swords },
           { href: "/curiosidades", label: "Curiosidades", description: "Fusões, variantes e grupos lendários", icon: Lightbulb },

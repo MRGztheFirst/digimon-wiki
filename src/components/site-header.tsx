@@ -160,9 +160,10 @@ function MenuPanel({ item, pathname }: { item: NavItem; pathname: string }) {
       <div
         className={cn(
           "fade-in grid gap-2 rounded-[10px] border border-line bg-surface p-2 text-fg shadow-xl shadow-black/25",
-          sections.length > 1 && (wide ? "w-[44rem] grid-cols-[15rem_1fr]" : "w-[36rem] grid-cols-2"),
+          sections.length > 1 && (wide ? "w-[44rem]" : "w-[36rem] grid-cols-2"),
           sections.length === 1 && "w-80",
         )}
+        style={sections.length > 1 && wide ? { gridTemplateColumns: sections.map((s) => (s.links.length > 3 ? "minmax(0,1fr)" : "15rem")).join(" ") } : undefined}
       >
         {sections.map((s, i) => (
           <div key={i} className={cn(i > 0 && "border-l border-line pl-2")}>

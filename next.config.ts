@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   allowedDevOrigins: ["172.16.20.223"],
   distDir: isProdCommand ? ".next-prod" : ".next",
+  output: isProdCommand ? "standalone" : undefined,
   outputFileTracingIncludes: { "/**": ["./prisma/dev.db"] },
   images: {
     remotePatterns: [{ protocol: "https", hostname: "digi-api.com", pathname: "/images/**" }],
