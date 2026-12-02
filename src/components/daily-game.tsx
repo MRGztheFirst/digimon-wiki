@@ -454,7 +454,7 @@ export function DailyGame() {
       </section>
 
       {rows.length > 0 && (
-          <div className="scroll-slim overflow-x-auto pb-2">
+          <div className="scroll-slim pb-2 max-md:overflow-x-auto max-md:overflow-y-hidden">
           <div className="min-w-[700px] space-y-1.5">
             <div className={cn(GRID, "px-0.5 pb-1")}>
               <span className="label">Digimon</span>
