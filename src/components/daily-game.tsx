@@ -38,6 +38,8 @@ const MAX_GUESSES = 8;
 const HINT_AFTER = 4;
 const DAY_MS = 86_400_000;
 const FIRST_DAY = Date.UTC(2026, 11, 1);
+const BRASILIA_MS = 3 * 3_600_000;
+const clock = () => Date.now() - BRASILIA_MS;
 const SAVE_KEY = "digimondb:desafio";
 const STATS_KEY = "digimondb:desafio:stats";
 const EMPTY_STATS: Stats = { played: 0, wins: 0, streak: 0, best: 0, last: -1, lastWin: -1 };
@@ -117,7 +119,7 @@ function useCountdown() {
   const [left, setLeft] = useState("");
   useEffect(() => {
     const tick = () => {
-      const ms = DAY_MS - (Date.now() % DAY_MS);
+      const ms = DAY_MS - (clock() % DAY_MS);
       const h = Math.floor(ms / 3_600_000);
       const m = Math.floor((ms % 3_600_000) / 60_000);
       const s = Math.floor((ms % 60_000) / 1000);
@@ -156,7 +158,7 @@ export function DailyGame() {
   const countdown = useCountdown();
 
   useEffect(() => {
-    const today = Math.floor((Date.now() - FIRST_DAY) / DAY_MS);
+    const today = Math.floor((clock() - FIRST_DAY) / DAY_MS);
     const saved = read<Saved>(SAVE_KEY, { day: today, guesses: [] });
     setDay(today);
     if (saved.day === today) {
@@ -289,7 +291,7 @@ export function DailyGame() {
       .join("\n");
     const score = won ? `${rows.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
     const url = `https://www.digimondb.com${localizePath("/desafio", locale)}`;
-    const text = `${t("Digimon do Dia")} #${day + 1} · ${score}\n${grid}\n${url}`;
+    const text = `${t("Digimon do Dia")} #${day} · ${score}\n${grid}\n${url}`;
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text });
       else {
@@ -315,8 +317,10 @@ export function DailyGame() {
 
   return (
     <div className="space-y-5">
-      <section className="card relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
+      <section className="card relative">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+          <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
+        </div>
         <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:gap-6 sm:p-6">
           <div className="plate relative mx-auto grid h-36 w-36 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line sm:mx-0">
             {over && art ? (
@@ -331,7 +335,7 @@ export function DailyGame() {
           <div className="min-w-0 flex-1 space-y-4">
             <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
               <div className="min-w-0">
-                <p className="label">{t("Digimon do Dia")} #{day + 1}</p>
+                <p className="label">{t("Digimon do Dia")} #{day}</p>
                 {over ? (
                   <p className="font-display text-2xl font-semibold sm:text-3xl">
                     {won ? t("Você acertou!") : t("Não foi dessa vez")}
@@ -509,7 +513,7 @@ export function DailyGame() {
             <li>{t("Verde: igual ao secreto. Amarelo: parecido (mesmo nível de estágio, ou parte dos tipos e famílias em comum).")}</li>
             <li>{t("As setas dizem se o estágio ou o ano de estreia do secreto é maior ou menor.")}</li>
             <li>{t("Depois de {n} erros, você pode ver uma imagem borrada do Digimon.", { n: HINT_AFTER })}</li>
-            <li>{t("Um novo Digimon aparece todo dia à meia-noite (UTC).")}</li>
+            <li>{t("Um novo Digimon aparece todo dia à meia-noite (horário de Brasília).")}</li>
           </ul>
         </details>
       </div>

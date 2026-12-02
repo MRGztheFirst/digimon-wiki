@@ -683,7 +683,7 @@ const ja: Record<string, string> = {
   "Verde: igual ao secreto. Amarelo: parecido (mesmo nível de estágio, ou parte dos tipos e famílias em comum).": "緑：正解と同じ。黄：近い（同じ段階レベル、またはタイプやフィールドの一部が共通）。",
   "As setas dizem se o estágio ou o ano de estreia do secreto é maior ou menor.": "矢印は、正解の世代や初登場年が上か下かを示します。",
   "Depois de {n} erros, você pode ver uma imagem borrada do Digimon.": "{n}回外れると、デジモンのぼかし画像を見られます。",
-  "Um novo Digimon aparece todo dia à meia-noite (UTC).": "毎日午前0時（UTC）に新しいデジモンが登場します。",
+  "Um novo Digimon aparece todo dia à meia-noite (horário de Brasília).": "毎日、ブラジリア時間（UTC−3）の午前0時に新しいデジモンが登場します。",
   "Adivinhe o Digimon secreto de hoje pelo estágio, atributo, tipo, família e ano de estreia. Um novo desafio todo dia.": "世代、属性、タイプ、フィールド、初登場年から今日のデジモンを当てよう。毎日新しいチャレンジ。",
   "Desafio diário": "デイリーチャレンジ",
   "Adivinhe o Digimon secreto de hoje. Cada palpite mostra o que bate com ele: estágio, atributo, tipo, família e ano de estreia.": "今日のデジモンを当てよう。回答ごとに、世代、属性、タイプ、フィールド、初登場年が一致するかがわかります。",

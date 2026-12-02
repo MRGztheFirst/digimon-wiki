@@ -683,7 +683,7 @@ const en: Record<string, string> = {
   "Verde: igual ao secreto. Amarelo: parecido (mesmo nível de estágio, ou parte dos tipos e famílias em comum).": "Green: same as the secret one. Yellow: close (same stage level, or some types or families in common).",
   "As setas dizem se o estágio ou o ano de estreia do secreto é maior ou menor.": "Arrows tell you whether the secret one's stage or debut year is higher or lower.",
   "Depois de {n} erros, você pode ver uma imagem borrada do Digimon.": "After {n} misses, you can see a blurred image of the Digimon.",
-  "Um novo Digimon aparece todo dia à meia-noite (UTC).": "A new Digimon appears every day at midnight (UTC).",
+  "Um novo Digimon aparece todo dia à meia-noite (horário de Brasília).": "A new Digimon appears every day at midnight (Brasília time, UTC−3).",
   "Adivinhe o Digimon secreto de hoje pelo estágio, atributo, tipo, família e ano de estreia. Um novo desafio todo dia.": "Guess today's secret Digimon by stage, attribute, type, family and debut year. A new challenge every day.",
   "Desafio diário": "Daily challenge",
   "Adivinhe o Digimon secreto de hoje. Cada palpite mostra o que bate com ele: estágio, atributo, tipo, família e ano de estreia.": "Guess today's secret Digimon. Each guess shows what it shares with it: stage, attribute, type, family and debut year.",
