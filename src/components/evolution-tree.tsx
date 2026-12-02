@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "@/components/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { ChevronDown, ChevronRight, ExternalLink, Focus, Info, List, Maximize, Minimize, Minus, Network, Plus, RotateCcw, Scan, Search, X } from "lucide-react";
 import type { GEdge, GraphData, GraphFilters, GNode } from "@/lib/graph-types";
@@ -12,7 +11,7 @@ import { MediaPicker, type MediaChoice } from "./media-picker";
 import { AttributeIcon } from "./icons";
 import { Dw1Card } from "./dw1-requirements";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n/client";
+import { useI18n, useLocaleRouter } from "@/i18n/client";
 
 type Current = { slug: string; name: string; kind: string } | null;
 
@@ -31,7 +30,7 @@ function lineStyle(status: string) {
 
 export function EvolutionTree({ graph, slug, choices, current }: { graph: GraphData; slug: string; choices: MediaChoice[]; current: Current }) {
   const { t } = useI18n();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const [navigating, startNav] = useTransition();
   const presentKinds = useMemo(() => [...new Set(graph.edges.map((e) => e.kind))], [graph]);
   const presentMediaKinds = useMemo(() => {

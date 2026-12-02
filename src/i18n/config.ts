@@ -14,6 +14,21 @@ export function isLocale(v: unknown): v is Locale {
   return typeof v === "string" && (LOCALES as readonly string[]).includes(v);
 }
 
+const LOCALE_PREFIX = new RegExp(`^/(${LOCALES.join("|")})(?=[/?#]|$)`);
+
+export function stripLocale(path: string) {
+  const rest = path.replace(LOCALE_PREFIX, "");
+  return rest.startsWith("/") ? rest : `/${rest}`;
+}
+
+export function localizePath(href: string, locale: Locale) {
+  if (!href.startsWith("/") || href.startsWith("//") || /^\/(api|_next)\//.test(href)) return href;
+  if (/\.[a-z0-9]+$/i.test(href.split(/[?#]/)[0])) return href;
+  const rest = stripLocale(href);
+  if (locale === DEFAULT_LOCALE) return rest;
+  return rest === "/" || rest.startsWith("/?") || rest.startsWith("/#") ? `/${locale}${rest.slice(1)}` : `/${locale}${rest}`;
+}
+
 export type Vars = Record<string, string | number>;
 export type Messages = Record<string, string>;
 export type Translate = (key: string, vars?: Vars) => string;

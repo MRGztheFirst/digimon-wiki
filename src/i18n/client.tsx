@@ -1,8 +1,8 @@
 "use client";
 
 import { createContext, useContext, useMemo } from "react";
-import { usePathname } from "next/navigation";
-import { DEFAULT_LOCALE, LOCALES, makeTranslate, type Locale, type Messages, type Translate } from "./config";
+import { usePathname, useRouter } from "next/navigation";
+import { DEFAULT_LOCALE, localizePath, makeTranslate, stripLocale, type Locale, type Messages, type Translate } from "./config";
 
 type I18nValue = { locale: Locale; t: Translate };
 
@@ -17,9 +17,20 @@ export function useI18n() {
   return useContext(I18nContext);
 }
 
-const LOCALE_PREFIX = new RegExp(`^/(${LOCALES.join("|")})(?=/|$)`);
-
 export function useSitePathname() {
-  const pathname = usePathname();
-  return pathname.replace(LOCALE_PREFIX, "") || "/";
+  return stripLocale(usePathname());
+}
+
+export function useLocaleRouter() {
+  const router = useRouter();
+  const { locale } = useI18n();
+  return useMemo(
+    () => ({
+      ...router,
+      push: (href: string, options?: Parameters<typeof router.push>[1]) => router.push(localizePath(href, locale), options),
+      replace: (href: string, options?: Parameters<typeof router.replace>[1]) => router.replace(localizePath(href, locale), options),
+      prefetch: (href: string, options?: Parameters<typeof router.prefetch>[1]) => router.prefetch(localizePath(href, locale), options),
+    }),
+    [router, locale],
+  );
 }

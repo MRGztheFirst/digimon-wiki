@@ -33,8 +33,7 @@ export const getLocale = cache(async (): Promise<Locale> => {
 
 type Named = { name: string; nameJp?: string | null };
 
-export const getI18n = cache(async () => {
-  const locale = await getLocale();
+export function i18nFor(locale: Locale) {
   const t = makeTranslate(uiMessages[locale], contentMessages[locale]);
   const td = <T extends string | null | undefined>(v: T): T => {
     if (!v) return v;
@@ -48,4 +47,6 @@ export const getI18n = cache(async () => {
   const ln = (e: Named) => (locale === "ja" && e.nameJp ? e.nameJp : t(e.name));
   const num = (n: number) => n.toLocaleString(locale === "pt" ? "pt-BR" : locale);
   return { locale, t, td, ln, num };
-});
+}
+
+export const getI18n = cache(async () => i18nFor(await getLocale()));

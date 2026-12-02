@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useLocaleRouter } from "@/i18n/client";
 import { SearchBox } from "./search-box";
 
 export function DigimonPickerNav({ basePath, param, keep, placeholder, append }: { basePath: string; param: string; keep?: Record<string, string>; placeholder?: string; append?: string[] }) {
-  const router = useRouter();
+  const router = useLocaleRouter();
   return (
     <SearchBox
       compact

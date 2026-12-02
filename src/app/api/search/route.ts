@@ -1,13 +1,15 @@
 import { NextResponse } from "next/server";
 import { quickSearch } from "@/lib/queries";
-import { getI18n } from "@/i18n/server";
+import { getI18n, i18nFor } from "@/i18n/server";
+import { isLocale } from "@/i18n/config";
 import { termSearch } from "@/lib/term-search";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const q = (searchParams.get("q") ?? "").slice(0, 80);
   const limit = Math.max(1, Math.min(Number(searchParams.get("limit") ?? 8) || 8, 25));
-  const i18n = await getI18n();
+  const lang = searchParams.get("lang");
+  const i18n = isLocale(lang) ? i18nFor(lang) : await getI18n();
   const { t } = i18n;
   const [rows, terms] = await Promise.all([quickSearch(q, limit), searchParams.get("all") === "1" ? termSearch(q, i18n) : []]);
   const results = rows.map((r) => ({

@@ -1,13 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import {
   ArrowDownUp, ArrowUpFromLine, ArrowUpToLine, BookOpen, CalendarDays, ChevronDown, Clapperboard, Filter, Gamepad2,
   Hexagon, Layers, Loader2, Search, Shapes, Tag, Users, X, Zap, type LucideIcon,
 } from "lucide-react";
 import type { SearchFilters } from "@/lib/search";
-import { useI18n } from "@/i18n/client";
+import { useI18n, useLocaleRouter } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { AttributeIcon, FamilyIcon, hasAttributeIcon, hasFamilyIcon } from "@/components/icons";
 
@@ -42,7 +41,7 @@ const SORTS: [string, string][] = [
 
 export function SearchFiltersForm({ values, options }: { values: SearchFilters; options: Options }) {
   const { t } = useI18n();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
   const active = (Object.keys(values) as (keyof SearchFilters)[]).filter((k) => k !== "ordem" && k !== "pagina" && values[k]).length;

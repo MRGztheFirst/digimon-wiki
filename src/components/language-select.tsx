@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Check, ChevronDown } from "lucide-react";
-import { LOCALES, LOCALE_COOKIE, LOCALE_INFO, type Locale } from "@/i18n/config";
+import { LOCALES, LOCALE_COOKIE, LOCALE_INFO, localizePath, type Locale } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
@@ -70,7 +70,8 @@ export function LanguageSelect({ onBar = false, className }: { onBar?: boolean; 
     if (next === locale) return;
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = LOCALE_INFO[next].htmlLang;
-    startTransition(() => window.location.reload());
+    const { pathname, search, hash } = window.location;
+    startTransition(() => window.location.assign(localizePath(pathname, next) + search + hash));
   }
 
   function onMenuKey(e: React.KeyboardEvent) {

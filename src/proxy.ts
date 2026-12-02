@@ -1,16 +1,39 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, localeFromAcceptLanguage } from "@/i18n/config";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, isLocale, localizePath, type Locale } from "@/i18n/config";
 
 const SITE = "https://www.digimondb.com";
 
+function absolute(path: string, locale: Locale) {
+  const local = localizePath(path, locale);
+  return `${SITE}${local === "/" ? "" : local}`;
+}
+
+function linkHeader(path: string, locale: Locale) {
+  const alternates = LOCALES.map((l) => `<${absolute(path, l)}>; rel="alternate"; hreflang="${LOCALE_INFO[l].htmlLang}"`);
+  return [`<${absolute(path, locale)}>; rel="canonical"`, ...alternates, `<${absolute(path, DEFAULT_LOCALE)}>; rel="alternate"; hreflang="x-default"`].join(", ");
+}
+
 export function proxy(req: NextRequest) {
-  const cookie = req.cookies.get(LOCALE_COOKIE)?.value;
-  const locale = isLocale(cookie) ? cookie : localeFromAcceptLanguage(req.headers.get("accept-language")) ?? DEFAULT_LOCALE;
   const url = req.nextUrl.clone();
-  const path = url.pathname === "/" ? "" : url.pathname;
-  url.pathname = `/${locale}${path}`;
-  const res = NextResponse.rewrite(url);
-  res.headers.set("Link", `<${SITE}${path}>; rel="canonical"`);
+  const first = url.pathname.split("/")[1] ?? "";
+
+  if (first === DEFAULT_LOCALE) {
+    url.pathname = url.pathname.slice(first.length + 1) || "/";
+    return NextResponse.redirect(url, 308);
+  }
+
+  const prefixed = isLocale(first);
+  const locale: Locale = prefixed ? first : DEFAULT_LOCALE;
+  const path = prefixed ? url.pathname.slice(first.length + 1) || "/" : url.pathname;
+
+  let res: NextResponse;
+  if (prefixed) {
+    res = NextResponse.next();
+  } else {
+    url.pathname = `/${DEFAULT_LOCALE}${path === "/" ? "" : path}`;
+    res = NextResponse.rewrite(url);
+  }
+  res.headers.set("Link", linkHeader(path, locale));
   return res;
 }
 

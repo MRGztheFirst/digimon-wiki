@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Check, Plus, Search, X } from "lucide-react";
 import { MEDIA_KINDS, mediaKindOf, type MediaKind } from "@/lib/constants";
-import { useI18n } from "@/i18n/client";
+import { useI18n, useLocaleRouter } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { WORK_ICONS } from "./work-icons";
 
@@ -15,7 +14,7 @@ const MAX_SUGGESTIONS = 6;
 
 export function WorksBar({ choices, selected, digimon }: { choices: WorkChoice[]; selected: string[]; digimon: string | null }) {
   const { t } = useI18n();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [onlyRelevant, setOnlyRelevant] = useState(!!digimon);

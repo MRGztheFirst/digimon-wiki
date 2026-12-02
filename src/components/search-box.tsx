@@ -1,11 +1,10 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, ChartNoAxesColumnIncreasing, Globe, Hexagon, Search, Shield, SlidersHorizontal, Swords, Tags, Users, type LucideIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { DigimonAvatar } from "./digimon-avatar";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/i18n/client";
+import { useI18n, useLocaleRouter } from "@/i18n/client";
 
 export type SearchResult = {
   id: number;
@@ -33,7 +32,7 @@ export function useDigimonSearch(q: string, locale?: string, everything = false)
     const ctrl = new AbortController();
     setLoading(true);
     const t = setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(q)}${everything ? "&all=1&limit=6" : ""}`, { signal: ctrl.signal })
+      fetch(`/api/search?lang=${locale}&q=${encodeURIComponent(q)}${everything ? "&all=1&limit=6" : ""}`, { signal: ctrl.signal })
         .then((r) => r.json())
         .then((j) => {
           setResults(j.results ?? []);
@@ -81,7 +80,7 @@ function TermIcon({ kind }: { kind: string }) {
 
 export function SearchBox({ compact, placeholder, onPick, autoFocus, className, menuClassName }: Props) {
   const { locale, t } = useI18n();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);

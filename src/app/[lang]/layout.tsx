@@ -17,7 +17,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ReportButton } from "@/components/report-button";
 import { I18nProvider } from "@/i18n/client";
-import { LOCALES, LOCALE_INFO, isLocale } from "@/i18n/config";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, LOCALE_INFO, isLocale } from "@/i18n/config";
 import { uiMessages } from "@/i18n/messages";
 import { getI18n, localeFromParams } from "@/i18n/server";
 
@@ -41,6 +41,10 @@ export const viewport: Viewport = {
   ],
 };
 
+const OTHER_LOCALES = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
+
+const preferenceScript = `try{var k=${JSON.stringify(LOCALE_COOKIE)},all=${JSON.stringify(LOCALES)},other=${JSON.stringify(OTHER_LOCALES)};var m=document.cookie.match(new RegExp("(?:^|; )"+k+"=([a-z]+)"));var l=m&&all.indexOf(m[1])>=0?m[1]:null;if(!l&&!/bot|crawl|spider|slurp|preview|embed|facebookexternalhit|headless|lighthouse/i.test(navigator.userAgent)){var ls=navigator.languages||[navigator.language];for(var i=0;i<ls.length&&!l;i++){var b=String(ls[i]||"").toLowerCase().split("-")[0];if(all.indexOf(b)>=0)l=b}if(l)document.cookie=k+"="+l+"; path=/; max-age=31536000; samesite=lax"}var p=location.pathname;if(l&&other.indexOf(l)>=0&&p.indexOf("/admin")!==0)location.replace("/"+l+(p==="/"?"":p)+location.search+location.hash)}catch(e){}`;
+
 const themeScript = `try{if(localStorage.getItem('theme')==='light'){document.documentElement.classList.remove('dark')}}catch(e){}`;
 
 export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Promise<{ lang: string }> }) {
@@ -49,6 +53,7 @@ export default async function RootLayout({ children, params }: { children: React
   return (
     <html lang={LOCALE_INFO[locale].htmlLang} className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        {locale === DEFAULT_LOCALE && <script dangerouslySetInnerHTML={{ __html: preferenceScript }} />}
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-screen flex-col font-sans">
