@@ -27,10 +27,17 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   await localeFromParams(params);
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   return {
+    metadataBase: new URL("https://www.digimondb.com"),
     title: { default: t("Digimon Database — Enciclopédia de Digimon"), template: "%s · Digimon Database" },
     description: t("Enciclopédia de Digimon com linhas evolutivas interativas, diferenças entre jogos e mídias, pesquisa avançada e comparador."),
+    openGraph: {
+      type: "website",
+      siteName: "Digimon Database",
+      locale: LOCALE_INFO[locale].ogLocale,
+      alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => LOCALE_INFO[l].ogLocale),
+    },
   };
 }
 

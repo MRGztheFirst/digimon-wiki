@@ -17,5 +17,8 @@ export async function GET(req: Request) {
     stage: r.stage && { ...r.stage, name: t(r.stage.name) },
     attribute: r.attribute && { ...r.attribute, name: t(r.attribute.name) },
   }));
-  return NextResponse.json({ results, terms });
+  return NextResponse.json(
+    { results, terms },
+    isLocale(lang) ? { headers: { "Cache-Control": "public, max-age=300, s-maxage=86400, stale-while-revalidate=604800" } } : undefined,
+  );
 }

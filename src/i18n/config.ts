@@ -4,10 +4,10 @@ export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "pt";
 export const LOCALE_COOKIE = "lang";
 
-export const LOCALE_INFO: Record<Locale, { label: string; short: string; htmlLang: string }> = {
-  pt: { label: "Português", short: "PT", htmlLang: "pt-BR" },
-  en: { label: "English", short: "EN", htmlLang: "en" },
-  ja: { label: "日本語", short: "JA", htmlLang: "ja" },
+export const LOCALE_INFO: Record<Locale, { label: string; short: string; htmlLang: string; ogLocale: string }> = {
+  pt: { label: "Português", short: "PT", htmlLang: "pt-BR", ogLocale: "pt_BR" },
+  en: { label: "English", short: "EN", htmlLang: "en", ogLocale: "en_US" },
+  ja: { label: "日本語", short: "JA", htmlLang: "ja", ogLocale: "ja_JP" },
 };
 
 export function isLocale(v: unknown): v is Locale {

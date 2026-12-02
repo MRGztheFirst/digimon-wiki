@@ -1,7 +1,20 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, localizePath, type Locale } from "@/i18n/config";
 
 const SITE = "https://www.digimondb.com";
+
+function absolute(path: string, locale: Locale) {
+  const local = localizePath(path || "/", locale);
+  return `${SITE}${local === "/" ? "" : local}`;
+}
+
+function languages(path: string) {
+  const entries: Record<string, string> = {};
+  for (const l of LOCALES) entries[LOCALE_INFO[l].htmlLang] = absolute(path, l);
+  entries["x-default"] = absolute(path, DEFAULT_LOCALE);
+  return entries;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [digimon, media, stages, attributes, types, families, groups, years] = await Promise.all([
@@ -19,12 +32,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const page = (path: string, priority: number, lastModified?: Date): MetadataRoute.Sitemap[number] => ({
-    url: `${SITE}${path}`,
+    url: path,
     priority,
     ...(lastModified ? { lastModified } : {}),
   });
 
-  return [
+  const pages: MetadataRoute.Sitemap = [
     page("", 1),
     ...["/digimon", "/linhas", "/universos"].map((p) => page(p, 0.9)),
     ...["/estagios", "/atributos", "/tipos", "/familias", "/grupos", "/anos", "/curiosidades", "/vantagens", "/comparar", "/universos/comparar", "/fontes", "/sobre", "/apoiar"].map((p) => page(p, 0.6)),
@@ -38,4 +51,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...groups.map((s) => page(`/grupos/${s.slug}`, 0.5)),
     ...years.map((y) => page(`/anos/${y.drbYear}`, 0.5)),
   ];
+
+  return LOCALES.flatMap((locale) =>
+    pages.map((p) => ({ ...p, url: absolute(p.url, locale), alternates: { languages: languages(p.url) } })),
+  );
 }
