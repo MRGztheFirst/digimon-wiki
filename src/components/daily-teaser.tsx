@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "@/components/link";
 import { StreakBadge } from "@/components/streak-badge";
 import { useI18n } from "@/i18n/client";
@@ -51,9 +51,15 @@ export function DailyTeaser({ className }: { className?: string }) {
       href="/desafio"
       className={cn("group flex max-w-xl items-center gap-3 rounded-[10px] border border-line bg-bg p-2.5 pr-4 transition-colors hover:border-primary/60", className)}
     >
-      <span className="plate grid h-12 w-12 shrink-0 place-items-center rounded-[8px] border border-line">
-        <span className="glow-pulse select-none font-display text-2xl font-bold text-primary/70" aria-hidden="true">?</span>
-      </span>
+      {status?.won ? (
+        <span className="pop-in grid h-12 w-12 shrink-0 place-items-center rounded-[8px] border border-emerald-400/50 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-900/20">
+          <Check size={26} strokeWidth={3} aria-hidden="true" />
+        </span>
+      ) : (
+        <span className="plate grid h-12 w-12 shrink-0 place-items-center rounded-[8px] border border-line">
+          <span className="glow-pulse select-none font-display text-2xl font-bold text-primary/70" aria-hidden="true">?</span>
+        </span>
+      )}
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className="truncate text-sm font-semibold group-hover:text-primary">
