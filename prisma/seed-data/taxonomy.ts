@@ -133,8 +133,4 @@ export const sources = [
     notes: "Base oficial de perfis de Digimon mantida pela Bandai. Fonte prioritária." },
   { key: "wikimon", title: "Wikimon", url: "https://wikimon.net/", publisher: "Comunidade Wikimon", kind: "wikimon",
     notes: "Wiki comunitária com foco em documentação de material oficial e citações." },
-  { key: "fandom", title: "Digimon Wiki (Fandom)", url: "https://digimon.fandom.com/wiki/Digimon", publisher: "Fandom", kind: "fandom",
-    notes: "Wiki comunitária. Use como apoio, preferindo fontes oficiais." },
-  { key: "lines", title: "Digimon-Lines", url: "https://digimon-lines.com/lines", publisher: "Comunidade", kind: "community",
-    notes: "Compilação comunitária de linhas evolutivas por mídia." },
 ];
