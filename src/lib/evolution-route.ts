@@ -6,6 +6,11 @@ export const ROUTE_GAMES = [
   { key: "hackers-memory", media: "digimon-story-hackers-memory", short: "Hackers Memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory" },
 ];
 
+export const ROUTE_PRESETS: [string, string][] = [
+  ["agumon", "omegamon"], ["guilmon", "dukemon"], ["patamon", "seraphimon"], ["tailmon", "ophanimon"],
+  ["renamon", "sakuyamon"], ["impmon", "beelzebumon"], ["v-mon", "imperialdramon-fighter-mode"], ["gabumon", "metalgarurumon"],
+];
+
 export async function loadRouteEdges(media: string): Promise<RouteEdge[]> {
   const contexts = await db.evolutionContext.findMany({
     where: { media: { slug: media } },
@@ -14,7 +19,7 @@ export async function loadRouteEdges(media: string): Promise<RouteEdge[]> {
   return contexts.map(({ requirements, evolution: e }) => ({ from: e.fromId, to: e.toId, kind: e.kind, partners: e.partners.map((p) => p.digimonId), req: requirements }));
 }
 
-export type RouteEdge ={ from: number; to: number; kind: string; partners: number[]; req: string | null };
+export type RouteEdge = { from: number; to: number; kind: string; partners: number[]; req: string | null };
 export type RouteStep = { from: number; to: number; dir: "up" | "down"; kind: string; partners: number[]; req: string | null };
 
 export function findStarts(edges: RouteEdge[], goal: number) {

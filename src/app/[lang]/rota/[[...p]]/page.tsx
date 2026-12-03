@@ -9,7 +9,7 @@ import { DigimonPickerNav } from "@/components/digimon-picker-nav";
 import { EmptyState } from "@/components/digimon-card";
 import { EVOLUTION_KINDS, type EvolutionKind } from "@/lib/constants";
 import { TEAM_GAMES, gameByCode, gameCode } from "@/lib/game-stats";
-import { ROUTE_GAMES, findRoutes, findStarts, loadRouteEdges, type RouteStep } from "@/lib/evolution-route";
+import { ROUTE_GAMES, ROUTE_PRESETS, findRoutes, findStarts, loadRouteEdges, type RouteStep } from "@/lib/evolution-route";
 import { cn } from "@/lib/utils";
 import { encodeTeam } from "@/lib/team-code";
 import { getI18n, localeFromParams } from "@/i18n/server";
@@ -51,11 +51,6 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
-const PRESETS: [string, string][] = [
-  ["agumon", "omegamon"], ["guilmon", "dukemon"], ["patamon", "seraphimon"], ["tailmon", "ophanimon"],
-  ["renamon", "sakuyamon"], ["impmon", "beelzebumon"], ["v-mon", "imperialdramon-fighter-mode"], ["gabumon", "metalgarurumon"],
-];
-
 const STEP = 380;
 type Q = { game: string; from?: string; to?: string; r?: number };
 const EMPTY = "-";
@@ -71,7 +66,7 @@ export default async function RoutePage(props: Props) {
   const [edges, ends, stages] = await Promise.all([
     loadRouteEdges(game.media),
     db.digimon.findMany({
-      where: { slug: { in: [fromSlug, toSlug, ...(fromSlug && toSlug ? [] : PRESETS.flat())].filter((s): s is string => !!s) } },
+      where: { slug: { in: [fromSlug, toSlug, ...(fromSlug && toSlug ? [] : ROUTE_PRESETS.flat())].filter((s): s is string => !!s) } },
       select: { id: true, number: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true } } },
     }),
     db.stage.findMany({ select: { name: true, nameEn: true, nameJp: true, order: true, isSpecial: true }, orderBy: [{ order: "asc" }, { isSpecial: "asc" }] }),
@@ -85,7 +80,7 @@ export default async function RoutePage(props: Props) {
   const routes = from && to ? findRoutes(edges, from.id, to.id) : [];
   const route = routes[Math.min(pick, routes.length - 1)] ?? null;
 
-  const presets = from && to ? [] : PRESETS.map(([a, b]) => {
+  const presets = from && to ? [] : ROUTE_PRESETS.map(([a, b]) => {
     const x = bySlug(a);
     const y = bySlug(b);
     const r = x && y ? findRoutes(edges, x.id, y.id, 1)[0] : null;

@@ -128,7 +128,7 @@ export function SiteHeader() {
             href="/apoiar"
             aria-label={t("Apoiar o site")}
             title={t("Apoiar o site")}
-            className="btn h-9 w-9 border-white/25 p-0 text-white hover:border-white/60 lg:hidden"
+            className="btn h-9 w-9 border-white/25 p-0 text-white hover:border-white/60 max-[429px]:hidden lg:hidden"
           >
             <HandHeart size={17} aria-hidden="true" />
           </Link>
