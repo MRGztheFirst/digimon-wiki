@@ -19,6 +19,7 @@ const GAMES = [
     path: "digimon-story-time-stranger",
     media: "digimon-story-time-stranger",
     graph: ["digimon-story-time-stranger"],
+    conditions: true,
   },
 ];
 const HEAD = /\{name:"((?:[^"\\]|\\.)*)",num:\d+/g;
@@ -27,6 +28,10 @@ const COLUMNS: Record<string, "hp" | "mp" | "atk" | "def" | "spi" | "spd"> = { h
 const RECORD = /\{name:"((?:[^"\\]|\\.)*)",num:\d+(?:(?!name:")[\s\S])*?stats:\{((?:[^{}]|\{[^{}]*\})*)\}/g;
 const STAT = /(\w+):(?:\{base:(\d+)|(\d+))/g;
 const SOURCE = { title: "Tamerdex", url: SITE, publisher: "Tamerdex", kind: "community", notes: "Status, árvore de evolução e requisitos de Digimon Story: Cyber Sleuth – Complete Edition e Time Stranger." };
+
+const WIKIMON_API = "https://wikimon.net/api.php";
+const TS_PAGES = path.join(__dirname, ".cache", "wikimon", "time-stranger.json");
+const STAT_NAMES: Record<string, string> = { "Max HP": "HP", "Max SP": "SP" };
 
 const ALIASES: Record<string, string> = {
   Huckmon: "Hackmon",
@@ -103,6 +108,58 @@ function parse(js: string) {
     if (Object.keys(stats).length) records.push({ name: m[1], stats });
   }
   return records;
+}
+
+async function wikimonPages(titles: string[]) {
+  const cache: Record<string, string | null> = (await exists(TS_PAGES)) ? JSON.parse(await readFile(TS_PAGES, "utf8")) : {};
+  const todo = [...new Set(titles)].filter((t) => !(t in cache));
+  for (let i = 0; i < todo.length; i += 50) {
+    const batch = todo.slice(i, i + 50);
+    const qs = new URLSearchParams({ action: "query", prop: "revisions", rvprop: "content", rvslots: "main", redirects: "1", format: "json", formatversion: "2", titles: batch.join("|") });
+    const res = await fetch(`${WIKIMON_API}?${qs}`, { headers: { "User-Agent": "digimon-database-importer" } });
+    if (!res.ok) throw new Error(`Wikimon: HTTP ${res.status}`);
+    const json = await res.json();
+    const final = new Map(batch.map((t) => [t, t]));
+    for (const step of [json.query?.normalized, json.query?.redirects]) {
+      for (const { from, to } of step ?? []) for (const [k, v] of final) if (v === from) final.set(k, to);
+    }
+    const content = new Map<string, string | null>((json.query?.pages ?? []).map((p: { title: string; revisions?: { slots: { main: { content: string } } }[] }) => [p.title, p.revisions?.[0]?.slots.main.content ?? null]));
+    for (const t of batch) cache[t] = content.get(final.get(t)!) ?? null;
+    await mkdir(path.dirname(TS_PAGES), { recursive: true });
+    await writeFile(TS_PAGES, JSON.stringify(cache));
+    console.log(`  Wikimon: ${Math.min(i + 50, todo.length)} de ${todo.length} páginas baixadas.`);
+    if (i + 50 < todo.length) await new Promise((r) => setTimeout(r, 5000));
+  }
+  return cache;
+}
+
+function timeStrangerRequirement(text: string) {
+  const start = text.search(/===\s*\{\{hdr\|Digimon Story: Time Stranger\}\}\s*===/);
+  if (start < 0) return null;
+  const rest = text.slice(start + 3);
+  const end = rest.search(/\n==(?:=\s*\{\{hdr\||[^=])/);
+  const raw = (end < 0 ? rest : rest.slice(0, end)).match(/!\s*Evolution Requirements\s*\n\|[^|\n]*\|([^\n]*)/)?.[1];
+  if (!raw) return null;
+  const clean = raw
+    .split(/<br\s*\/?>/i)[0]
+    .replace(/''+/g, "")
+    .replace(/\{\{[^|}]*\|([^}]*)\}\}/g, "$1")
+    .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
+    .replace(/^\s*Jogress:\s*/i, "")
+    .replace(/^\s*(Mode Change \(from [^)]*\)):\s*Obtain (.+?) in order to unlock Mode Change/i, "$1, $2")
+    .replace(/\.\s*$/, "")
+    .trim();
+  const parts = clean.split(/,\s*|\.\s+/).filter(Boolean).map((p) => {
+    let m: RegExpMatchArray | null;
+    if ((m = p.match(/^Agent Rank (\d+) or higher$/i))) return `Rank ${m[1]}`;
+    if ((m = p.match(/^(\d+) ((?:Max )?HP|(?:Max )?SP|ATK|DEF|INT|SPI|SPD|Talent) or greater$/i))) return `${STAT_NAMES[m[2]] ?? m[2]} ${m[1]}`;
+    if ((m = p.match(/^((?:Max )?HP|(?:Max )?SP|ATK|DEF|INT|SPI|SPD|Talent) (\d+) or greater$/i))) return `${STAT_NAMES[m[1]] ?? m[1]} ${m[2]}`;
+    if ((m = p.match(/^(.+?)'s Personality is (.+)$/i))) return `${m[1]} (${m[2]})`;
+    if ((m = p.match(/^(.+?) is in your possession$/i))) return m[1];
+    if ((m = p.match(/^(\d+) (.+?) Agent Skills learned$/i))) return `${m[2]} ${m[1]}`;
+    return p;
+  });
+  return parts.length ? parts.join(" · ") : null;
 }
 
 function evolutions(js: string) {
@@ -206,7 +263,7 @@ async function main() {
     }
 
     if (!DRY && source) {
-      for (const [id, req] of updates) await prisma.evolutionContext.update({ where: { id }, data: { requirements: req } });
+      for (const [id, req] of updates) await prisma.evolutionContext.update({ where: { id }, data: { requirements: req, requirementsSourceId: source.id } });
       const media = await prisma.media.findUniqueOrThrow({ where: { slug: game.media }, select: { id: true } });
       for (const a of added.values()) {
         const evolution =
@@ -214,12 +271,40 @@ async function main() {
           (await prisma.evolution.create({ data: { fromId: a.from, toId: a.to, kind: "normal", status: "official", sourceId: source.id, imported: true }, select: { id: true } }));
         await prisma.evolutionContext.upsert({
           where: { evolutionId_mediaId: { evolutionId: evolution.id, mediaId: media.id } },
-          create: { evolutionId: evolution.id, mediaId: media.id, requirements: a.req, status: "media", sourceId: source.id },
+          create: { evolutionId: evolution.id, mediaId: media.id, requirements: a.req, requirementsSourceId: a.req ? source.id : null, status: "media", sourceId: source.id },
           update: {},
         });
       }
     }
     console.log(`  Requisitos em ${updates.size} evoluções já existentes; ${added.size} evoluções novas do jogo.`);
+
+    if (game.conditions) {
+      const contexts = await prisma.evolutionContext.findMany({ where: { media: { slug: game.media } }, select: { id: true, evolution: { select: { toId: true } } } });
+      const byTo = new Map<number, number[]>();
+      for (const c of contexts) byTo.set(c.evolution.toId, [...(byTo.get(c.evolution.toId) ?? []), c.id]);
+      const targets = await prisma.digimon.findMany({ where: { id: { in: [...byTo.keys()] } }, select: { id: true, name: true } });
+      const titleOf = (name: string) => (pages && wikimonTitle(pages, name)) ?? name;
+      const texts = await wikimonPages(targets.map((d) => titleOf(d.name)));
+      const wikimon = await prisma.source.findFirst({ where: { title: "Wikimon" }, select: { id: true } });
+      const missing: string[] = [];
+      const samples: string[] = [];
+      let filled = 0;
+      for (const d of targets) {
+        const text = texts[titleOf(d.name)];
+        const req = text ? timeStrangerRequirement(text) : null;
+        if (!req) {
+          missing.push(d.name);
+          continue;
+        }
+        const ids = byTo.get(d.id) ?? [];
+        filled += ids.length;
+        if (samples.length < 12) samples.push(`${d.name}: ${req}`);
+        if (!DRY) await prisma.evolutionContext.updateMany({ where: { id: { in: ids } }, data: { requirements: req, requirementsSourceId: wikimon?.id ?? null } });
+      }
+      console.log(`  Requisitos do Wikimon em ${filled} de ${contexts.length} evoluções (${targets.length - missing.length} de ${targets.length} Digimon).`);
+      if (missing.length) console.log(`  Sem requisito no Wikimon (${missing.length}): ${missing.join(", ")}`);
+      if (DRY) console.log(`  Exemplos:\n    ${samples.join("\n    ")}`);
+    }
     if (DRY) console.log(`  Novas: ${[...added.values()].slice(0, 30).map((a) => `${nameById.get(a.from)} > ${nameById.get(a.to)}`).join(", ")}`);
   }
 }

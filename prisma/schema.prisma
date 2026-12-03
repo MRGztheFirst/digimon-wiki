@@ -324,16 +324,18 @@ model EvolutionPartner {
 }
 
 model EvolutionContext {
-  id           Int       @id @default(autoincrement())
-  evolutionId  Int
-  mediaId      Int
-  requirements String?
-  notes        String?
-  status       String    @default("media")
-  sourceId     Int?
-  evolution    Evolution @relation(fields: [evolutionId], references: [id], onDelete: Cascade)
-  media        Media     @relation(fields: [mediaId], references: [id], onDelete: Cascade)
-  source       Source?   @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  id                   Int       @id @default(autoincrement())
+  evolutionId          Int
+  mediaId              Int
+  requirements         String?
+  notes                String?
+  status               String    @default("media")
+  sourceId             Int?
+  requirementsSourceId Int?
+  evolution            Evolution @relation(fields: [evolutionId], references: [id], onDelete: Cascade)
+  media                Media     @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  source               Source?   @relation("ContextSource", fields: [sourceId], references: [id], onDelete: SetNull)
+  requirementsSource   Source?   @relation("ContextRequirementsSource", fields: [requirementsSourceId], references: [id], onDelete: SetNull)
 
   @@unique([evolutionId, mediaId])
   @@index([mediaId])
@@ -348,15 +350,16 @@ model Source {
   notes     String?
   createdAt DateTime @default(now())
 
-  citations         Citation[]
-  evolutions        Evolution[]
-  evolutionContexts EvolutionContext[]
-  appearances       Appearance[]
-  attacks           Attack[]
-  abilities         Ability[]
-  trivia            Trivia[]
-  mediaFeatures     MediaFeature[]
-  families          DigimonFamily[]
+  citations           Citation[]
+  evolutions          Evolution[]
+  evolutionContexts   EvolutionContext[] @relation("ContextSource")
+  requirementContexts EvolutionContext[] @relation("ContextRequirementsSource")
+  appearances         Appearance[]
+  attacks             Attack[]
+  abilities           Ability[]
+  trivia              Trivia[]
+  mediaFeatures       MediaFeature[]
+  families            DigimonFamily[]
 }
 
 model Citation {

@@ -782,6 +782,7 @@ const en: Record<string, string> = {
   "Como conseguir": "How to get it",
   "1 passo": "1 step",
   "Números do nível inicial em {game}. São os mesmos do Cyber Sleuth, porque os dois jogos dividem o elenco.": "Starting-level numbers in {game}. They match Cyber Sleuth, since both games share the same roster.",
+  "Requisitos: {fontes}.": "Requirements: {fontes}.",
 };
 
 export default en;

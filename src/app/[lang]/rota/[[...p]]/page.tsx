@@ -73,6 +73,7 @@ export default async function RoutePage(props: Props) {
   ]);
 
   const hasReqs = edges.some((e) => e.req);
+  const reqSources = [...new Set(edges.map((e) => e.src).filter((s): s is string => !!s))];
   const inGame = new Set(edges.flatMap((e) => [e.from, e.to]));
   const bySlug = (s?: string) => ends.find((d) => d.slug === s);
   const from = bySlug(fromSlug);
@@ -384,7 +385,7 @@ export default async function RoutePage(props: Props) {
                     {hasReqs ? t("Alguns requisitos ainda não estão no site.") : t("Os requisitos de {game} ainda não estão no site.", { game: game.short })}
                   </p>
                 )}
-                {hasReqs && <p className="mt-2 text-xs text-muted">{t("Requisitos: Tamerdex.")}</p>}
+                {reqSources.length > 0 && <p className="mt-2 text-xs text-muted">{t("Requisitos: {fontes}.", { fontes: reqSources.join(", ") })}</p>}
               </Section>
 
               {routes.length > 1 && (
