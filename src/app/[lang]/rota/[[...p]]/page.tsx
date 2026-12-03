@@ -8,7 +8,7 @@ import { Pill, StageBadge } from "@/components/badges";
 import { DigimonPickerNav } from "@/components/digimon-picker-nav";
 import { EmptyState } from "@/components/digimon-card";
 import { EVOLUTION_KINDS, type EvolutionKind } from "@/lib/constants";
-import { STAT_GAMES, gameByCode, gameCode } from "@/lib/game-stats";
+import { TEAM_GAMES, gameByCode, gameCode } from "@/lib/game-stats";
 import { ROUTE_GAMES, findRoutes, findStarts, loadRouteEdges, type RouteStep } from "@/lib/evolution-route";
 import { cn } from "@/lib/utils";
 import { encodeTeam } from "@/lib/team-code";
@@ -117,7 +117,7 @@ export default async function RoutePage(props: Props) {
   };
   const ups = route?.filter((s) => s.dir === "up").length ?? 0;
   const downs = route ? route.length - ups : 0;
-  const teamGame = STAT_GAMES.find((g) => g.key === game.key);
+  const teamGame = TEAM_GAMES.find((g) => g.key === game.key);
 
   const slot = (side: "from" | "to") => {
     const d = side === "from" ? from : to;

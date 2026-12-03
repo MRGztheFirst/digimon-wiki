@@ -11,7 +11,7 @@ import { DigimonCard, DigimonChip, EmptyState } from "@/components/digimon-card"
 import { Breadcrumbs, Container, Field, Missing, Section } from "@/components/ui";
 import { MEDIA_KINDS, MEDIA_KIND_KEYS, REVIEW_STATUSES, mediaKindOf, reviewOf } from "@/lib/constants";
 import { padNumber, paragraphs } from "@/lib/utils";
-import { STAT_GAMES, gameCode } from "@/lib/game-stats";
+import { STAT_GAMES, TEAM_GAMES, gameCode, statsKey } from "@/lib/game-stats";
 import { ROUTE_GAMES } from "@/lib/evolution-route";
 import { encodeTeam } from "@/lib/team-code";
 import { DigimonStats } from "@/components/digimon-stats";
@@ -117,11 +117,12 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
   const hasApp = d.appearances.length > 0;
   const hasTrivia = d.trivia.length > 0;
   const hasRelated = related.length > 0 || similar.length > 0;
-  const inGames = [...ROUTE_GAMES, ...STAT_GAMES.filter((g) => !ROUTE_GAMES.some((r) => r.key === g.key))].map((g) => {
+  const inGames = [...ROUTE_GAMES, ...TEAM_GAMES.filter((g) => !ROUTE_GAMES.some((r) => r.key === g.key))].map((g) => {
     const media = "media" in g ? g.media : null;
     const evos = media ? [...d.evolutionsFrom, ...d.evolutionsTo].filter((e) => e.contexts.some((c) => c.media.slug === media)).length : 0;
     const req = media ? d.evolutionsTo.flatMap((e) => e.contexts).find((c) => c.media.slug === media && c.requirements)?.requirements ?? null : null;
-    const team = STAT_GAMES.some((x) => x.key === g.key) && d.gameStats.some((x) => x.game === g.key);
+    const tg = TEAM_GAMES.find((x) => x.key === g.key);
+    const team = !!tg && d.gameStats.some((x) => x.game === statsKey(tg));
     return { key: g.key, short: g.short, name: g.name, evos, req, route: evos > 0, team };
   }).filter((g) => g.route || g.team);
   const toc = ([

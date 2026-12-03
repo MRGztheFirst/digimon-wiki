@@ -1,5 +1,5 @@
 export type StatKey = "hp" | "mp" | "atk" | "def" | "spi" | "spd" | "apt";
-export type StatGame = { key: string; name: string; short: string; stats: [StatKey, string, string][] };
+export type StatGame = { key: string; name: string; short: string; stats: [StatKey, string, string][]; data?: string };
 export type StatRow = { game: string } & Record<StatKey, number | null>;
 
 export const STAT_GAMES: StatGame[] = [
@@ -28,6 +28,14 @@ export const STAT_GAMES: StatGame[] = [
     stats: [["hp", "HP", "Vida"], ["mp", "MP", "Energia"], ["atk", "STR", "Força"], ["def", "DEF", "Defesa"], ["spi", "INT", "Inteligência"], ["spd", "SPD", "Velocidade"]],
   },
 ];
+
+export const TEAM_GAMES: StatGame[] = [
+  STAT_GAMES[0],
+  { ...STAT_GAMES[0], key: "hackers-memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory", short: "Hackers Memory", data: "cyber-sleuth" },
+  ...STAT_GAMES.slice(1),
+];
+
+export const statsKey = (g: StatGame) => g.data ?? g.key;
 
 export const GENERAL: StatGame = {
   key: "geral",

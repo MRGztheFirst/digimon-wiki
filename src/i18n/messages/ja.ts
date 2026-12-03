@@ -781,6 +781,7 @@ const ja: Record<string, string> = {
   "Tem status neste jogo.": "このゲームのステータスがあります。",
   "Como conseguir": "入手ルート",
   "1 passo": "1ステップ",
+  "Números do nível inicial em {game}. São os mesmos do Cyber Sleuth, porque os dois jogos dividem o elenco.": "『{game}』での初期レベルの数値。両作品は同じデジモンを使うため、サイバースルゥースと同じです。",
 };
 
 export default ja;

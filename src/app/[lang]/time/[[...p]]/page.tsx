@@ -10,7 +10,7 @@ import { AttributeIcon } from "@/components/icons";
 import { DigimonPickerNav } from "@/components/digimon-picker-nav";
 import { EmptyState } from "@/components/digimon-card";
 import { Radar } from "@/components/digimon-stats";
-import { ELEMENTS, STAT_GAMES, elementList, gameByCode, gameCode, statScorer } from "@/lib/game-stats";
+import { ELEMENTS, TEAM_GAMES, elementList, gameByCode, gameCode, statScorer, statsKey } from "@/lib/game-stats";
 import { cn, paramList } from "@/lib/utils";
 import { decodeTeam, encodeTeam } from "@/lib/team-code";
 import { ROUTE_GAMES } from "@/lib/evolution-route";
@@ -23,7 +23,7 @@ type Props = { params: Promise<{ lang: string; p?: string[] }>; searchParams: Pr
 async function readTeam({ params, searchParams }: Props) {
   const parts = (await params).p ?? [];
   const sp = await searchParams;
-  const game = gameByCode(STAT_GAMES, parts[0]) ?? STAT_GAMES.find((g) => g.key === sp.jogo) ?? STAT_GAMES[0];
+  const game = gameByCode(TEAM_GAMES, parts[0]) ?? TEAM_GAMES.find((g) => g.key === sp.jogo) ?? TEAM_GAMES[0];
   const legacy = [...new Set(paramList(sp.time).map((s) => s.slice(0, 80)))].slice(0, MAX);
   return { game, numbers: decodeTeam(parts[1], MAX), legacy };
 }
@@ -51,7 +51,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 const MAX = 6;
 const TRIANGLE = ["vaccine", "data", "virus"];
 const BEATS: Record<string, string> = { vaccine: "virus", virus: "data", data: "vaccine" };
-const TRIANGLE_GAMES = new Set(["cyber-sleuth", "time-stranger"]);
+const TRIANGLE_GAMES = new Set(["cyber-sleuth", "hackers-memory", "time-stranger"]);
 const PRESETS: [string, string[]][] = [
   ["Parceiros de Adventure", ["agumon", "gabumon", "piyomon", "tentomon", "palmon", "gomamon"]],
   ["Cavaleiros Reais", ["omegamon", "dukemon", "alphamon", "ulforce-v-dramon", "magnamon", "examon"]],
@@ -81,11 +81,11 @@ export default async function TeamPage(props: Props) {
             id: true, number: true, slug: true, name: true, nameJp: true, imageUrl: true,
             stage: { select: { name: true, slug: true, color: true } },
             attribute: { select: { name: true, nameJp: true, slug: true, color: true } },
-            gameStats: { where: { game: game.key } },
+            gameStats: { where: { game: statsKey(game) } },
           },
         })
       : Promise.resolve([]),
-    numbers.length ? db.gameStats.findMany({ where: { game: game.key }, select: { game: true, hp: true, mp: true, atk: true, def: true, spi: true, spd: true, apt: true } }) : Promise.resolve([]),
+    numbers.length ? db.gameStats.findMany({ where: { game: statsKey(game) }, select: { game: true, hp: true, mp: true, atk: true, def: true, spi: true, spd: true, apt: true } }) : Promise.resolve([]),
     db.attribute.findMany({ select: { slug: true, name: true, nameJp: true, color: true } }),
     numbers.length ? Promise.resolve([]) : db.digimon.findMany({ where: { slug: { in: PRESETS.flatMap(([, s]) => s) } }, select: { number: true, slug: true, name: true, imageUrl: true } }),
   ]);
@@ -107,7 +107,7 @@ export default async function TeamPage(props: Props) {
     const vals = withStats.map((d) => statsOf(d)[k]).filter((v): v is number => v !== null);
     if (!vals.length) return null;
     const avg = Math.round(vals.reduce((s, v) => s + v, 0) / vals.length);
-    return { k, abbr, label, avg, best: Math.max(...vals), rank: Math.round(scorer.percentile(game.key, k, avg)) };
+    return { k, abbr, label, avg, best: Math.max(...vals), rank: Math.round(scorer.percentile(statsKey(game), k, avg)) };
   }).filter((r): r is NonNullable<typeof r> => !!r);
   const strongest = statRows.length ? statRows.reduce((a, b) => (b.rank > a.rank ? b : a)) : null;
   const weakest = statRows.length > 1 ? statRows.reduce((a, b) => (b.rank < a.rank ? b : a)) : null;
@@ -223,7 +223,7 @@ export default async function TeamPage(props: Props) {
               <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t("Escolha um jogo e até 6 Digimon. O time fica salvo no link, então dá para compartilhar.")}</p>
             </div>
             <nav aria-label={t("Jogo")} className="inline-flex max-w-full flex-wrap rounded-[7px] border border-line bg-bg p-0.5">
-              {STAT_GAMES.map((g) => (
+              {TEAM_GAMES.map((g) => (
                 <Link
                   key={g.key}
                   href={teamHref(teamNumbers, g.key)}
@@ -295,7 +295,9 @@ export default async function TeamPage(props: Props) {
           <>
             <Section
               title={t("Status do time em {game}", { game: game.short })}
-              description={t("Números do nível inicial em {game}. Cada jogo tem os seus, então eles não valem para outros jogos.", { game: game.name })}
+              description={game.data
+                ? t("Números do nível inicial em {game}. São os mesmos do Cyber Sleuth, porque os dois jogos dividem o elenco.", { game: game.name })
+                : t("Números do nível inicial em {game}. Cada jogo tem os seus, então eles não valem para outros jogos.", { game: game.name })}
             >
               {statRows.length ? (
                 <div className="card grid items-center gap-x-8 gap-y-6 p-5 md:p-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
