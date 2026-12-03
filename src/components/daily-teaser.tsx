@@ -49,7 +49,7 @@ export function DailyTeaser({ className }: { className?: string }) {
   return (
     <Link
       href="/desafio"
-      className={cn("group flex max-w-xl items-center gap-3 rounded-[10px] border border-line bg-bg p-2.5 pr-4 transition-colors hover:border-primary/60", className)}
+      className={cn("group flex items-center gap-3 rounded-[10px] border border-line bg-bg p-2.5 pr-4 transition-colors hover:border-primary/60", className)}
     >
       {status?.won ? (
         <span className="pop-in grid h-12 w-12 shrink-0 place-items-center rounded-[8px] border border-emerald-400/50 bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-900/20">

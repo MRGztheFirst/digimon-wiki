@@ -11,7 +11,7 @@ export function SiteFooter() {
   if (pathname.startsWith("/admin")) return null;
   return (
     <footer className="mt-20 border-t border-line">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 md:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-[90rem] gap-10 px-4 py-12 sm:grid-cols-2 md:px-6 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="space-y-4">
           <div className="flex items-center gap-2.5">
             <Logo />
@@ -26,7 +26,7 @@ export function SiteFooter() {
         <FooterCol title={t("Referência")} links={[["/sobre", t("Sobre o projeto")], ["/fontes", t("Fontes")],["/comparar", t("Comparador")], ["/universos/comparar", t("Comparar entre jogos")], ["/apoiar", t("Apoiar o site")]]} />
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-7xl px-4 py-5 text-xs leading-relaxed text-muted md:px-6">
+        <p className="mx-auto max-w-[90rem] px-4 py-5 text-xs leading-relaxed text-muted md:px-6">
           {t("Fontes: perfis do")}{" "}
           <a href="https://digimon.net/reference/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-fg hover:underline">Digimon Reference Book</a>{" "}
           {t("(Bandai); dados, evoluções e artes oficiais via")}{" "}

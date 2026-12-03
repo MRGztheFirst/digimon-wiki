@@ -64,7 +64,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 bg-bar text-bar-fg shadow-[0_1px_0_rgba(0,0,0,.12)]">
-      <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 md:px-6 lg:gap-5">
+      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 md:px-6 lg:gap-5">
         <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label={t("Digimon Database — início")}>
           <Logo onBar />
           <Wordmark className="text-[15px] min-[400px]:text-[17px] sm:text-[19px]" short />

@@ -112,13 +112,13 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   return (
     <div>
       <section className="border-b border-line bg-surface">
-        <Container className="grid grid-cols-1 gap-10 py-10 md:py-12 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:gap-14">
+        <Container className="grid grid-cols-1 gap-10 py-10 md:py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
           <div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Digimon Database</h1>
-            <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-muted">
+            <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-muted">
               {t("A enciclopédia de Digimon em português: {n} Digimon com estágio, atributo, golpes, perfil oficial e todas as linhas evolutivas.", { n: fmt(nDigimon) })}
             </p>
-            <div className="mt-6 max-w-xl">
+            <div className="mt-6">
               <SearchBox />
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
