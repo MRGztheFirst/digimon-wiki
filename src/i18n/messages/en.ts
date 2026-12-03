@@ -766,6 +766,11 @@ const en: Record<string, string> = {
   "Alguns requisitos ainda não estão no site.": "Some requirements aren't on the site yet.",
   "Os requisitos de {game} ainda não estão no site.": "{game} requirements aren't on the site yet.",
   "Requisitos: Tamerdex.": "Requirements: Tamerdex.",
+  "{a} até {b} em {game}": "{a} to {b} in {game}",
+  "Rota de evolução de {a} até {b} em {game}, passo a passo.": "Evolution route from {a} to {b} in {game}, step by step.",
+  "{n} passos em {game}": "{n} steps in {game}",
+  "Time em {game}": "Team in {game}",
+  "{n} de 6 Digimon": "{n} of 6 Digimon",
 };
 
 export default en;

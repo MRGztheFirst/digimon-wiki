@@ -4,8 +4,10 @@ const OX = (32 - 5 * PX) / 2;
 const OY = (32 - 7 * PX) / 2;
 
 export function Logo({ size = 28, onBar = false }: { size?: number; onBar?: boolean }) {
-  const shape = onBar ? "#ffffff" : "var(--primary)";
-  const glyph = onBar ? "var(--bar)" : "var(--primary-fg)";
+  return <LogoMark size={size} shape={onBar ? "#ffffff" : "var(--primary)"} glyph={onBar ? "var(--bar)" : "var(--primary-fg)"} />;
+}
+
+export function LogoMark({ size, shape, glyph }: { size: number; shape: string; glyph: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
       <path d="M16 1.5 28.6 8.75v14.5L16 30.5 3.4 23.25V8.75Z" fill={shape} stroke={shape} strokeWidth="2" strokeLinejoin="round" />

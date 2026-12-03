@@ -766,6 +766,11 @@ const ja: Record<string, string> = {
   "Alguns requisitos ainda não estão no site.": "一部の条件はまだ掲載していません。",
   "Os requisitos de {game} ainda não estão no site.": "{game}の条件はまだ掲載していません。",
   "Requisitos: Tamerdex.": "条件の出典: Tamerdex。",
+  "{a} até {b} em {game}": "{game}で{a}から{b}へ",
+  "Rota de evolução de {a} até {b} em {game}, passo a passo.": "{game}での{a}から{b}への進化ルートを手順ごとに。",
+  "{n} passos em {game}": "{game}で{n}ステップ",
+  "Time em {game}": "{game}のチーム",
+  "{n} de 6 Digimon": "6体中{n}体",
 };
 
 export default ja;

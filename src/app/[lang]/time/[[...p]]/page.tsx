@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 import { AlertTriangle, Plus, RotateCcw, X } from "lucide-react";
 import Link from "@/components/link";
 import { db } from "@/lib/db";
@@ -9,15 +10,41 @@ import { AttributeIcon } from "@/components/icons";
 import { DigimonPickerNav } from "@/components/digimon-picker-nav";
 import { EmptyState } from "@/components/digimon-card";
 import { Radar } from "@/components/digimon-stats";
-import { ELEMENTS, STAT_GAMES, elementList, statScorer } from "@/lib/game-stats";
+import { ELEMENTS, STAT_GAMES, elementList, gameByCode, gameCode, statScorer } from "@/lib/game-stats";
 import { cn, paramList } from "@/lib/utils";
+import { decodeTeam, encodeTeam } from "@/lib/team-code";
+import { localizePath } from "@/i18n/config";
 import { getI18n, localeFromParams } from "@/i18n/server";
-import { CopyLink } from "./copy-link";
+import { CopyLink } from "../copy-link";
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
-  await localeFromParams(params);
-  const { t } = await getI18n();
-  return { title: t("Montar time"), description: t("Monte um time de até 6 Digimon e veja status, atributos e fraquezas do grupo em cada jogo.") };
+type Props = { params: Promise<{ lang: string; p?: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+async function readTeam({ params, searchParams }: Props) {
+  const parts = (await params).p ?? [];
+  const sp = await searchParams;
+  const game = gameByCode(STAT_GAMES, parts[0]) ?? STAT_GAMES.find((g) => g.key === sp.jogo) ?? STAT_GAMES[0];
+  const legacy = [...new Set(paramList(sp.time).map((s) => s.slice(0, 80)))].slice(0, MAX);
+  return { game, numbers: decodeTeam(parts[1], MAX), legacy };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  await localeFromParams(props.params);
+  const { t, locale } = await getI18n();
+  const base = { title: t("Montar time"), description: t("Monte um time de até 6 Digimon e veja status, atributos e fraquezas do grupo em cada jogo.") };
+  const { game, numbers } = await readTeam(props);
+  if (!numbers.length) return base;
+  const found = await db.digimon.findMany({ where: { number: { in: numbers } }, select: { number: true, name: true } });
+  const team = numbers.map((n) => found.find((d) => d.number === n)).filter((d): d is NonNullable<typeof d> => !!d);
+  if (!team.length) return base;
+  const title = t("Time em {game}", { game: game.short });
+  const description = team.map((d) => d.name).join(", ");
+  const image = { url: `/og/time/${locale}/${gameCode(game.key)}/${encodeTeam(team.map((d) => d.number))}.png`, width: 1200, height: 630, alt: `${title}: ${description}` };
+  return {
+    title: `${title}: ${description}`,
+    description: base.description,
+    openGraph: { type: "website", siteName: "Digimon Database", title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
 }
 
 const MAX = 6;
@@ -31,37 +58,40 @@ const PRESETS: [string, string[]][] = [
   ["Parceiros de Tamers", ["guilmon", "terriermon", "renamon", "impmon"]],
 ];
 
-const teamHref = (slugs: string[], game: string) => `/time?jogo=${game}${slugs.length ? `&time=${slugs.join(",")}` : ""}`;
+const teamHref = (numbers: number[], game: string) => `/time/${gameCode(game)}${numbers.length ? `/${encodeTeam(numbers)}` : ""}`;
 
 type Mark = "good" | "bad" | null;
 
-export default async function TeamPage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await localeFromParams(params);
-  const sp = await searchParams;
+export default async function TeamPage(props: Props) {
+  await localeFromParams(props.params);
   const { t, ln } = await getI18n();
-  const game = STAT_GAMES.find((g) => g.key === sp.jogo) ?? STAT_GAMES[0];
-  const slugs = [...new Set(paramList(sp.time).map((s) => s.slice(0, 80)))].slice(0, MAX);
+  const { game, numbers, legacy } = await readTeam(props);
+  if (legacy.length) {
+    const old = await db.digimon.findMany({ where: { slug: { in: legacy } }, select: { slug: true, number: true } });
+    const moved = legacy.map((s) => old.find((d) => d.slug === s)?.number).filter((n): n is number => !!n);
+    permanentRedirect(localizePath(teamHref(moved, game.key), (await getI18n()).locale));
+  }
 
   const [found, pool, attributes, examples] = await Promise.all([
-    slugs.length
+    numbers.length
       ? db.digimon.findMany({
-          where: { slug: { in: slugs } },
+          where: { number: { in: numbers } },
           select: {
-            id: true, slug: true, name: true, nameJp: true, imageUrl: true,
+            id: true, number: true, slug: true, name: true, nameJp: true, imageUrl: true,
             stage: { select: { name: true, slug: true, color: true } },
             attribute: { select: { name: true, nameJp: true, slug: true, color: true } },
             gameStats: { where: { game: game.key } },
           },
         })
       : Promise.resolve([]),
-    slugs.length ? db.gameStats.findMany({ where: { game: game.key }, select: { game: true, hp: true, mp: true, atk: true, def: true, spi: true, spd: true, apt: true } }) : Promise.resolve([]),
+    numbers.length ? db.gameStats.findMany({ where: { game: game.key }, select: { game: true, hp: true, mp: true, atk: true, def: true, spi: true, spd: true, apt: true } }) : Promise.resolve([]),
     db.attribute.findMany({ select: { slug: true, name: true, nameJp: true, color: true } }),
-    slugs.length ? Promise.resolve([]) : db.digimon.findMany({ where: { slug: { in: PRESETS.flatMap(([, s]) => s) } }, select: { slug: true, name: true, imageUrl: true } }),
+    numbers.length ? Promise.resolve([]) : db.digimon.findMany({ where: { slug: { in: PRESETS.flatMap(([, s]) => s) } }, select: { number: true, slug: true, name: true, imageUrl: true } }),
   ]);
 
-  const team = slugs.map((s) => found.find((d) => d.slug === s)).filter((d): d is NonNullable<typeof d> => !!d);
+  const team = numbers.map((n) => found.find((d) => d.number === n)).filter((d): d is NonNullable<typeof d> => !!d);
   type Member = (typeof team)[number];
-  const teamSlugs = team.map((d) => d.slug);
+  const teamNumbers = team.map((d) => d.number);
   const statsOf = (d: Member) => d.gameStats[0];
   const withStats = team.filter((d) => statsOf(d));
   const scorer = statScorer(pool);
@@ -129,7 +159,7 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
     <li key={d.id} className={cn("group fade-in relative flex flex-col items-center overflow-hidden border-b border-r border-line px-3 pb-4 pt-5 text-center", corners(i))}>
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[3px]" style={{ background: d.stage?.color ?? "var(--line)" }} />
       <Link
-        href={teamHref(teamSlugs.filter((s) => s !== d.slug), game.key)}
+        href={teamHref(teamNumbers.filter((n) => n !== d.number), game.key)}
         scroll={false}
         aria-label={t("Remover {name}", { name: d.name })}
         title={t("Remover {name}", { name: d.name })}
@@ -159,7 +189,7 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
         </span>
         {next ? (
           <div className="w-full max-w-60">
-            <DigimonPickerNav basePath="/time" param="time" keep={{ jogo: game.key }} append={teamSlugs} placeholder={t("Buscar Digimon...")} />
+            <DigimonPickerNav template={`/time/${gameCode(game.key)}/${encodeTeam(teamNumbers)}{code}`} placeholder={t("Buscar Digimon...")} />
           </div>
         ) : (
           <span className="label opacity-60">{t("Vaga livre")}</span>
@@ -188,7 +218,7 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
               {STAT_GAMES.map((g) => (
                 <Link
                   key={g.key}
-                  href={teamHref(teamSlugs, g.key)}
+                  href={teamHref(teamNumbers, g.key)}
                   scroll={false}
                   title={g.name}
                   aria-current={g.key === game.key ? "page" : undefined}
@@ -236,7 +266,7 @@ export default async function TeamPage({ params, searchParams }: { params: Promi
               {PRESETS.map(([title, s]) => {
                 const mons = s.map((slug) => examples.find((m) => m.slug === slug)).filter((m): m is NonNullable<typeof m> => !!m);
                 return (
-                  <Link key={title} href={teamHref(mons.map((m) => m.slug), game.key)} className="card group flex flex-col gap-4 p-4 transition-colors hover:border-primary/70">
+                  <Link key={title} href={teamHref(mons.map((m) => m.number), game.key)} className="card group flex flex-col gap-4 p-4 transition-colors hover:border-primary/70">
                     <span className="flex items-center pl-1">
                       {mons.map((m, i) => (
                         <span key={m.slug} className="relative -ml-5 transition-[margin] duration-500 ease-out first:ml-0 group-hover:-ml-3 group-hover:first:ml-0 motion-reduce:transition-none" style={{ zIndex: mons.length - i }}>

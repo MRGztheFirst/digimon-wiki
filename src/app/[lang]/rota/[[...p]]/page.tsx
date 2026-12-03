@@ -8,23 +8,49 @@ import { Pill, StageBadge } from "@/components/badges";
 import { DigimonPickerNav } from "@/components/digimon-picker-nav";
 import { EmptyState } from "@/components/digimon-card";
 import { EVOLUTION_KINDS, type EvolutionKind } from "@/lib/constants";
-import { STAT_GAMES } from "@/lib/game-stats";
-import { findRoutes, type RouteEdge, type RouteStep } from "@/lib/evolution-route";
+import { STAT_GAMES, gameByCode, gameCode } from "@/lib/game-stats";
+import { ROUTE_GAMES, findRoutes, loadRouteEdges, type RouteStep } from "@/lib/evolution-route";
 import { cn } from "@/lib/utils";
+import { encodeTeam } from "@/lib/team-code";
 import { getI18n, localeFromParams } from "@/i18n/server";
-import { CopyLink } from "../time/copy-link";
+import { CopyLink } from "../../time/copy-link";
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
-  await localeFromParams(params);
-  const { t } = await getI18n();
-  return { title: t("Rota de evolução"), description: t("Escolha dois Digimon e veja o caminho mais curto entre eles nos jogos Digimon Story.") };
+type Props = { params: Promise<{ lang: string; p?: string[] }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+async function readRoute({ params, searchParams }: Props) {
+  const parts = ((await params).p ?? []).map((s) => decodeURIComponent(s).slice(0, 80));
+  const sp = await searchParams;
+  const game = gameByCode(ROUTE_GAMES, parts[0]) ?? ROUTE_GAMES[0];
+  const slot = (v: string | undefined) => (v && v !== EMPTY ? v : undefined);
+  return {
+    game,
+    from: slot(parts[1]),
+    to: slot(parts[2]),
+    r: Math.max(0, Math.min(3, Number(one(sp.r)) || 0)),
+  };
 }
 
-const GAMES = [
-  { key: "time-stranger", media: "digimon-story-time-stranger", short: "Time Stranger", name: "Digimon Story: Time Stranger" },
-  { key: "cyber-sleuth", media: "digimon-story-cyber-sleuth", short: "Cyber Sleuth", name: "Digimon Story: Cyber Sleuth" },
-  { key: "hackers-memory", media: "digimon-story-hackers-memory", short: "Hackers Memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory" },
-];
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  await localeFromParams(props.params);
+  const { t, locale } = await getI18n();
+  const base = { title: t("Rota de evolução"), description: t("Escolha dois Digimon e veja o caminho mais curto entre eles nos jogos Digimon Story.") };
+  const { game, from, to } = await readRoute(props);
+  const pair = [from, to];
+  if (!pair[0] || !pair[1]) return base;
+  const found = await db.digimon.findMany({ where: { slug: { in: pair as string[] } }, select: { slug: true, name: true } });
+  const [a, b] = pair.map((s) => found.find((d) => d.slug === s));
+  if (!a || !b) return base;
+  const title = t("{a} até {b} em {game}", { a: a.name, b: b.name, game: game.short });
+  const description = t("Rota de evolução de {a} até {b} em {game}, passo a passo.", { a: a.name, b: b.name, game: game.name });
+  const image = { url: `/og/rota/${locale}/${gameCode(game.key)}/${a.slug}/${b.slug}.png`, width: 1200, height: 630, alt: title };
+  return {
+    title,
+    description,
+    openGraph: { type: "website", siteName: "Digimon Database", title, description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image.url] },
+  };
+}
+
 const PRESETS: [string, string][] = [
   ["agumon", "omegamon"], ["guilmon", "dukemon"], ["patamon", "seraphimon"], ["tailmon", "ophanimon"],
   ["renamon", "sakuyamon"], ["impmon", "beelzebumon"], ["v-mon", "imperialdramon-fighter-mode"], ["gabumon", "metalgarurumon"],
@@ -32,37 +58,25 @@ const PRESETS: [string, string][] = [
 
 const STEP = 380;
 type Q = { game: string; from?: string; to?: string; r?: number };
-const routeHref = ({ game, from, to, r }: Q) => {
-  const qs = new URLSearchParams({ jogo: game });
-  if (from) qs.set("de", from);
-  if (to) qs.set("para", to);
-  if (r) qs.set("r", String(r));
-  return `/rota?${qs}`;
-};
+const EMPTY = "-";
+const routeHref = ({ game, from, to, r }: Q) =>
+  `/rota/${gameCode(game)}${from || to ? `/${from ?? EMPTY}` : ""}${to ? `/${to}` : ""}${r ? `?r=${r}` : ""}`;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.slice(0, 80) || undefined;
 
-export default async function RoutePage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await localeFromParams(params);
-  const sp = await searchParams;
+export default async function RoutePage(props: Props) {
+  await localeFromParams(props.params);
   const { t, ln } = await getI18n();
-  const game = GAMES.find((g) => g.key === sp.jogo) ?? GAMES[0];
-  const fromSlug = one(sp.de);
-  const toSlug = one(sp.para);
-  const pick = Math.max(0, Math.min(3, Number(one(sp.r)) || 0));
+  const { game, from: fromSlug, to: toSlug, r: pick } = await readRoute(props);
 
-  const [contexts, ends, stages] = await Promise.all([
-    db.evolutionContext.findMany({
-      where: { media: { slug: game.media } },
-      select: { requirements: true, evolution: { select: { fromId: true, toId: true, kind: true, partners: { select: { digimonId: true } } } } },
-    }),
+  const [edges, ends, stages] = await Promise.all([
+    loadRouteEdges(game.media),
     db.digimon.findMany({
       where: { slug: { in: [fromSlug, toSlug, ...(fromSlug && toSlug ? [] : PRESETS.flat())].filter((s): s is string => !!s) } },
-      select: { id: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true } } },
+      select: { id: true, number: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true } } },
     }),
     db.stage.findMany({ select: { name: true, nameEn: true, nameJp: true, order: true, isSpecial: true }, orderBy: [{ order: "asc" }, { isSpecial: "asc" }] }),
   ]);
 
-  const edges: RouteEdge[] = contexts.map(({ requirements, evolution: e }) => ({ from: e.fromId, to: e.toId, kind: e.kind, partners: e.partners.map((p) => p.digimonId), req: requirements }));
   const hasReqs = edges.some((e) => e.req);
   const inGame = new Set(edges.flatMap((e) => [e.from, e.to]));
   const bySlug = (s?: string) => ends.find((d) => d.slug === s);
@@ -97,7 +111,7 @@ export default async function RoutePage({ params, searchParams }: { params: Prom
 
   const slot = (side: "from" | "to") => {
     const d = side === "from" ? from : to;
-    const keep: Record<string, string> = side === "from" ? { jogo: game.key, para: toSlug ?? "" } : { jogo: game.key, de: fromSlug ?? "" };
+    const template = side === "from" ? routeHref({ game: game.key, from: "{slug}", to: toSlug }) : routeHref({ game: game.key, from: fromSlug, to: "{slug}" });
     return (
       <div className="relative flex min-h-24 flex-col justify-center rounded-[8px] border border-line bg-bg p-3">
         <span className="label mb-2">{side === "from" ? t("Sai de") : t("Chega em")}</span>
@@ -119,7 +133,7 @@ export default async function RoutePage({ params, searchParams }: { params: Prom
             </Link>
           </div>
         ) : (
-          <DigimonPickerNav basePath="/rota" param={side === "from" ? "de" : "para"} keep={keep} placeholder={t("Buscar Digimon...")} />
+          <DigimonPickerNav template={template} placeholder={t("Buscar Digimon...")} />
         )}
       </div>
     );
@@ -143,7 +157,7 @@ export default async function RoutePage({ params, searchParams }: { params: Prom
               <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t("Diga qual Digimon você tem e qual quer ter. A rota mostra o caminho mais curto, contando digivoluções e regressões.")}</p>
             </div>
             <nav aria-label={t("Jogo")} className="inline-flex max-w-full flex-wrap rounded-[7px] border border-line bg-bg p-0.5">
-              {GAMES.map((g) => (
+              {ROUTE_GAMES.map((g) => (
                 <Link
                   key={g.key}
                   href={routeHref({ game: g.key, from: fromSlug, to: toSlug })}
@@ -179,7 +193,7 @@ export default async function RoutePage({ params, searchParams }: { params: Prom
               <span><span className="text-muted">{t("Regressões")}</span> <strong className="font-semibold">{downs}</strong></span>
               <span className="flex flex-wrap gap-2 sm:ml-auto">
                 {teamGame && to && (
-                  <Link href={`/time?jogo=${teamGame.key}&time=${to.slug}`} className="btn btn-ghost h-8 px-3 text-[13px]">
+                  <Link href={`/time/${gameCode(teamGame.key)}/${encodeTeam([to.number])}`} className="btn btn-ghost h-8 px-3 text-[13px]">
                     <UsersRound size={14} aria-hidden="true" />
                     {t("Pôr no time")}
                   </Link>

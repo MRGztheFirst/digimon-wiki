@@ -71,3 +71,7 @@ export function statScorer(allStats: StatRow[]) {
   const max = (g: string, k: StatKey) => Math.max(0, ...pool(g, k));
   return { pool, percentile, score, max };
 }
+
+const GAME_CODES: Record<string, string> = { "cyber-sleuth": "cs", "time-stranger": "ts", "hackers-memory": "hm", "sunburst-moonlight": "sm", "super-xros-wars": "sxw" };
+export const gameCode = (key: string) => GAME_CODES[key] ?? key;
+export const gameByCode = <G extends { key: string }>(games: G[], code: string | undefined) => games.find((g) => gameCode(g.key) === code || g.key === code);
