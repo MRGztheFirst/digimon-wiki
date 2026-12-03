@@ -9,20 +9,22 @@ const SIZE = 260;
 const C = SIZE / 2;
 const R = 96;
 
-function point(i: number, r: number) {
-  const a = ((-90 + i * 60) * Math.PI) / 180;
+function pointAt(i: number, r: number, n = 6) {
+  const a = ((-90 + (i * 360) / n) * Math.PI) / 180;
   return [C + r * Math.cos(a), C + r * Math.sin(a)] as const;
 }
 
-const ring = (f: number) => GENERAL.stats.map((_, i) => point(i, R * f).join(",")).join(" ");
+const ring = (f: number, n: number) => Array.from({ length: n }, (_, i) => pointAt(i, R * f, n).join(",")).join(" ");
 
-function Radar({ values, labels, title }: { values: (number | null)[]; labels: [string, string][]; title: string }) {
+export function Radar({ values, labels, title }: { values: (number | null)[]; labels: [string, string][]; title: string }) {
+  const n = values.length;
+  const point = (i: number, r: number) => pointAt(i, r, n);
   const shape = values.map((v, i) => point(i, R * Math.max(0.04, (v ?? 0) / 100)).join(",")).join(" ");
   return (
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={title} className="mx-auto w-full max-w-[18rem] overflow-visible">
-      {[0.25, 0.75, 1].map((f) => <polygon key={f} points={ring(f)} className="fill-none stroke-line" strokeWidth={1} />)}
-      <polygon points={ring(0.5)} className="fill-none stroke-muted/50" strokeWidth={1} strokeDasharray="3 4" />
-      {GENERAL.stats.map((_, i) => {
+      {[0.25, 0.75, 1].map((f) => <polygon key={f} points={ring(f, n)} className="fill-none stroke-line" strokeWidth={1} />)}
+      <polygon points={ring(0.5, n)} className="fill-none stroke-muted/50" strokeWidth={1} strokeDasharray="3 4" />
+      {values.map((_, i) => {
         const [x, y] = point(i, R);
         return <line key={i} x1={C} y1={C} x2={x} y2={y} className="stroke-line" strokeWidth={1} />;
       })}
