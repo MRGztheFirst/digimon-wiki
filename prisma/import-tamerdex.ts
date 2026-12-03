@@ -8,9 +8,11 @@ const prisma = createPrisma();
 const SITE = "https://tamerdex.com";
 const CACHE_DIR = path.join(__dirname, ".cache", "tamerdex");
 const GAMES = [
-  { key: "cyber-sleuth", path: "digimon-story-cyber-sleuth" },
-  { key: "time-stranger", path: "digimon-story-time-stranger" },
+  { key: "cyber-sleuth", path: "digimon-story-cyber-sleuth", media: "digimon-story-cyber-sleuth" },
+  { key: "time-stranger", path: "digimon-story-time-stranger", media: "digimon-story-time-stranger" },
 ];
+const HEAD = /\{name:"((?:[^"\\]|\\.)*)",num:\d+/g;
+const COND_LABELS: Record<string, string> = { Level: "Lv" };
 const COLUMNS: Record<string, "hp" | "mp" | "atk" | "def" | "spi" | "spd"> = { hp: "hp", sp: "mp", atk: "atk", def: "def", int: "spi", spd: "spd" };
 const RECORD = /\{name:"((?:[^"\\]|\\.)*)",num:\d+(?:(?!name:")[\s\S])*?stats:\{((?:[^{}]|\{[^{}]*\})*)\}/g;
 const STAT = /(\w+):(?:\{base:(\d+)|(\d+))/g;
@@ -71,6 +73,21 @@ function parse(js: string) {
   return records;
 }
 
+function requirements(js: string) {
+  const dex = js.slice(js.indexOf("const DIGIDEX="));
+  const heads = [...dex.matchAll(HEAD)];
+  return heads.flatMap((h, i) => {
+    const chunk = dex.slice(h.index, heads[i + 1]?.index);
+    const cond = chunk.match(/cond:\[\{([^{}]*)\}\]/)?.[1];
+    const from = chunk.match(/from:\[((?:\[[^[\]]*\],?)*)\]/)?.[1];
+    if (!cond || !from) return [];
+    const parts = [...cond.matchAll(/"?([\w ]+?)"?:"((?:[^"\\]|\\.)*)"/g)].map(([, k, v]) =>
+      k === "Additional Req" ? v.replace(/\s*,\s*/g, " + ") : `${COND_LABELS[k] ?? k} ${v.replace(/\s+%/, "%")}`,
+    );
+    return parts.length ? [{ name: h[1], req: parts.join(" · "), from: [...from.matchAll(/\["[^"]*","((?:[^"\\]|\\.)*)"\]/g)].map((m) => m[1]) }] : [];
+  });
+}
+
 async function main() {
   await mkdir(CACHE_DIR, { recursive: true });
   const pages = (await exists(PAGES_FILE)) ? (JSON.parse(await readFile(PAGES_FILE, "utf8")) as PageCache) : null;
@@ -105,7 +122,8 @@ async function main() {
 
   await prisma.gameStats.deleteMany({ where: { game: { in: GAMES.map((g) => g.key) } } });
   for (const game of GAMES) {
-    const records = parse(await download(game));
+    const js = await download(game);
+    const records = parse(js);
     const rows = new Map<number, { digimonId: number; game: string } & (typeof records)[number]["stats"]>();
     const unmatched: string[] = [];
     for (const r of records) {
@@ -116,6 +134,31 @@ async function main() {
     await prisma.gameStats.createMany({ data: [...rows.values()] });
     console.log(`${game.key}: ${records.length} Digimon lidos, ${rows.size} ligados ao banco.`);
     if (unmatched.length) console.log(`  Sem correspondência (${unmatched.length}): ${unmatched.slice(0, 25).join(", ")}${unmatched.length > 25 ? "..." : ""}`);
+
+    const reqs = requirements(js);
+    if (!reqs.length) continue;
+    const contexts = await prisma.evolutionContext.findMany({
+      where: { media: { slug: game.media } },
+      select: { id: true, evolution: { select: { fromId: true, toId: true } } },
+    });
+    const byPair = new Map<string, number[]>();
+    for (const c of contexts) {
+      const key = `${c.evolution.fromId}-${c.evolution.toId}`;
+      byPair.set(key, [...(byPair.get(key) ?? []), c.id]);
+    }
+    const updates = new Map<number, string>();
+    let missing = 0;
+    for (const r of reqs) {
+      const to = resolve(r.name);
+      for (const name of r.from) {
+        const from = resolve(name);
+        const ids = from && to ? byPair.get(`${from}-${to}`) : undefined;
+        if (!ids) missing++;
+        else for (const id of ids) updates.set(id, r.req);
+      }
+    }
+    for (const [id, req] of updates) await prisma.evolutionContext.update({ where: { id }, data: { requirements: req } });
+    console.log(`  Requisitos: ${updates.size} evoluções atualizadas, ${missing} sem evolução correspondente no banco.`);
   }
 }
 

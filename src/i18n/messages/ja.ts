@@ -759,10 +759,13 @@ const ja: Record<string, string> = {
   "Digivolve": "進化",
   "Regride": "退化",
   "com": "と",
-  "Os requisitos de cada passo, como nível e ABI, ainda não estão no site.": "各ステップの条件(レベルやABIなど)はまだ掲載していません。",
   "Rotas com {n} passos": "{n}ステップのルート",
   "Escolha uma para ver no gráfico.": "選ぶとグラフに表示されます。",
   "O caminho mais curto até o Digimon que você quer": "欲しいデジモンへの最短ルート",
+  "Regredir não tem requisito.": "退化に条件はありません。",
+  "Alguns requisitos ainda não estão no site.": "一部の条件はまだ掲載していません。",
+  "Os requisitos de {game} ainda não estão no site.": "{game}の条件はまだ掲載していません。",
+  "Requisitos: Tamerdex.": "条件の出典: Tamerdex。",
 };
 
 export default ja;

@@ -759,10 +759,13 @@ const en: Record<string, string> = {
   "Digivolve": "Digivolve",
   "Regride": "De-digivolve",
   "com": "with",
-  "Os requisitos de cada passo, como nível e ABI, ainda não estão no site.": "Each step's requirements, like level and ABI, aren't on the site yet.",
   "Rotas com {n} passos": "Routes with {n} steps",
   "Escolha uma para ver no gráfico.": "Pick one to see it on the chart.",
   "O caminho mais curto até o Digimon que você quer": "The shortest path to the Digimon you want",
+  "Regredir não tem requisito.": "De-digivolving has no requirements.",
+  "Alguns requisitos ainda não estão no site.": "Some requirements aren't on the site yet.",
+  "Os requisitos de {game} ainda não estão no site.": "{game} requirements aren't on the site yet.",
+  "Requisitos: Tamerdex.": "Requirements: Tamerdex.",
 };
 
 export default en;

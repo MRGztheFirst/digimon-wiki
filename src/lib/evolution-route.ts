@@ -1,13 +1,13 @@
-export type RouteEdge = { from: number; to: number; kind: string; partners: number[] };
-export type RouteStep = { from: number; to: number; dir: "up" | "down"; kind: string; partners: number[] };
+export type RouteEdge = { from: number; to: number; kind: string; partners: number[]; req: string | null };
+export type RouteStep = { from: number; to: number; dir: "up" | "down"; kind: string; partners: number[]; req: string | null };
 
 export function findRoutes(edges: RouteEdge[], start: number, goal: number, limit = 4): RouteStep[][] {
   if (start === goal) return [];
   const next = new Map<number, RouteStep[]>();
   const add = (s: RouteStep) => next.set(s.from, [...(next.get(s.from) ?? []), s]);
   for (const e of edges) {
-    add({ from: e.from, to: e.to, dir: "up", kind: e.kind, partners: e.partners });
-    add({ from: e.to, to: e.from, dir: "down", kind: e.kind, partners: [] });
+    add({ from: e.from, to: e.to, dir: "up", kind: e.kind, partners: e.partners, req: e.req });
+    add({ from: e.to, to: e.from, dir: "down", kind: e.kind, partners: [], req: null });
   }
 
   const dist = new Map([[start, 0]]);

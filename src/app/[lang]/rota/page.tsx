@@ -53,7 +53,7 @@ export default async function RoutePage({ params, searchParams }: { params: Prom
   const [contexts, ends, stages] = await Promise.all([
     db.evolutionContext.findMany({
       where: { media: { slug: game.media } },
-      select: { evolution: { select: { fromId: true, toId: true, kind: true, partners: { select: { digimonId: true } } } } },
+      select: { requirements: true, evolution: { select: { fromId: true, toId: true, kind: true, partners: { select: { digimonId: true } } } } },
     }),
     db.digimon.findMany({
       where: { slug: { in: [fromSlug, toSlug, ...(fromSlug && toSlug ? [] : PRESETS.flat())].filter((s): s is string => !!s) } },
@@ -62,7 +62,8 @@ export default async function RoutePage({ params, searchParams }: { params: Prom
     db.stage.findMany({ select: { name: true, nameEn: true, nameJp: true, order: true, isSpecial: true }, orderBy: [{ order: "asc" }, { isSpecial: "asc" }] }),
   ]);
 
-  const edges: RouteEdge[] = contexts.map(({ evolution: e }) => ({ from: e.fromId, to: e.toId, kind: e.kind, partners: e.partners.map((p) => p.digimonId) }));
+  const edges: RouteEdge[] = contexts.map(({ requirements, evolution: e }) => ({ from: e.fromId, to: e.toId, kind: e.kind, partners: e.partners.map((p) => p.digimonId), req: requirements }));
+  const hasReqs = edges.some((e) => e.req);
   const inGame = new Set(edges.flatMap((e) => [e.from, e.to]));
   const bySlug = (s?: string) => ends.find((d) => d.slug === s);
   const from = bySlug(fromSlug);
@@ -300,7 +301,7 @@ export default async function RoutePage({ params, searchParams }: { params: Prom
                     return (
                       <li key={`${s.from}-${s.to}-${i}`} className="rise-in flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[8px] border border-line bg-surface px-3 py-2.5" style={{ animationDelay: `${i * 70}ms` }}>
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 font-mono text-xs tabular-nums text-muted">{i + 1}</span>
-                        <span className={cn("w-24 shrink-0 text-xs font-semibold", s.dir === "up" ? "text-primary" : "text-muted")}>
+                        <span className={cn("shrink-0 text-xs font-semibold sm:w-24", s.dir === "up" ? "text-primary" : "text-muted")}>
                           {s.dir === "up" ? t("Digivolve") : t("Regride")}
                         </span>
                         <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
@@ -320,11 +321,25 @@ export default async function RoutePage({ params, searchParams }: { params: Prom
                             ))}
                           </span>
                         )}
+                        {s.dir === "down" ? (
+                          <span className="basis-full pl-9 text-xs text-muted">{t("Regredir não tem requisito.")}</span>
+                        ) : s.req && (
+                          <span className="flex basis-full flex-wrap gap-1.5 pl-9">
+                            {s.req.split(" · ").filter((r) => !(s.partners.length && r.includes(" + "))).map((r) => (
+                              <span key={r} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{r}</span>
+                            ))}
+                          </span>
+                        )}
                       </li>
                     );
                   })}
                 </ol>
-                <p className="mt-4 text-xs text-muted">{t("Os requisitos de cada passo, como nível e ABI, ainda não estão no site.")}</p>
+                {route.some((s) => s.dir === "up" && !s.req) && (
+                  <p className="mt-4 text-xs text-muted">
+                    {hasReqs ? t("Alguns requisitos ainda não estão no site.") : t("Os requisitos de {game} ainda não estão no site.", { game: game.short })}
+                  </p>
+                )}
+                {hasReqs && <p className="mt-2 text-xs text-muted">{t("Requisitos: Tamerdex.")}</p>}
               </Section>
 
               {routes.length > 1 && (
