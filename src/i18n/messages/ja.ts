@@ -771,6 +771,16 @@ const ja: Record<string, string> = {
   "{n} passos em {game}": "{game}で{n}ステップ",
   "Time em {game}": "{game}のチーム",
   "{n} de 6 Digimon": "6体中{n}体",
+  "Nenhum Digimon digivolve para {name} em {game}. Ele já é um começo de linha.": "{game}では{name}に進化するデジモンはいません。ここが進化の出発点です。",
+  "Por onde começar": "どこから始めるか",
+  "Quem chega em {name} com menos passos em {game}. Escolha um para ver a rota.": "{game}で最短で{name}に届くデジモン。選ぶとルートが見られます。",
+  "Nos jogos": "ゲームでは",
+  "Veja como chegar em {name} ou monte um time com ele.": "{name}の入手ルートを見たり、チームに入れたりできます。",
+  "Para digivolver nele": "進化条件",
+  "Veja o caminho mais curto até ele.": "最短ルートを確認できます。",
+  "Tem status neste jogo.": "このゲームのステータスがあります。",
+  "Como conseguir": "入手ルート",
+  "1 passo": "1ステップ",
 };
 
 export default ja;

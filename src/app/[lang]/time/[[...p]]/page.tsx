@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
-import { AlertTriangle, Plus, RotateCcw, X } from "lucide-react";
+import { AlertTriangle, Plus, RotateCcw, Route, X } from "lucide-react";
 import Link from "@/components/link";
 import { db } from "@/lib/db";
 import { Breadcrumbs, Container, Section } from "@/components/ui";
@@ -13,6 +13,7 @@ import { Radar } from "@/components/digimon-stats";
 import { ELEMENTS, STAT_GAMES, elementList, gameByCode, gameCode, statScorer } from "@/lib/game-stats";
 import { cn, paramList } from "@/lib/utils";
 import { decodeTeam, encodeTeam } from "@/lib/team-code";
+import { ROUTE_GAMES } from "@/lib/evolution-route";
 import { localizePath } from "@/i18n/config";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { CopyLink } from "../copy-link";
@@ -92,6 +93,7 @@ export default async function TeamPage(props: Props) {
   const team = numbers.map((n) => found.find((d) => d.number === n)).filter((d): d is NonNullable<typeof d> => !!d);
   type Member = (typeof team)[number];
   const teamNumbers = team.map((d) => d.number);
+  const routeGame = ROUTE_GAMES.some((g) => g.key === game.key);
   const statsOf = (d: Member) => d.gameStats[0];
   const withStats = team.filter((d) => statsOf(d));
   const scorer = statScorer(pool);
@@ -177,6 +179,12 @@ export default async function TeamPage(props: Props) {
         <AttributeBadge attribute={d.attribute} link={false} />
       </span>
       {!statsOf(d) && <span className="mt-2 text-[11px] text-muted">{t("Sem status em {game}.", { game: game.short })}</span>}
+      {routeGame && (
+        <Link href={`/rota/${gameCode(game.key)}/-/${d.slug}`} className="mt-auto inline-flex items-center gap-1 rounded-md px-1.5 pt-3 text-[11px] font-medium text-muted transition-colors hover:text-primary">
+          <Route size={12} aria-hidden="true" />
+          {t("Como conseguir")}
+        </Link>
+      )}
     </li>
   );
 

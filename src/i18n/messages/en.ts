@@ -771,6 +771,16 @@ const en: Record<string, string> = {
   "{n} passos em {game}": "{n} steps in {game}",
   "Time em {game}": "Team in {game}",
   "{n} de 6 Digimon": "{n} of 6 Digimon",
+  "Nenhum Digimon digivolve para {name} em {game}. Ele já é um começo de linha.": "No Digimon digivolves into {name} in {game}. It already starts a line.",
+  "Por onde começar": "Where to start",
+  "Quem chega em {name} com menos passos em {game}. Escolha um para ver a rota.": "Who reaches {name} in the fewest steps in {game}. Pick one to see the route.",
+  "Nos jogos": "In the games",
+  "Veja como chegar em {name} ou monte um time com ele.": "See how to get {name} or build a team with it.",
+  "Para digivolver nele": "To digivolve into it",
+  "Veja o caminho mais curto até ele.": "See the shortest path to it.",
+  "Tem status neste jogo.": "Has stats in this game.",
+  "Como conseguir": "How to get it",
+  "1 passo": "1 step",
 };
 
 export default en;

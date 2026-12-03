@@ -9,7 +9,7 @@ import { DigimonPickerNav } from "@/components/digimon-picker-nav";
 import { EmptyState } from "@/components/digimon-card";
 import { EVOLUTION_KINDS, type EvolutionKind } from "@/lib/constants";
 import { STAT_GAMES, gameByCode, gameCode } from "@/lib/game-stats";
-import { ROUTE_GAMES, findRoutes, loadRouteEdges, type RouteStep } from "@/lib/evolution-route";
+import { ROUTE_GAMES, findRoutes, findStarts, loadRouteEdges, type RouteStep } from "@/lib/evolution-route";
 import { cn } from "@/lib/utils";
 import { encodeTeam } from "@/lib/team-code";
 import { getI18n, localeFromParams } from "@/i18n/server";
@@ -92,6 +92,16 @@ export default async function RoutePage(props: Props) {
     return x && y && r ? { x, y, steps: r.length } : null;
   }).filter((p): p is NonNullable<typeof p> => !!p).slice(0, 6);
 
+  const near = to && !from ? findStarts(edges, to.id) : new Map<number, number>();
+  const nearMons = near.size
+    ? await db.digimon.findMany({ where: { id: { in: [...near.keys()] } }, select: { id: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true, order: true } } } })
+    : [];
+  const rookieOrder = nearMons.some((m) => m.stage?.order === 30) ? 30 : Math.min(...nearMons.map((m) => m.stage?.order ?? 99));
+  const starts = nearMons
+    .filter((m) => (m.stage?.order ?? 99) === rookieOrder)
+    .sort((a, b) => near.get(a.id)! - near.get(b.id)! || a.name.localeCompare(b.name))
+    .slice(0, 8);
+
   const ids = [...new Set(routes.flatMap((r) => r.flatMap((s) => [s.from, s.to, ...s.partners])))];
   const mons = ids.length
     ? await db.digimon.findMany({ where: { id: { in: ids } }, select: { id: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, color: true, order: true } } } })
@@ -172,14 +182,14 @@ export default async function RoutePage(props: Props) {
             </nav>
           </div>
 
-          <div className="mt-8 grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div className="mt-8 grid items-stretch gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             {slot("from")}
             <Link
               href={routeHref({ game: game.key, from: toSlug, to: fromSlug })}
               scroll={false}
               aria-label={t("Inverter")}
               title={t("Inverter")}
-              className="group mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-line bg-bg text-muted transition-colors hover:border-primary/60 hover:text-primary"
+              className="group mx-auto flex h-9 w-9 self-center items-center justify-center rounded-full border border-line bg-bg text-muted transition-colors hover:border-primary/60 hover:text-primary"
             >
               <ArrowLeftRight size={16} aria-hidden="true" className="rotate-90 transition-transform duration-300 md:rotate-0 md:group-hover:rotate-180 motion-reduce:transition-none" />
             </Link>
@@ -210,7 +220,33 @@ export default async function RoutePage(props: Props) {
       </section>
 
       <Container className="space-y-14 py-10">
-        {!from || !to ? (
+        {to && !from ? (
+          !inGame.has(to.id) ? (
+            <EmptyState>{t("{names} não aparece em {game}.", { names: to.name, game: game.short })}</EmptyState>
+          ) : !starts.length ? (
+            <EmptyState>{t("Nenhum Digimon digivolve para {name} em {game}. Ele já é um começo de linha.", { name: to.name, game: game.short })}</EmptyState>
+          ) : (
+            <Section title={t("Por onde começar")} description={t("Quem chega em {name} com menos passos em {game}. Escolha um para ver a rota.", { name: to.name, game: game.short })}>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {starts.map((m, i) => (
+                  <Link
+                    key={m.id}
+                    href={routeHref({ game: game.key, from: m.slug, to: to.slug })}
+                    className="card rise-in group flex items-center gap-3 p-3 transition-colors hover:border-primary/70"
+                    style={{ animationDelay: `${i * 50}ms` }}
+                  >
+                    <DigimonAvatar name={m.name} imageUrl={m.imageUrl} className="h-12 w-12 shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold group-hover:text-primary">{m.name}</span>
+                      <span className="mt-0.5 block font-mono text-[10.5px] uppercase tracking-wider text-muted">{near.get(m.id) === 1 ? t("1 passo") : t("{n} passos", { n: near.get(m.id)! })}</span>
+                    </span>
+                    <ArrowRight size={15} aria-hidden="true" className="shrink-0 text-muted transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none" />
+                  </Link>
+                ))}
+              </div>
+            </Section>
+          )
+        ) : !from || !to ? (
           <Section title={t("Rotas populares")} description={t("Comece por uma destas ou escolha os dois Digimon acima.")}>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {presets.map(({ x, y, steps }, i) => (

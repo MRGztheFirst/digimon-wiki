@@ -1,7 +1,7 @@
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { AlertTriangle, ArrowLeft, ArrowRight, BookMarked, ChevronDown, ChevronUp, GitBranch, Info, Pencil, Scale, Sparkles, Swords, Tv } from "lucide-react";
+import { AlertTriangle, ArrowLeft, ArrowRight, BookMarked, ChevronDown, ChevronUp, GitBranch, Info, Pencil, Route, Scale, Sparkles, Swords, Tv, UsersRound } from "lucide-react";
 import { db } from "@/lib/db";
 import { cardSelect } from "@/lib/queries";
 import { DigimonAvatar } from "@/components/digimon-avatar";
@@ -11,7 +11,9 @@ import { DigimonCard, DigimonChip, EmptyState } from "@/components/digimon-card"
 import { Breadcrumbs, Container, Field, Missing, Section } from "@/components/ui";
 import { MEDIA_KINDS, MEDIA_KIND_KEYS, REVIEW_STATUSES, mediaKindOf, reviewOf } from "@/lib/constants";
 import { padNumber, paragraphs } from "@/lib/utils";
-import { STAT_GAMES } from "@/lib/game-stats";
+import { STAT_GAMES, gameCode } from "@/lib/game-stats";
+import { ROUTE_GAMES } from "@/lib/evolution-route";
+import { encodeTeam } from "@/lib/team-code";
 import { DigimonStats } from "@/components/digimon-stats";
 import { editorEnabled } from "@/lib/editor";
 import { getI18n, localeFromParams } from "@/i18n/server";
@@ -115,9 +117,16 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
   const hasApp = d.appearances.length > 0;
   const hasTrivia = d.trivia.length > 0;
   const hasRelated = related.length > 0 || similar.length > 0;
+  const inGames = [...ROUTE_GAMES, ...STAT_GAMES.filter((g) => !ROUTE_GAMES.some((r) => r.key === g.key))].map((g) => {
+    const media = "media" in g ? g.media : null;
+    const evos = media ? [...d.evolutionsFrom, ...d.evolutionsTo].filter((e) => e.contexts.some((c) => c.media.slug === media)).length : 0;
+    const req = media ? d.evolutionsTo.flatMap((e) => e.contexts).find((c) => c.media.slug === media && c.requirements)?.requirements ?? null : null;
+    const team = STAT_GAMES.some((x) => x.key === g.key) && d.gameStats.some((x) => x.game === g.key);
+    return { key: g.key, short: g.short, name: g.name, evos, req, route: evos > 0, team };
+  }).filter((g) => g.route || g.team);
   const toc = ([
     ["visao-geral", t("Visão geral"), true], ["classificacao", t("Classificação"), true], ["caracteristicas", t("Características"), hasChar],
-    ["golpes", t("Golpes e habilidades"), hasAttacks], ["status", t("Status base"), hasStats], ["evolucoes", t("Evoluções"), true], ["aparicoes", t("Aparições"), hasApp],
+    ["golpes", t("Golpes e habilidades"), hasAttacks], ["jogos", t("Nos jogos"), inGames.length > 0], ["status", t("Status base"), hasStats], ["evolucoes", t("Evoluções"), true], ["aparicoes", t("Aparições"), hasApp],
     ["curiosidades", t("Curiosidades"), hasTrivia], ["relacionados", t("Relacionados"), hasRelated],
   ] as const).filter(([, , show]) => show);
 
@@ -282,6 +291,45 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
               </div>}
             </div>
           </Section>}
+
+          {inGames.length > 0 && (
+            <Section id="jogos" title={t("Nos jogos")} description={t("Veja como chegar em {name} ou monte um time com ele.", { name: d.name })}>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {inGames.map((g) => (
+                  <div key={g.key} className="card flex flex-col p-4">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="truncate font-display text-[15px] font-semibold" title={g.name}>{g.short}</span>
+                      {g.evos > 0 && <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-wider text-muted">{g.evos === 1 ? t("1 evolução") : t("{n} evoluções", { n: g.evos })}</span>}
+                    </div>
+                    {g.req ? (
+                      <div className="mt-3">
+                        <div className="text-xs text-muted">{t("Para digivolver nele")}</div>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {g.req.split(" · ").map((r) => <span key={r} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{r}</span>)}
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="mt-3 text-xs text-muted">{g.route ? t("Veja o caminho mais curto até ele.") : t("Tem status neste jogo.")}</p>
+                    )}
+                    <div className="mt-auto flex flex-wrap gap-2 pt-4">
+                      {g.route && (
+                        <Link href={`/rota/${gameCode(g.key)}/-/${d.slug}`} className="btn btn-ghost h-8 px-3 text-[13px]">
+                          <Route size={14} aria-hidden="true" />
+                          {t("Como conseguir")}
+                        </Link>
+                      )}
+                      {g.team && (
+                        <Link href={`/time/${gameCode(g.key)}/${encodeTeam([d.number])}`} className="btn btn-ghost h-8 px-3 text-[13px]">
+                          <UsersRound size={14} aria-hidden="true" />
+                          {t("Pôr no time")}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Section>
+          )}
 
           {hasStats && <Section
             id="status"

@@ -17,6 +17,22 @@ export async function loadRouteEdges(media: string): Promise<RouteEdge[]> {
 export type RouteEdge ={ from: number; to: number; kind: string; partners: number[]; req: string | null };
 export type RouteStep = { from: number; to: number; dir: "up" | "down"; kind: string; partners: number[]; req: string | null };
 
+export function findStarts(edges: RouteEdge[], goal: number) {
+  const back = new Map<number, number[]>();
+  for (const e of edges) back.set(e.to, [...(back.get(e.to) ?? []), e.from]);
+  const dist = new Map([[goal, 0]]);
+  const queue = [goal];
+  for (let i = 0; i < queue.length; i++) {
+    for (const from of back.get(queue[i]) ?? []) {
+      if (dist.has(from)) continue;
+      dist.set(from, dist.get(queue[i])! + 1);
+      queue.push(from);
+    }
+  }
+  dist.delete(goal);
+  return dist;
+}
+
 export function findRoutes(edges: RouteEdge[], start: number, goal: number, limit = 4): RouteStep[][] {
   if (start === goal) return [];
   const next = new Map<number, RouteStep[]>();
