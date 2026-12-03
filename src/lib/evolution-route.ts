@@ -1,0 +1,40 @@
+export type RouteEdge = { from: number; to: number; kind: string; partners: number[] };
+export type RouteStep = { from: number; to: number; dir: "up" | "down"; kind: string; partners: number[] };
+
+export function findRoutes(edges: RouteEdge[], start: number, goal: number, limit = 4): RouteStep[][] {
+  if (start === goal) return [];
+  const next = new Map<number, RouteStep[]>();
+  const add = (s: RouteStep) => next.set(s.from, [...(next.get(s.from) ?? []), s]);
+  for (const e of edges) {
+    add({ from: e.from, to: e.to, dir: "up", kind: e.kind, partners: e.partners });
+    add({ from: e.to, to: e.from, dir: "down", kind: e.kind, partners: [] });
+  }
+
+  const dist = new Map([[start, 0]]);
+  const prev = new Map<number, RouteStep[]>();
+  const queue = [start];
+  for (let i = 0; i < queue.length; i++) {
+    const at = queue[i];
+    const d = dist.get(at)!;
+    if (dist.has(goal) && d >= dist.get(goal)!) break;
+    for (const s of next.get(at) ?? []) {
+      if (!dist.has(s.to)) {
+        dist.set(s.to, d + 1);
+        queue.push(s.to);
+      }
+      if (dist.get(s.to) === d + 1) prev.set(s.to, [...(prev.get(s.to) ?? []), s]);
+    }
+  }
+  if (!dist.has(goal)) return [];
+
+  const found: RouteStep[][] = [];
+  const walk = (at: number, tail: RouteStep[]) => {
+    if (found.length >= 200) return;
+    if (at === start) return void found.push(tail);
+    for (const s of prev.get(at) ?? []) walk(s.from, [s, ...tail]);
+  };
+  walk(goal, []);
+
+  const downs = (r: RouteStep[]) => r.filter((s) => s.dir === "down").length;
+  return found.sort((a, b) => downs(a) - downs(b)).slice(0, limit);
+}

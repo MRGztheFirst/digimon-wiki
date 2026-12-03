@@ -18,6 +18,7 @@ import {
   Tags,
   Users,
   UsersRound,
+  Route,
   type LucideIcon,
 } from "lucide-react";
 
@@ -68,6 +69,7 @@ export const NAV: NavItem[] = [
         links: [
           { href: "/desafio", label: "Digimon do Dia", description: "Adivinhe o Digimon secreto de hoje", icon: Gamepad2 },
           { href: "/time", label: "Montar time", description: "Até 6 Digimon, com status e fraquezas", icon: UsersRound },
+          { href: "/rota", label: "Rota de evolução", description: "O caminho mais curto até o Digimon que você quer", icon: Route },
           { href: "/comparar", label: "Comparar Digimon", description: "Status, golpes e evoluções lado a lado", icon: Scale },
           { href: "/vantagens", label: "Vantagens em batalha", description: "Quem vence quem em cada jogo", icon: Swords },
           { href: "/curiosidades", label: "Curiosidades", description: "Fusões, variantes e grupos lendários", icon: Lightbulb },

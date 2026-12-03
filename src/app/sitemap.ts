@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     page("", 1),
     ...["/digimon", "/linhas", "/universos"].map((p) => page(p, 0.9)),
-    ...["/estagios", "/atributos", "/tipos", "/familias", "/grupos", "/anos", "/curiosidades", "/desafio", "/vantagens", "/time", "/comparar", "/universos/comparar", "/fontes", "/sobre", "/apoiar"].map((p) => page(p, 0.6)),
+    ...["/estagios", "/atributos", "/tipos", "/familias", "/grupos", "/anos", "/curiosidades", "/desafio", "/vantagens", "/time", "/rota", "/comparar", "/universos/comparar", "/fontes", "/sobre", "/apoiar"].map((p) => page(p, 0.6)),
     ...digimon.map((d) => page(`/digimon/${d.slug}`, 0.8, d.updatedAt)),
     ...digimon.filter((d) => d._count.evolutionsFrom + d._count.evolutionsTo > 0).map((d) => page(`/linhas/${d.slug}`, 0.7, d.updatedAt)),
     ...media.map((m) => page(`/universos/${m.slug}`, 0.7, m.updatedAt)),

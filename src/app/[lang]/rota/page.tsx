@@ -1,0 +1,364 @@
+import type { Metadata } from "next";
+import { ArrowLeftRight, ArrowRight, ChevronRight, RotateCcw, UsersRound, X } from "lucide-react";
+import Link from "@/components/link";
+import { db } from "@/lib/db";
+import { Breadcrumbs, Container, Section } from "@/components/ui";
+import { DigimonAvatar } from "@/components/digimon-avatar";
+import { Pill, StageBadge } from "@/components/badges";
+import { DigimonPickerNav } from "@/components/digimon-picker-nav";
+import { EmptyState } from "@/components/digimon-card";
+import { EVOLUTION_KINDS, type EvolutionKind } from "@/lib/constants";
+import { STAT_GAMES } from "@/lib/game-stats";
+import { findRoutes, type RouteEdge, type RouteStep } from "@/lib/evolution-route";
+import { cn } from "@/lib/utils";
+import { getI18n, localeFromParams } from "@/i18n/server";
+import { CopyLink } from "../time/copy-link";
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  await localeFromParams(params);
+  const { t } = await getI18n();
+  return { title: t("Rota de evolução"), description: t("Escolha dois Digimon e veja o caminho mais curto entre eles nos jogos Digimon Story.") };
+}
+
+const GAMES = [
+  { key: "time-stranger", media: "digimon-story-time-stranger", short: "Time Stranger", name: "Digimon Story: Time Stranger" },
+  { key: "cyber-sleuth", media: "digimon-story-cyber-sleuth", short: "Cyber Sleuth", name: "Digimon Story: Cyber Sleuth" },
+  { key: "hackers-memory", media: "digimon-story-hackers-memory", short: "Hackers Memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory" },
+];
+const PRESETS: [string, string][] = [
+  ["agumon", "omegamon"], ["guilmon", "dukemon"], ["patamon", "seraphimon"], ["tailmon", "ophanimon"],
+  ["renamon", "sakuyamon"], ["impmon", "beelzebumon"], ["v-mon", "imperialdramon-fighter-mode"], ["gabumon", "metalgarurumon"],
+];
+
+const STEP = 380;
+type Q = { game: string; from?: string; to?: string; r?: number };
+const routeHref = ({ game, from, to, r }: Q) => {
+  const qs = new URLSearchParams({ jogo: game });
+  if (from) qs.set("de", from);
+  if (to) qs.set("para", to);
+  if (r) qs.set("r", String(r));
+  return `/rota?${qs}`;
+};
+const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?.slice(0, 80) || undefined;
+
+export default async function RoutePage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await localeFromParams(params);
+  const sp = await searchParams;
+  const { t, ln } = await getI18n();
+  const game = GAMES.find((g) => g.key === sp.jogo) ?? GAMES[0];
+  const fromSlug = one(sp.de);
+  const toSlug = one(sp.para);
+  const pick = Math.max(0, Math.min(3, Number(one(sp.r)) || 0));
+
+  const [contexts, ends, stages] = await Promise.all([
+    db.evolutionContext.findMany({
+      where: { media: { slug: game.media } },
+      select: { evolution: { select: { fromId: true, toId: true, kind: true, partners: { select: { digimonId: true } } } } },
+    }),
+    db.digimon.findMany({
+      where: { slug: { in: [fromSlug, toSlug, ...(fromSlug && toSlug ? [] : PRESETS.flat())].filter((s): s is string => !!s) } },
+      select: { id: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true } } },
+    }),
+    db.stage.findMany({ select: { name: true, nameEn: true, nameJp: true, order: true, isSpecial: true }, orderBy: [{ order: "asc" }, { isSpecial: "asc" }] }),
+  ]);
+
+  const edges: RouteEdge[] = contexts.map(({ evolution: e }) => ({ from: e.fromId, to: e.toId, kind: e.kind, partners: e.partners.map((p) => p.digimonId) }));
+  const inGame = new Set(edges.flatMap((e) => [e.from, e.to]));
+  const bySlug = (s?: string) => ends.find((d) => d.slug === s);
+  const from = bySlug(fromSlug);
+  const to = bySlug(toSlug);
+  const routes = from && to ? findRoutes(edges, from.id, to.id) : [];
+  const route = routes[Math.min(pick, routes.length - 1)] ?? null;
+
+  const presets = from && to ? [] : PRESETS.map(([a, b]) => {
+    const x = bySlug(a);
+    const y = bySlug(b);
+    const r = x && y ? findRoutes(edges, x.id, y.id, 1)[0] : null;
+    return x && y && r ? { x, y, steps: r.length } : null;
+  }).filter((p): p is NonNullable<typeof p> => !!p).slice(0, 6);
+
+  const ids = [...new Set(routes.flatMap((r) => r.flatMap((s) => [s.from, s.to, ...s.partners])))];
+  const mons = ids.length
+    ? await db.digimon.findMany({ where: { id: { in: ids } }, select: { id: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, color: true, order: true } } } })
+    : [];
+  const mon = (id: number) => mons.find((m) => m.id === id)!;
+
+  const nodes = route ? [route[0].from, ...route.map((s) => s.to)].map(mon) : [];
+  const levelOf = nodes.reduce<number[]>((acc, n, i) => [...acc, n.stage?.order ?? acc[i - 1] ?? 30], []);
+  const levels = [...new Set(levelOf)].sort((a, b) => b - a);
+  const levelName = (order: number) => {
+    const s = stages.find((x) => x.order === order && !x.isSpecial) ?? stages.find((x) => x.order === order);
+    return s ? ln(s) : "";
+  };
+  const ups = route?.filter((s) => s.dir === "up").length ?? 0;
+  const downs = route ? route.length - ups : 0;
+  const teamGame = STAT_GAMES.find((g) => g.key === game.key);
+
+  const slot = (side: "from" | "to") => {
+    const d = side === "from" ? from : to;
+    const keep: Record<string, string> = side === "from" ? { jogo: game.key, para: toSlug ?? "" } : { jogo: game.key, de: fromSlug ?? "" };
+    return (
+      <div className="relative flex min-h-24 flex-col justify-center rounded-[8px] border border-line bg-bg p-3">
+        <span className="label mb-2">{side === "from" ? t("Sai de") : t("Chega em")}</span>
+        {d ? (
+          <div className="flex items-center gap-3">
+            <DigimonAvatar name={d.name} imageUrl={d.imageUrl} sizes="56px" className="h-14 w-14 shrink-0" />
+            <div className="min-w-0">
+              <Link href={`/digimon/${d.slug}`} className="block truncate font-display text-lg font-bold tracking-tight hover:text-primary">{d.name}</Link>
+              <span className="mt-1 flex"><StageBadge stage={d.stage} link={false} /></span>
+            </div>
+            <Link
+              href={routeHref({ game: game.key, from: side === "from" ? undefined : fromSlug, to: side === "to" ? undefined : toSlug })}
+              scroll={false}
+              aria-label={t("Trocar {name}", { name: d.name })}
+              title={t("Trocar {name}", { name: d.name })}
+              className="ml-auto self-start rounded-md p-1 text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+            >
+              <X size={15} aria-hidden="true" />
+            </Link>
+          </div>
+        ) : (
+          <DigimonPickerNav basePath="/rota" param={side === "from" ? "de" : "para"} keep={keep} placeholder={t("Buscar Digimon...")} />
+        )}
+      </div>
+    );
+  };
+
+  const kindPill = (s: RouteStep) => {
+    const k = EVOLUTION_KINDS[s.kind as EvolutionKind];
+    return k && s.kind !== "normal" ? <Pill color={k.color}>{t(k.short)}</Pill> : null;
+  };
+
+  const missing = from && to && !routes.length ? [from, to].filter((d) => !inGame.has(d.id)) : [];
+
+  return (
+    <div>
+      <section className="border-b border-line bg-surface">
+        <Container className="py-8 md:py-10">
+          <Breadcrumbs items={[[null, t("Rota de evolução")]]} />
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("Rota de evolução")}</h1>
+              <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t("Diga qual Digimon você tem e qual quer ter. A rota mostra o caminho mais curto, contando digivoluções e regressões.")}</p>
+            </div>
+            <nav aria-label={t("Jogo")} className="inline-flex max-w-full flex-wrap rounded-[7px] border border-line bg-bg p-0.5">
+              {GAMES.map((g) => (
+                <Link
+                  key={g.key}
+                  href={routeHref({ game: g.key, from: fromSlug, to: toSlug })}
+                  scroll={false}
+                  title={g.name}
+                  aria-current={g.key === game.key ? "page" : undefined}
+                  className={cn("rounded-[5px] px-3 py-1 text-[13px] font-medium transition-colors", g.key === game.key ? "bg-primary text-primary-fg" : "text-muted hover:text-fg")}
+                >
+                  {g.short}
+                </Link>
+              ))}
+            </nav>
+          </div>
+
+          <div className="mt-8 grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            {slot("from")}
+            <Link
+              href={routeHref({ game: game.key, from: toSlug, to: fromSlug })}
+              scroll={false}
+              aria-label={t("Inverter")}
+              title={t("Inverter")}
+              className="group mx-auto flex h-9 w-9 items-center justify-center rounded-full border border-line bg-bg text-muted transition-colors hover:border-primary/60 hover:text-primary"
+            >
+              <ArrowLeftRight size={16} aria-hidden="true" className="rotate-90 transition-transform duration-300 md:rotate-0 md:group-hover:rotate-180 motion-reduce:transition-none" />
+            </Link>
+            {slot("to")}
+          </div>
+
+          {route && (
+            <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+              <span><span className="text-muted">{t("Passos")}</span> <strong className="font-semibold">{route.length}</strong></span>
+              <span><span className="text-muted">{t("Digivoluções")}</span> <strong className="font-semibold">{ups}</strong></span>
+              <span><span className="text-muted">{t("Regressões")}</span> <strong className="font-semibold">{downs}</strong></span>
+              <span className="flex flex-wrap gap-2 sm:ml-auto">
+                {teamGame && to && (
+                  <Link href={`/time?jogo=${teamGame.key}&time=${to.slug}`} className="btn btn-ghost h-8 px-3 text-[13px]">
+                    <UsersRound size={14} aria-hidden="true" />
+                    {t("Pôr no time")}
+                  </Link>
+                )}
+                <CopyLink label={t("Copiar link")} />
+                <Link href={routeHref({ game: game.key })} className="btn btn-ghost h-8 px-3 text-[13px]">
+                  <RotateCcw size={14} aria-hidden="true" />
+                  {t("Limpar")}
+                </Link>
+              </span>
+            </div>
+          )}
+        </Container>
+      </section>
+
+      <Container className="space-y-14 py-10">
+        {!from || !to ? (
+          <Section title={t("Rotas populares")} description={t("Comece por uma destas ou escolha os dois Digimon acima.")}>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {presets.map(({ x, y, steps }, i) => (
+                <Link key={`${x.slug}-${y.slug}`} href={routeHref({ game: game.key, from: x.slug, to: y.slug })} className="card rise-in group flex flex-col gap-2.5 p-3 transition-colors hover:border-primary/70" style={{ animationDelay: `${i * 60}ms` }}>
+                  <span className="flex items-center gap-3">
+                    <DigimonAvatar name={x.name} imageUrl={x.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 motion-reduce:transition-none" />
+                    <span className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="h-px flex-1 border-t border-dashed border-line transition-colors group-hover:border-primary/70" aria-hidden="true" />
+                      <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-wider text-muted">{t("{n} passos", { n: steps })}</span>
+                      <span className="h-px flex-1 border-t border-dashed border-line transition-colors group-hover:border-primary/70" aria-hidden="true" />
+                    </span>
+                    <DigimonAvatar name={y.name} imageUrl={y.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:-translate-x-1.5 motion-reduce:transition-none" />
+                  </span>
+                  <span className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+                    <span className="truncate group-hover:text-primary">{x.name}</span>
+                    <span className="truncate text-right group-hover:text-primary">{y.name}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </Section>
+        ) : from.id === to.id ? (
+          <EmptyState>{t("Escolha dois Digimon diferentes.")}</EmptyState>
+        ) : !route ? (
+          <EmptyState>
+            {missing.length
+              ? t("{names} não aparece em {game}.", { names: missing.map((d) => d.name).join(", "), game: game.short })
+              : t("Não existe rota entre {a} e {b} em {game}.", { a: from.name, b: to.name, game: game.short })}
+          </EmptyState>
+        ) : (
+          <>
+            <Section title={t("O caminho")} description={t("Cada degrau é um estágio. Subir é digivolver, descer é regredir.")}>
+              <div className="card scroll-slim overflow-x-auto p-4 md:p-6">
+                <div
+                  className="relative grid"
+                  style={{ gridTemplateColumns: `minmax(4.5rem, 6.5rem) repeat(${nodes.length}, minmax(6.25rem, 1fr))`, gridTemplateRows: `repeat(${levels.length}, 6.5rem)` }}
+                >
+                  {levels.map((lv, r) => (
+                    <div key={lv} className="contents">
+                      <span className="label flex items-center pr-3" style={{ gridColumn: 1, gridRow: r + 1 }}>{levelName(lv)}</span>
+                      <span aria-hidden="true" className="flex items-center" style={{ gridColumn: "2 / -1", gridRow: r + 1 }}>
+                        <span className="block w-full border-t border-dashed border-line" />
+                      </span>
+                    </div>
+                  ))}
+                  <svg
+                    aria-hidden="true"
+                    viewBox={`0 0 ${nodes.length} ${levels.length}`}
+                    preserveAspectRatio="none"
+                    className="pointer-events-none h-full w-full"
+                    style={{ gridColumn: "2 / -1", gridRow: "1 / -1" }}
+                  >
+                    {route.map((s, i) => (
+                      <line
+                        key={`${s.from}-${s.to}-${i}`}
+                        x1={i + 0.5} y1={levels.indexOf(levelOf[i]) + 0.5}
+                        x2={i + 1.5} y2={levels.indexOf(levelOf[i + 1]) + 0.5}
+                        pathLength={s.dir === "down" ? undefined : 1}
+                        vectorEffect="non-scaling-stroke"
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeDasharray={s.dir === "down" ? "5 6" : undefined}
+                        className={s.dir === "down" ? "fade-in stroke-muted" : "draw stroke-primary"}
+                        style={{ animationDelay: `${i * STEP + 120}ms`, animationDuration: "280ms" }}
+                      />
+                    ))}
+                  </svg>
+                  {nodes.map((n, i) => {
+                    const edge = i === 0 || i === nodes.length - 1;
+                    return (
+                      <Link
+                        key={`${n.id}-${i}`}
+                        href={`/digimon/${n.slug}`}
+                        className="pop-in group relative z-10 flex flex-col items-center justify-center px-1 text-center"
+                        style={{ gridColumn: i + 2, gridRow: levels.indexOf(levelOf[i]) + 1, animationDelay: `${i * STEP}ms` }}
+                      >
+                        <span
+                          className={cn("rounded-[4px] transition-transform duration-200 group-hover:-translate-y-1 motion-reduce:transition-none", i === nodes.length - 1 && "glow-pulse")}
+                          style={i === nodes.length - 1 ? ({ "--glow": "color-mix(in oklab, var(--primary) 55%, transparent)", animationDelay: `${nodes.length * STEP}ms` } as React.CSSProperties) : undefined}
+                        >
+                          <DigimonAvatar
+                            name={n.name}
+                            imageUrl={n.imageUrl}
+                            sizes="64px"
+                            className={cn("h-16 w-16 ring-4 ring-surface", edge && "outline-2 outline-offset-4 outline-primary")}
+                          />
+                        </span>
+                        <span className={cn("mt-2 w-full truncate text-xs group-hover:text-primary", edge ? "font-bold" : "font-medium")}>{n.name}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            </Section>
+
+            <div className="grid gap-14 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+              <Section title={t("Passo a passo")}>
+                <ol className="space-y-2">
+                  {route.map((s, i) => {
+                    const a = mon(s.from);
+                    const b = mon(s.to);
+                    return (
+                      <li key={`${s.from}-${s.to}-${i}`} className="rise-in flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[8px] border border-line bg-surface px-3 py-2.5" style={{ animationDelay: `${i * 70}ms` }}>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-2 font-mono text-xs tabular-nums text-muted">{i + 1}</span>
+                        <span className={cn("w-24 shrink-0 text-xs font-semibold", s.dir === "up" ? "text-primary" : "text-muted")}>
+                          {s.dir === "up" ? t("Digivolve") : t("Regride")}
+                        </span>
+                        <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+                          <Link href={`/digimon/${a.slug}`} className="truncate hover:text-primary">{a.name}</Link>
+                          <ArrowRight size={14} aria-hidden="true" className="shrink-0 text-muted" />
+                          <Link href={`/digimon/${b.slug}`} className="truncate font-semibold hover:text-primary">{b.name}</Link>
+                        </span>
+                        {kindPill(s)}
+                        {s.partners.length > 0 && (
+                          <span className="flex items-center gap-1.5 text-xs text-muted">
+                            {t("com")}
+                            {s.partners.map(mon).map((p) => (
+                              <Link key={p.id} href={`/digimon/${p.slug}`} className="flex items-center gap-1.5 font-medium text-fg hover:text-primary">
+                                <DigimonAvatar name={p.name} imageUrl={p.imageUrl} sizes="24px" className="h-6 w-6" />
+                                {p.name}
+                              </Link>
+                            ))}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p className="mt-4 text-xs text-muted">{t("Os requisitos de cada passo, como nível e ABI, ainda não estão no site.")}</p>
+              </Section>
+
+              {routes.length > 1 && (
+                <Section title={t("Rotas com {n} passos", { n: route.length })} description={t("Escolha uma para ver no gráfico.")}>
+                  <ul className="space-y-2">
+                    {routes.map((r, i) => {
+                      const current = r === route;
+                      const chain = [r[0].from, ...r.map((s) => s.to)].map(mon);
+                      return (
+                        <li key={i} className="rise-in" style={{ animationDelay: `${i * 70}ms` }}>
+                          <Link
+                            href={routeHref({ game: game.key, from: fromSlug, to: toSlug, r: i })}
+                            scroll={false}
+                            aria-current={current ? "true" : undefined}
+                            className={cn("flex items-center gap-1 overflow-hidden rounded-[8px] border p-2 transition-colors", current ? "border-primary/70 bg-primary/10" : "border-line bg-surface hover:border-primary/50")}
+                          >
+                            {chain.map((m, j) => (
+                              <span key={`${m.id}-${j}`} className="flex shrink-0 items-center gap-1">
+                                {j > 0 && <ChevronRight size={12} aria-hidden="true" className={r[j - 1].dir === "up" ? "text-primary" : "text-muted"} />}
+                                <DigimonAvatar name={m.name} imageUrl={m.imageUrl} sizes="32px" className="h-8 w-8" />
+                              </span>
+                            ))}
+                            <span className="sr-only">{chain.map((m) => m.name).join(" → ")}</span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </Section>
+              )}
+            </div>
+          </>
+        )}
+      </Container>
+    </div>
+  );
+}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Check, Link2 } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 
-export function CopyLink() {
+export function CopyLink({ label }: { label?: string }) {
   const { t } = useI18n();
   const [done, setDone] = useState(false);
   return (
@@ -18,7 +18,7 @@ export function CopyLink() {
       }}
     >
       {done ? <Check size={14} aria-hidden="true" /> : <Link2 size={14} aria-hidden="true" />}
-      <span aria-live="polite">{done ? t("Link copiado") : t("Copiar link do time")}</span>
+      <span aria-live="polite">{done ? t("Link copiado") : label ?? t("Copiar link do time")}</span>
     </button>
   );
 }

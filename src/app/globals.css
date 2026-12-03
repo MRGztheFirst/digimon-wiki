@@ -126,6 +126,9 @@ h1, h2, h3 { text-wrap: balance; }
   .grow-y { transform-origin: bottom; animation: grow-y 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   @keyframes grow-y { from { transform: scaleY(0); } to { transform: none; } }
 
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
   .glow-pulse { animation: glow-pulse 2.6s ease-in-out infinite; }
   @keyframes glow-pulse {
     0%, 100% { box-shadow: 0 0 14px -4px var(--glow); }
@@ -150,6 +153,7 @@ h1, h2, h3 { text-wrap: balance; }
 
   @media (prefers-reduced-motion: reduce) {
     .flow, .pop-in, .rise-in, .grow-x, .grow-y, .glow-pulse, .fuse-sign, .reveal, .reveal-left, .reveal-right { animation: none; }
+    .draw { animation: none; stroke-dashoffset: 0; }
   }
 
   .scroll-slim::-webkit-scrollbar { width: 8px; height: 8px; }
