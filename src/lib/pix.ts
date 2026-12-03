@@ -1,7 +1,6 @@
 import QRCode from "qrcode";
-import { CONTACT_EMAIL } from "./constants";
 
-export const PIX_KEY = CONTACT_EMAIL;
+export const PIX_KEY = "ac014975-f58d-4034-be2d-c0b6edef9148";
 const PIX_NAME = "DIGIMON DB";
 const PIX_CITY = "BRASIL";
 

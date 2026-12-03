@@ -646,8 +646,6 @@ const ja: Record<string, string> = {
   "Qualquer valor ajuda.": "金額はいくらでも大丈夫です。",
   "Para onde vai o dinheiro": "寄付の使い道",
   "Outras formas de ajudar": "ほかの支援方法",
-  "Dúvidas sobre doações? Escreva para": "寄付についてのお問い合わせ：",
-  "E-mail": "メール",
   "O Digimon DB é gratuito e sem anúncios. Doe por Pix ou pelo GitHub Sponsors para ajudar a pagar o domínio e o servidor.": "Digimon DBは無料・広告なしのサイトです。GitHub Sponsorsでの寄付はドメインとサーバーの費用に使われます。",
   "Formas de doar": "寄付の方法",
   "Doe pelo GitHub Sponsors": "GitHub Sponsorsで寄付する",

@@ -646,8 +646,6 @@ const en: Record<string, string> = {
   "Qualquer valor ajuda.": "Any amount helps.",
   "Para onde vai o dinheiro": "Where the money goes",
   "Outras formas de ajudar": "Other ways to help",
-  "Dúvidas sobre doações? Escreva para": "Questions about donations? Email",
-  "E-mail": "Email",
   "O Digimon DB é gratuito e sem anúncios. Doe por Pix ou pelo GitHub Sponsors para ajudar a pagar o domínio e o servidor.": "Digimon DB is free and ad-free. Donate on GitHub Sponsors to help pay for the domain and the server.",
   "Formas de doar": "Ways to donate",
   "Doe pelo GitHub Sponsors": "Donate with GitHub Sponsors",

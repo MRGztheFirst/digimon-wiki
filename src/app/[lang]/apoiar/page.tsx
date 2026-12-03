@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Globe, HandHeart, Heart, Hourglass, Mail, MessageSquareWarning, Server, Share2, Star } from "lucide-react";
+import { ArrowUpRight, Globe, HandHeart, Heart, Hourglass, MessageSquareWarning, Server, Share2, Star } from "lucide-react";
 import { Container, PageHeader } from "@/components/ui";
 import { getI18n, localeFromParams } from "@/i18n/server";
-import { CONTACT_EMAIL } from "@/lib/constants";
-import { PIX_KEY, pixPayload, qrPath } from "@/lib/pix";
+import { pixPayload, qrPath } from "@/lib/pix";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 
@@ -56,15 +55,7 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
           <figcaption className="mt-3 text-center text-sm leading-relaxed text-muted">{t("Abra o app do seu banco, escolha Pix e aponte a câmera para o código.")}</figcaption>
         </figure>
 
-        <div>
-          <div className="label mb-1.5">{t("Chave Pix (e-mail)")}</div>
-          <div translate="no" className="select-all break-all rounded-md border border-line bg-surface-2/60 px-3 py-2 font-mono text-sm">{PIX_KEY}</div>
-        </div>
-
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-          <CopyButton value={PIX_KEY} label={t("Copiar chave")} className="btn-ghost" />
-          <CopyButton value={payload} label={t("Copiar Pix Copia e Cola")} className="btn-primary" />
-        </div>
+        <CopyButton value={payload} label={t("Copiar Pix Copia e Cola")} className="btn-primary w-full" />
         <p className="text-xs leading-relaxed text-muted">{t("No celular, copie o código Pix Copia e Cola e cole na área Pix do app do banco. O valor você escolhe na hora.")}</p>
       </div>
     </div>
@@ -146,12 +137,6 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
                 })}
               </div>
             </section>
-
-            <p className="reveal flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-              <Mail size={16} aria-hidden="true" />
-              {t("Dúvidas sobre doações? Escreva para")}
-              <a href={`mailto:${CONTACT_EMAIL}`} translate="no" className="break-all font-medium text-primary hover:underline">{CONTACT_EMAIL}</a>
-            </p>
           </div>
         </div>
       </Container>
