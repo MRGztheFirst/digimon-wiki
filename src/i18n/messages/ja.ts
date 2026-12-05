@@ -777,6 +777,7 @@ const ja: Record<string, string> = {
   "Nos jogos": "ゲームでは",
   "Veja como chegar em {name} ou monte um time com ele.": "{name}の入手ルートを見たり、チームに入れたりできます。",
   "Para digivolver nele": "進化条件",
+  "Para digivolver nele vindo de {nome}": "{nome}からの進化条件",
   "Veja o caminho mais curto até ele.": "最短ルートを確認できます。",
   "Tem status neste jogo.": "このゲームのステータスがあります。",
   "Como conseguir": "入手ルート",

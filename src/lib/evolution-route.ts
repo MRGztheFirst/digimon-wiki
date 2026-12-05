@@ -11,6 +11,7 @@ export const ROUTE_GAMES = [
   { key: "digimon-story", media: "digimon-story", short: "Digimon Story", name: "Digimon Story" },
   { key: "digimon-masters", media: "digimon-masters-online", short: "Digimon Masters", name: "Digimon Masters Online" },
   { key: "digimon-rpg", media: "digimon-rpg", short: "Digimon RPG", name: "Digimon RPG" },
+  { key: "digimon-world-3", media: "digimon-world-3-the-door-of-a-new-adventure", short: "Digimon World 3", name: "Digimon World 3" },
 ];
 
 export const ROUTE_PRESETS: [string, string][] = [

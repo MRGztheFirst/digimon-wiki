@@ -120,10 +120,12 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
   const inGames = [...ROUTE_GAMES, ...TEAM_GAMES.filter((g) => !ROUTE_GAMES.some((r) => r.key === g.key))].map((g) => {
     const media = "media" in g ? g.media : null;
     const evos = media ? [...d.evolutionsFrom, ...d.evolutionsTo].filter((e) => e.contexts.some((c) => c.media.slug === media)).length : 0;
-    const req = media ? d.evolutionsTo.flatMap((e) => e.contexts).find((c) => c.media.slug === media && c.requirements)?.requirements ?? null : null;
+    const reqs = media ? d.evolutionsTo.flatMap((e) => e.contexts.filter((c) => c.media.slug === media && c.requirements).map((c) => ({ from: e.from.name, req: c.requirements! }))) : [];
+    const req = reqs[0]?.req ?? null;
+    const reqFrom = new Set(reqs.map((r) => r.req)).size > 1 ? reqs[0].from : null;
     const tg = TEAM_GAMES.find((x) => x.key === g.key);
     const team = !!tg && d.gameStats.some((x) => x.game === statsKey(tg));
-    return { key: g.key, short: g.short, name: g.name, evos, req, route: evos > 0, team };
+    return { key: g.key, short: g.short, name: g.name, evos, req, reqFrom, route: evos > 0, team };
   }).filter((g) => g.route || g.team);
   const toc = ([
     ["visao-geral", t("Visão geral"), true], ["classificacao", t("Classificação"), true], ["caracteristicas", t("Características"), hasChar],
@@ -304,7 +306,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                     </div>
                     {g.req ? (
                       <div className="mt-3">
-                        <div className="text-xs text-muted">{t("Para digivolver nele")}</div>
+                        <div className="text-xs text-muted">{g.reqFrom ? t("Para digivolver nele vindo de {nome}", { nome: g.reqFrom }) : t("Para digivolver nele")}</div>
                         {g.req.split(" / ").map((alt) => (
                           <div key={alt} className="mt-1.5 flex flex-wrap gap-1.5">
                             {alt.split(" · ").map((r) => <span key={r} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{r}</span>)}

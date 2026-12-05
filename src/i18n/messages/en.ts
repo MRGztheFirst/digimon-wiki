@@ -777,6 +777,7 @@ const en: Record<string, string> = {
   "Nos jogos": "In the games",
   "Veja como chegar em {name} ou monte um time com ele.": "See how to get {name} or build a team with it.",
   "Para digivolver nele": "To digivolve into it",
+  "Para digivolver nele vindo de {nome}": "To digivolve into it from {nome}",
   "Veja o caminho mais curto até ele.": "See the shortest path to it.",
   "Tem status neste jogo.": "Has stats in this game.",
   "Como conseguir": "How to get it",
