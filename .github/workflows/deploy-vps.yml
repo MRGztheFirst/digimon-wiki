@@ -65,8 +65,9 @@ jobs:
 
       - name: Montar o pacote
         run: |
-          cp -r public .next-prod/standalone/public
-          cp -r .next-prod/static .next-prod/standalone/.next-prod/static
+          mkdir -p .next-prod/standalone/public .next-prod/standalone/.next-prod/static
+          cp -r public/. .next-prod/standalone/public/
+          cp -r .next-prod/static/. .next-prod/standalone/.next-prod/static/
           tar -czf app.tgz -C .next-prod/standalone .
 
       - name: Enviar para a VPS
