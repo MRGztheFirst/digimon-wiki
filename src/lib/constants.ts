@@ -86,7 +86,7 @@ export const PAGE_SIZE = 24;
 
 export const REVIEW_STATUSES = {
   verified: { label: "Verificado", long: "Registro revisado por um editor com fontes.", color: "#22c55e" },
-  compiled: { label: "Compilado pela equipe", long: "Nível e atributo conferidos no Digimon Reference Book oficial e no Wikimon.", color: "#0ea5e9" },
+  compiled: { label: "Compilado pela equipe", long: "Nível, atributo e tipo conferidos no Digimon Reference Book oficial e no Wikimon.", color: "#0ea5e9" },
   review: { label: "Em revisão", long: "Registro criado a partir dos dados iniciais e aguardando conferência editorial com o Digimon Reference Book/Wikimon.", color: "#f59e0b" },
   draft: { label: "Rascunho", long: "Registro incompleto, ainda em elaboração.", color: "#94a3b8" },
 } as const;

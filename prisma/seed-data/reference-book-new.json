@@ -1,0 +1,46 @@
+[
+  {
+    "id": "gemmon",
+    "name": "Gemmon",
+    "nameJp": "ジェムモン",
+    "level": "Rookie",
+    "type": "Mythical Beast",
+    "attribute": "Vaccine",
+    "moves": [["Prismatic Shot", "プリズムシュート"], ["Sparkle Barrier", "スパークルバリア"]],
+    "profileEn": "A Digimon born from the data of gemstone items that appear in works of fantasy. Each of its gems contains a mixture of data from the materials it was composed of, with the total amount of data this Digimon possesses far outsizing its small body. The color-changing gems on Gemmon's forehead and body serve as something of an integrated circuit and store various data, including that of its experiences. This accumulated data influences its Digivolution, which is heralded by an unusual characteristic—the color of its gems gradually spreading across its entire body.\nExtremely curious by nature, it leads something of a perilous lifestyle, and will obliviously follow objects of interest or even casually set foot into dangerous territory. Although its stored data affords it the potential to Digivolve into a variety of Digimon, Gemmon has poor combat ability in its current state. Often hunted by other Digimon seeking the data it possesses, it will protect itself by refracting the light from its gems to completely disguise itself or vanish from view altogether.\nIts special moves are Prismatic Shot, in which it swings its tail to fire the energy stored in its gems, and Sparkle Barrier, which conjures a protective barrier as lustrous as gemstones.",
+    "profileJp": "ファンタジー系作品に存在する宝石アイテムのデータから生まれたデジモン。宝石には元となった複数のコンテンツのデータがごちゃ混ぜに入っており、小さな身体ではあるものの膨大な量のデータを保有している。額や全身に表出した宝石は集積回路のような役割を持ち、ジェムモン自身の経験などをデータとして蓄積、様々な色に変化する。蓄積されたデータは自身の進化にも影響を及ぼし、進化の前兆として変化した宝石の色が徐々に全身に広がっていくという珍しい性質がある。\n非常に好奇心旺盛な性格で、興味の向いた対象に簡単についていってしまったり、時には危険な場所にも平気で足を踏み入れたりしてしまうなど、少々危なっかしい面も持っている。蓄積したデータにより多くのデジモンへと進化する可能性を秘めたデジモンではあるが、現時点での戦闘能力は低い。内包したデータを目当てにしたデジモンからも狙われやすいため、宝石が放つ光を屈折させて自身の姿を全く別の姿に誤認させたり、姿をくらましたりして身を守る。\n必殺技は尻尾を振って宝石に蓄えたエネルギーを射出する『プリズムシュート』と、宝石のように綺羅びやかなバリアを張って身を守る『スパークルバリア』。"
+  },
+  {
+    "id": "tenkomon",
+    "name": "Tenkomon",
+    "nameJp": "テンコモン",
+    "level": "Champion",
+    "type": "Mysterious Beast",
+    "attribute": "Virus",
+    "moves": [["Frost Fox Apparitions", "狐氷散身"], ["Biting Winds", "凍氷烈破"]],
+    "profileEn": "A Bewitching Beast Digimon that dwells in the snowy, mountainous regions of the Digital World. Contrary to its fox-like appearance, it is more similar in nature to Ice-Snow Digimon such as Frigimon, since most of its body comprises snow data. A lone Digimon that never acts in packs, it is extremely vigilant and will kick up snow to mask its retreat when approached. As a result, only a handful of people have ever caught a clear glimpse of it. Tenkomon races about the snowy mountains so nimbly that it appears to be flying through the air. It gathers the energy of the cold air as it runs, storing it primarily in its tail and mantle of silken fur. In battle, it unleashes this stored energy and utilizes both its speed and ability to manipulate snow and ice to dominate its foes. That said, it is extraordinarily vulnerable to attacks imbued with fire or heat. Simply being in warmer regions causes its tail and mantle to shrink, weakening it as a result.\nIts special moves are Frost Fox Apparitions, in which it uses snow to conjure clones of itself, and Biting Winds, wherein it attacks by expelling chilling breath from its mouth.",
+    "profileJp": "デジタルワールドの一部に存在する雪原地帯の山岳部に生息する妖獣型デジモン。見た目こそ狐のような姿をしているが、その身体のほとんどが雪のデータで構成されているため、性質的にはユキダルモンなどの氷雪型デジモンに近い。群れで行動することのない孤高の存在で、非常に警戒心が強く、近づく者がいればすぐに自身の起こした雪に紛れて姿を消してしまう。その姿をハッキリと視認できるのは稀である。普段は空を飛ぶような身軽さで雪山を駆け巡って冷気を取り込んでおり、そのエネルギーの多くを尻尾や羽衣状の毛の中に蓄えている。戦闘時には蓄えたエネルギーを解放し、雪や氷を操る能力とスピードを活かして敵を翻弄する。　一方で火や熱を伴った攻撃には非常に弱く、暖かい地域に移動するだけでも尻尾や羽衣が小さく縮んでしまい、弱体化してしまう。\n必殺技は、雪を用いて分身を作り出し敵を幻惑する『狐氷散身（こひょうさんしん）』と、口から冷気を吐き出して攻撃する『凍氷烈破（とうひょうれっぱ）』。"
+  },
+  {
+    "id": "sekkamon",
+    "name": "Sekkamon",
+    "nameJp": "セッカモン",
+    "level": "Ultimate",
+    "type": "Beast Man",
+    "attribute": "Virus",
+    "moves": [["Rending Ice Claws", "氷鋭爪"], ["Absolute Zero Shot", "絶零一矢"]],
+    "profileEn": "A fox-like Beast Man Digimon clothed in peculiar garments. It makes its territory in snowy mountains or woodlands, and lives a quiet life of hunting. Those who dare to trespass upon its territory, regardless of their reasons, are ruthlessly chased down.\nHowever, since Sekkamon revels in the thrill of hunting prey strong enough to threaten its own life, it also cannot help but pursue any powerful-looking Digimon it catches sight of. Highly proficient at utilizing the terrain to seize the advantage in combat, it has a variety of tricks up its sleeve, such as laying traps and using a bow and arrow made of ice. Sekkamon has been known to defeat even Mega Digimon under the right conditions.\nIt uses its Rending Ice Claws special move to slash at an enemy's vitals with pinpoint accuracy, and its Absolute Zero Shot special move to fire an arrow that freezes its target on contact.",
+    "profileJp": "風変わりな衣装に身を包んだ狐の獣人型デジモン。雪原地帯の山岳部や森林部を縄張りとして生息し、静かに狩猟生活を送っている。縄張りに足を踏み入れた者はどんな事情があろうと冷徹に追い詰める。\nしかし、自身の命を脅かすような危険な獲物を狩りたい、というスリルを求めてしまう好戦的な側面も持っており、手強そうなデジモンを見かけると狩りに挑戦せずにはいられない。戦闘においては氷で作り出した弓と矢、自身で仕掛けた罠や、地形を巧みに利用したからめ手を得意としており、状況が上手く合致した場合には究極体ですら倒すことも。\n必殺技は鋭い爪で敵の急所を的確に切り裂く『氷鋭爪（ひえいそう）』と、氷の弓矢で相手を射抜くと同時に凍結させる『絶零一矢（ぜつれいいっし）』。"
+  },
+  {
+    "id": "yukinamon",
+    "name": "Yukinamon",
+    "nameJp": "ユキナモン",
+    "level": "Mega",
+    "type": "Ice-Snow",
+    "attribute": "Virus",
+    "moves": [["Ice Beast Caricatures", "氷獣戯画"], ["Pale Death", "白魔"], ["Silver Petal Dance", "銀花の舞"]],
+    "profileEn": "An Ice-Snow Digimon with the appearance of a beautiful and bewitching woman, it is perpetually veiled in a chilling air that can freeze through to the very DigiCore. It bears a striking resemblance to the yuki-onna of Japanese folklore, whose data is thought to have greatly influenced its visage. Highly capricious, Yukinamon sometimes shelters Digimon that have wandered into its territory, only to later toy with and destroy them. Its fickle nature is as treacherously unpredictable as the climate of the snowy mountains it claims as its territory.\nIt has mastery over mysterious ice magic and usually wreathes itself with a fox spirit formed of cold air. Yukinamon wields this spirit in combat, and will transform it into an owl, deer, bear or other animal depending on the situation. While not physically powerful, Yukinamon's capabilities are on par with those of other Mega Digimon. It uses its mysterious magic to perform a variety of attacks, such as when brandishing its nails of ice as if they were blades.\nIts special moves include Ice Beast Caricatures, in which its spirit familiar performs a flurry of attacks, and Pale Death, wherein it uses its palms to guide its chilling breath and freeze enemies and their surroundings alike. Lastly, during Silver Petal Dance, it transforms its nails of ice into blades, before slashing at the enemy in a graceful, dance-like display.",
+    "profileJp": "美しい妖艶な女性の外見と、デジコアまで凍りつくような冷たい空気を纏った氷雪型デジモン。その姿は日本に伝わる妖怪「雪女」に酷似していることから、データに強く影響を受けているものと思われる。性格は奔放かつ気分屋な性質が強く、自身が縄張りとする雪山に迷い込んだデジモンを手厚く保護したかと思えば、なぶるようにして倒してしまうこともあり、雪山の天候のごとくコロコロと態度が変わるため注意が必要だ。\n氷の妖術を巧みに使いこなすことができ、普段は冷気で作り出した狐の精霊を羽衣のようにして纏っている。状況に応じて梟や鹿、熊といった別の精霊へと姿を変え戦闘に活用する。本体のパワーは決して高くないが、妖術による多彩な攻撃を繰り出したり、時には氷の爪を刃のようにして振るうなど、究極体に恥じない能力を持っている。\n必殺技は、冷気で作り出した精霊による連続攻撃『氷獣戯画（ひょうじゅうぎが）』、手の平に息を吹きかけるようにして起こした冷風で敵を周囲もろとも凍りつかせる『白魔（はくま）』と、氷の爪を刃に変え、舞うような動きで敵を切り裂く『銀花の舞（ぎんかのまい）』。"
+  }
+]
