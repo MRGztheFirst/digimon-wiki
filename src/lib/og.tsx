@@ -9,11 +9,11 @@ export const OG_SIZE = { width: 1200, height: 630 };
 
 const root = process.cwd();
 const FONTS = [
-  { name: "Chakra Petch", weight: 700, file: "node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff" },
-  { name: "IBM Plex Sans", weight: 400, file: "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff" },
-  { name: "IBM Plex Sans", weight: 600, file: "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff" },
+  { name: "Chakra Petch", weight: 700, load: () => readFile(path.join(process.cwd(), "node_modules/@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff")) },
+  { name: "IBM Plex Sans", weight: 400, load: () => readFile(path.join(process.cwd(), "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff")) },
+  { name: "IBM Plex Sans", weight: 600, load: () => readFile(path.join(process.cwd(), "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff")) },
 ] as const;
-const JP_FONT = { name: "Noto Sans JP", weight: 700, file: "node_modules/@fontsource/noto-sans-jp/files/noto-sans-jp-japanese-700-normal.woff" } as const;
+const JP_FONT = { name: "Noto Sans JP", weight: 700, load: () => readFile(path.join(process.cwd(), "node_modules/@fontsource/noto-sans-jp/files/noto-sans-jp-japanese-700-normal.woff")) } as const;
 
 export type OgTheme = Record<"bg" | "surface" | "surface-2" | "line" | "fg" | "muted" | "primary" | "primary-fg" | "plate", string>;
 
@@ -28,7 +28,7 @@ export function ogTheme() {
 
 async function fonts(locale: Locale) {
   const list = locale === "ja" ? [...FONTS, JP_FONT] : FONTS;
-  return Promise.all(list.map(async (f) => ({ name: f.name, weight: f.weight, style: "normal" as const, data: await readFile(path.join(root, f.file)) })));
+  return Promise.all(list.map(async (f) => ({ name: f.name, weight: f.weight, style: "normal" as const, data: await f.load() })));
 }
 
 const ART = /^\/art\/([\w-]+\.avif)$/;
