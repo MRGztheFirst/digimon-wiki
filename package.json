@@ -17,7 +17,7 @@
     "db:images": "tsx prisma/import-images.ts",
     "db:art": "tsx prisma/import-wikimon-art.ts",
     "db:refbook": "tsx prisma/import-reference-book.ts && tsx prisma/import-reference-moves.ts",
-    "db:guides": "tsx prisma/import-tamerdex.ts && tsx prisma/import-d-project.ts && tsx prisma/import-next-order.ts",
+    "db:guides": "tsx prisma/import-tamerdex.ts && tsx prisma/import-d-project.ts && tsx prisma/import-next-order.ts && tsx prisma/compile-guides.ts",
     "preview": "next build && next start -p 3001",
     "db:fetch": "tsx prisma/fetch-digiapi.ts",
     "db:import": "tsx prisma/fetch-digiapi.ts && tsx prisma/import-digiapi.ts && npm run db:wikimon",

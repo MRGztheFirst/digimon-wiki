@@ -43,17 +43,12 @@ function Marker({ color }: { color: string }) {
 export default async function SourcesPage({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
   const { t, td, num } = await getI18n();
-  const usage = { _count: { select: { citations: true, evolutions: true, evolutionContexts: true, requirementContexts: true, appearances: true, attacks: true, families: true } } } as const;
-  const [sources, own, mediaSources, review, data] = await Promise.all([
-    db.source.findMany({ where: { NOT: { title: { startsWith: MEDIA_SOURCE_PREFIX } } }, include: usage, orderBy: { id: "asc" } }),
-    db.source.findMany({ where: { title: { startsWith: MEDIA_SOURCE_PREFIX } }, include: usage }),
+  const [sources, mediaSources, review, data] = await Promise.all([
+    db.source.findMany({ where: { NOT: { title: { startsWith: MEDIA_SOURCE_PREFIX } } }, orderBy: { id: "asc" } }),
     db.source.count({ where: { title: { startsWith: MEDIA_SOURCE_PREFIX, notIn: OWN_SOURCES } } }),
     db.digimon.groupBy({ by: ["reviewStatus"], _count: { _all: true } }),
     compiledData(),
   ]);
-  const extra = (s: (typeof sources)[number], k: keyof (typeof sources)[number]["_count"]) =>
-    s.kind === "wikimon" && s.title === "Wikimon" ? own.reduce((sum, o) => sum + o._count[k], 0) : 0;
-  const count = (s: (typeof sources)[number], k: keyof (typeof sources)[number]["_count"]) => s._count[k] + extra(s, k);
   const ranked = [...sources].sort((a, b) => KIND_PRIORITY.indexOf(a.kind) - KIND_PRIORITY.indexOf(b.kind) || a.id - b.id);
   const reviewCount = (k: string) => review.find((r) => r.reviewStatus === k)?._count._all ?? 0;
   const compiled: [string, number][] = [
@@ -64,6 +59,13 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
     [t("Requisitos de evolução"), data.requirements],
   ];
   const term = (s: string) => t(s).replace(/[:：]\s*$/, "");
+
+  type Src = (typeof sources)[number];
+  const link = (s: Src) => (s.url && !s.url.startsWith("/") ? s.url : null);
+  const ownSource = ranked.find((s) => s.kind === "own");
+  const references = ranked.filter((s) => s.kind !== "own" && s.kind !== "community");
+  const guides = ranked.filter((s) => s.kind === "community");
+  const guideName = (s: Src) => s.title.match(/\(([^()]+)\)\s*$/)?.[1] ?? s.title;
 
   const toc: [string, string][] = [
     ["confiabilidade", t("Níveis de confiabilidade")],
@@ -174,48 +176,46 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
               </div>
             </Section>
 
-            <Section id="fontes" title={t("Fontes cadastradas")} description={t("Prioridade: dados compilados pela equipe, Digimon Reference Book e materiais oficiais, depois Wikimon.")}>
-              <div className="overflow-hidden rounded-[8px] border border-line">
-                <div className="hidden grid-cols-[28px_minmax(0,1fr)_170px] gap-4 border-b border-line bg-surface-2/60 px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-muted sm:grid">
-                  <span>#</span>
-                  <span>{t("Fonte")}</span>
-                  <span className="text-right">{t("Uso no banco")}</span>
+            <Section id="fontes" title={t("Fontes cadastradas")}>
+              {ownSource && (
+                <div className="rounded-[8px] border border-primary/40 bg-surface p-5">
+                  <div className="label mb-2 text-primary">{t("Compilado pela equipe")}</div>
+                  <div className="font-display text-xl font-semibold">{ownSource.title}</div>
+                  {ownSource.notes && <p className="mt-1.5 max-w-2xl text-sm text-muted">{td(ownSource.notes)}</p>}
+                  <Link href="/fontes/compilacao" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                    {t("Ver o que foi cruzado em cada jogo")} <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
                 </div>
-                {ranked.map((s, i) => {
-                  const totals = [count(s, "citations"), count(s, "evolutions"), count(s, "evolutionContexts") + count(s, "appearances"), count(s, "requirementContexts"), count(s, "attacks"), count(s, "families")];
-                  const used = [
-                    t("{n} citações", { n: num(totals[0]) }),
-                    t("{n} evoluções", { n: num(totals[1]) }),
-                    t("{n} contextos", { n: num(totals[2]) }),
-                    t("{n} requisitos", { n: num(totals[3]) }),
-                    t("{n} golpes", { n: num(totals[4]) }),
-                    t("{n} famílias", { n: num(totals[5]) }),
-                  ].filter((_, j) => totals[j] > 0);
-                  const wikimonMain = s.kind === "wikimon" && s.title === "Wikimon";
-                  const meta = [...new Set([t(SOURCE_KINDS[s.kind as SourceKind] ?? s.kind), s.publisher && t(s.publisher)])].filter(Boolean).join(" · ");
-                  return (
-                    <div key={s.id} className="grid gap-2 border-b border-line bg-surface px-4 py-4 last:border-0 sm:grid-cols-[28px_minmax(0,1fr)_170px] sm:gap-4">
-                      <span className="hidden pt-0.5 font-mono text-xs text-muted sm:block">{String(i + 1).padStart(2, "0")}</span>
-                      <div className="min-w-0">
-                        {s.url && !s.url.startsWith("/") ? (
-                          <a href={s.url} target="_blank" rel="noreferrer" className="group/link inline-flex items-center gap-1 font-semibold leading-tight hover:text-primary">
-                            {s.title}
-                            <ArrowUpRight size={14} aria-hidden="true" className="text-muted transition-colors group-hover/link:text-primary" />
-                          </a>
-                        ) : (
-                          <span className="font-semibold leading-tight">{s.title}</span>
-                        )}
-                        <div className="mt-0.5 text-xs text-muted">{meta}</div>
-                        {s.notes && <p className="mt-1.5 max-w-xl text-sm text-muted">{td(s.notes)}</p>}
-                        {wikimonMain && mediaSources > 0 && <p className="mt-1.5 max-w-xl text-sm text-muted">{t("Inclui {n} páginas de obras específicas do Wikimon.", { n: num(mediaSources) })}</p>}
-                      </div>
-                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs tabular-nums sm:block sm:space-y-1 sm:pt-0.5 sm:text-right">
-                        {used.length ? used.map((u) => <div key={u}>{u}</div>) : <div className="text-muted">{t("Ainda sem uso")}</div>}
-                      </div>
-                    </div>
-                  );
-                })}
+              )}
+              <h3 className="mb-3 mt-8 text-sm font-semibold">{t("Referências")}</h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {references.map((s) => (
+                  <div key={s.id} className="rounded-[8px] border border-line bg-surface p-4">
+                    {link(s) ? (
+                      <a href={link(s)!} target="_blank" rel="noreferrer" className="group/link inline-flex items-center gap-1 font-semibold leading-tight hover:text-primary">
+                        {s.title}
+                        <ArrowUpRight size={14} aria-hidden="true" className="text-muted transition-colors group-hover/link:text-primary" />
+                      </a>
+                    ) : (
+                      <span className="font-semibold leading-tight">{s.title}</span>
+                    )}
+                    <div className="mt-0.5 text-xs text-muted">{[...new Set([t(SOURCE_KINDS[s.kind as SourceKind] ?? s.kind), s.publisher && t(s.publisher)])].filter(Boolean).join(" · ")}</div>
+                    {s.notes && <p className="mt-1.5 text-sm text-muted">{td(s.notes)}</p>}
+                    {s.kind === "wikimon" && s.title === "Wikimon" && mediaSources > 0 && <p className="mt-1.5 text-sm text-muted">{t("Inclui {n} páginas de obras específicas do Wikimon.", { n: num(mediaSources) })}</p>}
+                  </div>
+                ))}
               </div>
+              {guides.length > 0 && (
+                <p className="mt-4 text-sm text-muted">
+                  {t("Guias de jogadores usados na compilação:")}{" "}
+                  {guides.map((g, i) => (
+                    <span key={g.id}>
+                      {i > 0 && ", "}
+                      {link(g) ? <a href={link(g)!} target="_blank" rel="noreferrer" className="text-fg hover:text-primary">{guideName(g)}</a> : <span className="text-fg">{guideName(g)}</span>}
+                    </span>
+                  ))}
+                </p>
+              )}
             </Section>
           </div>
         </div>

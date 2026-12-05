@@ -800,9 +800,11 @@ const en: Record<string, string> = {
   "Inclui {n} páginas de obras específicas do Wikimon.": "Includes {n} title-specific Wikimon pages.",
   "O que já foi cruzado": "What has been cross-checked",
   "veja por jogo abaixo": "see each game below",
-  "Requisitos que vêm de um só guia ficam marcados como “um guia de jogador” até aparecerem em uma segunda fonte.": "Requirements that come from a single guide are marked “one player guide” until they show up in a second source.",
   "Requisitos": "Requirements",
   "Ver o que foi cruzado em cada jogo": "See what was cross-checked in each game",
+  "Referências": "References",
+  "Guias de jogadores usados na compilação:": "Player guides used in the compilation:",
+  "Quando só uma fonte tem o dado, aparece só o nome dela. Quando duas fontes batem, aparecem as duas.": "Data that only one source has shows just that source's name. When two sources match, both are shown.",
 };
 
 export default en;

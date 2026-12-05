@@ -53,11 +53,11 @@ export default async function CompiledPage({ params }: { params: Promise<{ lang:
           </div>
         </Section>
 
-        <Section id="jogos" title={t("Por jogo")} description={t("Requisitos que vêm de um só guia ficam marcados como “um guia de jogador” até aparecerem em uma segunda fonte.")}>
+        <Section id="jogos" title={t("Por jogo")} description={t("Quando só uma fonte tem o dado, aparece só o nome dela. Quando duas fontes batem, aparecem as duas.")}>
           <div className="overflow-hidden rounded-[8px] border border-line">
             <div className={cn(head, "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_90px_90px]")}>
               <span>{t("Jogo")}</span>
-              <span>{t("Cruzado entre")}</span>
+              <span>{t("Fontes")}</span>
               <span className="text-right">{t("Evoluções")}</span>
               <span className="text-right">{t("Requisitos")}</span>
             </div>

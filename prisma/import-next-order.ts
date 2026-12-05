@@ -83,10 +83,12 @@ async function main() {
   const media = await prisma.media.findUniqueOrThrow({ where: { slug: MEDIA }, select: { id: true } });
   const contexts = await prisma.evolutionContext.findMany({
     where: { mediaId: media.id },
-    select: { id: true, requirements: true, requirementsSourceId: true, evolution: { select: { fromId: true, toId: true, kind: true } } },
+    select: { id: true, requirements: true, requirementsSourceId: true, requirementsBasis: true, evolution: { select: { fromId: true, toId: true, kind: true } } },
   });
   const tamerdex = await prisma.source.findFirstOrThrow({ where: { title: "Tamerdex" }, select: { id: true } });
   const own = await prisma.source.findFirstOrThrow({ where: { kind: "own" }, select: { id: true } });
+  const fromTamerdex = (c: { requirementsSourceId: number | null; requirementsBasis: string | null }) =>
+    c.requirementsSourceId === tamerdex.id || (c.requirementsSourceId === own.id && c.requirementsBasis === "Tamerdex");
 
   let crossed = 0;
   let filled = 0;
@@ -111,13 +113,13 @@ async function main() {
       if (!c.requirements) {
         await prisma.evolutionContext.update({ where: { id: c.id }, data: { requirements: row.req, requirementsSourceId: own.id, requirementsBasis: GUIDE } });
         filled++;
-      } else if (c.requirementsSourceId === tamerdex.id && canon(c.requirements) === canon(row.req)) {
+      } else if (fromTamerdex(c) && canon(c.requirements) === canon(row.req)) {
         await prisma.evolutionContext.update({ where: { id: c.id }, data: { requirementsSourceId: own.id, requirementsBasis: BASIS } });
         crossed++;
-      } else if (c.requirementsSourceId === tamerdex.id && row !== target && row.complete && (versions.get(to)?.size ?? 0) > 1 && versions.get(to)!.has(canon(c.requirements))) {
+      } else if (fromTamerdex(c) && row !== target && row.complete && (versions.get(to)?.size ?? 0) > 1 && versions.get(to)!.has(canon(c.requirements))) {
         await prisma.evolutionContext.update({ where: { id: c.id }, data: { requirements: row.req, requirementsSourceId: own.id, requirementsBasis: GUIDE } });
         split++;
-      } else if (c.requirementsSourceId === tamerdex.id && row.complete) conflicts.push(`${nameById.get(to)}: Tamerdex "${c.requirements}" × guia "${row.req}"`);
+      } else if (fromTamerdex(c) && row.complete) conflicts.push(`${nameById.get(to)}: Tamerdex "${c.requirements}" × guia "${row.req}"`);
     }
   }
 
