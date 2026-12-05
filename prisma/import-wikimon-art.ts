@@ -28,10 +28,14 @@ async function get(url: string, tries = 4): Promise<Response> {
   }
 }
 
-function infoboxImage(text: string) {
+const isImage = (f: string | undefined) => !!f && /\.(jpe?g|png|webp|gif)$/i.test(f);
+
+function infoboxImage(text: string, title: string) {
   const hit = text.match(/^\s*\|\s*image\s*=\s*([^\n|{}<]+)/m);
-  const file = hit?.[1].trim().replace(/^(File|Image):/i, "");
-  return file && /\.(jpe?g|png|webp|gif)$/i.test(file) ? file : null;
+  const file = hit?.[1].replace(/[‎‏​]/g, "").trim().replace(/^(File|Image):/i, "");
+  if (isImage(file)) return file!;
+  const own = [...text.matchAll(/\[\[(?:File|Image):([^\]|]+)/gi)].map((m) => m[1].trim()).find((f) => f.replace(/\.\w+$/, "").replace(/_/g, " ") === title);
+  return isImage(own) ? own! : null;
 }
 
 async function fileUrls(files: string[]) {
@@ -67,7 +71,7 @@ async function main() {
   const wanted = new Map<number, string>();
   for (const d of todo) {
     const title = wikimonTitle(cache, d.name);
-    const file = title ? infoboxImage(cache.pages[title] ?? "") : null;
+    const file = title ? infoboxImage(cache.pages[title] ?? "", title) : null;
     if (file) wanted.set(d.id, file);
   }
   console.log(`Arte no Wikimon: ${wanted.size} de ${todo.length} Digimon. Buscando os endereços...`);

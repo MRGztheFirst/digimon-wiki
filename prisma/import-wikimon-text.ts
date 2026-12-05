@@ -1,10 +1,15 @@
 import { readFile } from "node:fs/promises";
 import { createPrisma } from "./client";
 import { PAGES_FILE, wikimonTitle, type PageCache } from "./fetch-wikimon";
-import { infobox } from "./import-wikimon-info";
+import { clean, infobox } from "./import-wikimon-info";
 
 const KEEP_FIRST = /\{\{(?:AT|ATK|EQ|w|j2|ruby)\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi;
 const HANGUL = /[가-힯]/;
+const KANA = /[぀-ヿ]/;
+const jpName = (v: string | undefined) => {
+  const s = clean(v)?.replace(/（/g, "(").replace(/）/g, ")").replace(/＋/g, "+").replace(/：/g, " ").replace(/\s+/g, " ").trim();
+  return s && KANA.test(s) ? s : null;
+};
 const pageUrl = (title: string) => `https://wikimon.net/${encodeURIComponent(title.replace(/ /g, "_"))}`;
 
 function wikiText(raw: string | undefined, joiner: string) {
@@ -45,13 +50,21 @@ async function main() {
     const pages = JSON.parse(await readFile(PAGES_FILE, "utf8")) as PageCache;
     const wikimon = await prisma.source.findFirst({ where: { kind: "wikimon", title: "Wikimon" } });
     if (!wikimon) throw new Error('Fonte "Wikimon" não encontrada. Rode "npm run db:seed" antes.');
-    const all = await prisma.digimon.findMany({ select: { id: true, name: true, profileEn: true, profileJp: true, _count: { select: { attacks: true } } } });
+    const all = await prisma.digimon.findMany({ select: { id: true, name: true, nameJp: true, profileEn: true, profileJp: true, _count: { select: { attacks: true } } } });
     const profiles: string[] = [];
     const attacks: string[] = [];
+    let names = 0;
     for (const d of all) {
       const title = wikimonTitle(pages, d.name);
       const text = title ? pages.pages[title] ?? "" : "";
       if (!text) continue;
+      if (!d.nameJp) {
+        const nameJp = jpName(infobox(text)?.kan);
+        if (nameJp) {
+          await prisma.digimon.update({ where: { id: d.id }, data: { nameJp } });
+          names++;
+        }
+      }
       if (!d.profileEn && !d.profileJp) {
         const fields = infobox(text) ?? {};
         const en = /NoProfile/.test(fields.e ?? "") ? null : wikiText(fields.e, " ");
@@ -75,6 +88,7 @@ async function main() {
         }
       }
     }
+    console.log(`Nomes japoneses do Wikimon: ${names}.`);
     console.log(`Perfis do Wikimon: ${profiles.length}.${profiles.length ? ` ${profiles.join(", ")}.` : ""}`);
     console.log(`Golpes do Wikimon: ${attacks.length}.${attacks.length ? ` ${attacks.join("; ")}.` : ""}`);
   } finally {
