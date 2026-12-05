@@ -267,6 +267,7 @@ const en: Record<string, string> = {
   "Registrada": "Recorded",
   "Registro criado a partir dos dados iniciais e aguardando conferência editorial com o Digimon Reference Book/Wikimon.": "Entry created from the initial data and awaiting editorial review against the Digimon Reference Book/Wikimon.",
   "Registro incompleto, ainda em elaboração.": "Incomplete entry, still in progress.",
+  "Nível e atributo conferidos no Digimon Reference Book oficial e no Wikimon.": "Level and attribute checked against the official Digimon Reference Book and Wikimon.",
   "Registro revisado por um editor com fontes.": "Entry reviewed by an editor with sources.",
   "Regra fundamental": "Ground rule",
   "Relacionados": "Related",

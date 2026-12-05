@@ -267,6 +267,7 @@ const ja: Record<string, string> = {
   "Registrada": "登録済み",
   "Registro criado a partir dos dados iniciais e aguardando conferência editorial com o Digimon Reference Book/Wikimon.": "初期データから作成され、デジモン図鑑/Wikimonとの照合を待っている項目。",
   "Registro incompleto, ainda em elaboração.": "未完成の項目（作成中）。",
+  "Nível e atributo conferidos no Digimon Reference Book oficial e no Wikimon.": "レベルと属性を公式デジモン図鑑とWikimonで照合済み。",
   "Registro revisado por um editor com fontes.": "編集者が出典を確認済みの項目。",
   "Regra fundamental": "基本方針",
   "Relacionados": "関連",

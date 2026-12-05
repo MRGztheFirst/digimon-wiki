@@ -16,6 +16,7 @@
     "setup": "prisma db push && prisma generate && tsx prisma/seed.ts && npm run db:import && tsx prisma/import-images.ts && npm run db:art",
     "db:images": "tsx prisma/import-images.ts",
     "db:art": "tsx prisma/import-wikimon-art.ts",
+    "db:refbook": "tsx prisma/import-reference-book.ts",
     "preview": "next build && next start -p 3001",
     "db:fetch": "tsx prisma/fetch-digiapi.ts",
     "db:import": "tsx prisma/fetch-digiapi.ts && tsx prisma/import-digiapi.ts && npm run db:wikimon",
