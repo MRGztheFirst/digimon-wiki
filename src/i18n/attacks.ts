@@ -1,8 +1,9 @@
 import type { Locale } from "./config";
 import pt from "./content/attacks.pt.json";
 import ja from "./content/attacks.ja.json";
+import en from "./content/attacks.en.json";
 
-const DICTS: Partial<Record<Locale, Record<string, string>>> = { pt, ja };
+const DICTS: Partial<Record<Locale, Record<string, string>>> = { pt, ja, en };
 const GLOSSED = /^“([^”]*)”(?: — ([\s\S]*))?$/;
 
 export function translateAttack(text: string, locale: Locale): string {

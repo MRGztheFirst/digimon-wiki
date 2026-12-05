@@ -4,6 +4,11 @@ import { gameCode } from "@/lib/game-stats";
 
 const SITE = "https://www.digimondb.com";
 
+const MERGED: Record<string, string> = {
+  "minotaurmon-adult": "minotaurmon",
+  "atlur-kabuterimon-red": "atlurkabuterimon",
+};
+
 function absolute(path: string, locale: Locale) {
   const local = localizePath(path, locale);
   return `${SITE}${local === "/" ? "" : local}`;
@@ -22,6 +27,8 @@ function legacyShareLink(path: string, q: URLSearchParams) {
     const r = Number(q.get("r")) || 0;
     return `/rota/${gameCode(q.get("jogo") ?? "time-stranger")}${from || to ? seg(from ?? "-") : ""}${to ? seg(to) : ""}${r ? `?r=${r}` : ""}`;
   }
+  const merged = path.match(/^\/(digimon|linhas)\/([^/]+)$/);
+  if (merged && MERGED[merged[2]]) return `/${merged[1]}/${MERGED[merged[2]]}`;
   return null;
 }
 
