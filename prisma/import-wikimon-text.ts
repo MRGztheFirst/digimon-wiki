@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { createPrisma } from "./client";
 import { PAGES_FILE, wikimonTitle, type PageCache } from "./fetch-wikimon";
-import { clean, infobox } from "./import-wikimon-info";
+import { clean, infobox, norm } from "./import-wikimon-info";
 
 const KEEP_FIRST = /\{\{(?:AT|ATK|EQ|w|j2|ruby)\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi;
 const HANGUL = /[가-힯]/;
@@ -32,14 +32,19 @@ function wikiText(raw: string | undefined, joiner: string) {
 function attackTable(text: string) {
   const out: { name: string; desc: string | null }[] = [];
   for (const m of text.matchAll(/\{\{T\s*\n([\s\S]*?)\n\}\}/g)) {
-    const f: Record<string, string> = {};
+    const rows = new Map<string, Record<string, string>>();
     for (const line of m[1].split("\n")) {
-      const hit = line.match(/^\|(\w+)=(.*)$/);
-      if (hit && !(hit[1] in f)) f[hit[1]] = hit[2].trim();
+      const hit = line.match(/^\|(name|desc)(\d*|l)=(.*)$/);
+      if (!hit) continue;
+      const f = rows.get(hit[2]) ?? {};
+      f[hit[1]] ??= hit[3].trim();
+      rows.set(hit[2], f);
     }
-    const name = wikiText(f.name, " ");
-    if (!name || /\{\{--\}\}|^-+$/.test(f.name)) continue;
-    out.push({ name, desc: /MultiDesc|\{\{--\}\}/.test(f.desc ?? "") ? null : wikiText(f.desc, " ") });
+    for (const f of rows.values()) {
+      const name = wikiText(f.name, " ");
+      if (!name || /\{\{--\}\}|^-+$|N\/A/.test(f.name)) continue;
+      out.push({ name, desc: /MultiDesc|\{\{--\}\}/.test(f.desc ?? "") ? null : wikiText(f.desc, " ") });
+    }
   }
   return out;
 }
@@ -50,9 +55,10 @@ async function main() {
     const pages = JSON.parse(await readFile(PAGES_FILE, "utf8")) as PageCache;
     const wikimon = await prisma.source.findFirst({ where: { kind: "wikimon", title: "Wikimon" } });
     if (!wikimon) throw new Error('Fonte "Wikimon" não encontrada. Rode "npm run db:seed" antes.');
-    const all = await prisma.digimon.findMany({ select: { id: true, name: true, nameJp: true, profileEn: true, profileJp: true, _count: { select: { attacks: true } } } });
+    const all = await prisma.digimon.findMany({ select: { id: true, name: true, nameJp: true, profileEn: true, profileJp: true, attacks: { select: { id: true, name: true, description: true } } } });
     const profiles: string[] = [];
     const attacks: string[] = [];
+    const descs: string[] = [];
     let names = 0;
     for (const d of all) {
       const title = wikimonTitle(pages, d.name);
@@ -78,8 +84,15 @@ async function main() {
           profiles.push(d.name);
         }
       }
-      if (!d._count.attacks) {
-        const list = attackTable(text);
+      const list = attackTable(text);
+      for (const a of d.attacks) {
+        if (a.description) continue;
+        const desc = list.find((r) => norm(r.name) === norm(a.name))?.desc;
+        if (!desc) continue;
+        await prisma.attack.update({ where: { id: a.id }, data: { description: desc } });
+        descs.push(desc);
+      }
+      if (!d.attacks.length) {
         if (list.length) {
           await prisma.attack.createMany({
             data: list.map((a, order) => ({ digimonId: d.id, name: a.name, description: a.desc, status: "official", sourceId: wikimon.id, order })),
@@ -91,6 +104,7 @@ async function main() {
     console.log(`Nomes japoneses do Wikimon: ${names}.`);
     console.log(`Perfis do Wikimon: ${profiles.length}.${profiles.length ? ` ${profiles.join(", ")}.` : ""}`);
     console.log(`Golpes do Wikimon: ${attacks.length}.${attacks.length ? ` ${attacks.join("; ")}.` : ""}`);
+    console.log(`Descrições de golpes do Wikimon: ${descs.length}.`);
   } finally {
     await prisma.$disconnect();
   }

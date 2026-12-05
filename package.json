@@ -16,11 +16,11 @@
     "setup": "prisma db push && prisma generate && tsx prisma/seed.ts && npm run db:import && tsx prisma/import-images.ts && npm run db:art",
     "db:images": "tsx prisma/import-images.ts",
     "db:art": "tsx prisma/import-wikimon-art.ts",
-    "db:refbook": "tsx prisma/import-reference-book.ts",
+    "db:refbook": "tsx prisma/import-reference-book.ts && tsx prisma/import-reference-moves.ts",
     "preview": "next build && next start -p 3001",
     "db:fetch": "tsx prisma/fetch-digiapi.ts",
     "db:import": "tsx prisma/fetch-digiapi.ts && tsx prisma/import-digiapi.ts && npm run db:wikimon",
-    "db:wikimon": "tsx prisma/fetch-wikimon.ts && tsx prisma/import-wikimon-new.ts && tsx prisma/import-wikimon.ts && tsx prisma/import-wikimon-text.ts && tsx prisma/import-wikimon-drb.ts"
+    "db:wikimon": "tsx prisma/fetch-wikimon.ts && tsx prisma/import-wikimon-new.ts && tsx prisma/import-wikimon.ts && tsx prisma/import-wikimon-text.ts && tsx prisma/import-wikimon-drb.ts && tsx prisma/import-media-names.ts && tsx prisma/compile-names.ts"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.0",
