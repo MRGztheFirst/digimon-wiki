@@ -30,7 +30,6 @@ const GAMES = [
     perTarget: true,
     aliases: {
       "MetalGreymon (Blue)": "Metal Greymon (Virus)",
-      "MegaKabuterimon (Blue)": "AtlurKabuterimon",
       "Maycrackmon VM": "Meicrackmon (Vicious Mode)",
       "Omegamon Zwart D": "Omegamon Zwart Defeat",
       Cherubimon: "Cherubimon (Virtue)",
@@ -44,7 +43,7 @@ const COND_LABELS: Record<string, string> = { Level: "Lv", TF: "Care mistakes", 
 const COLUMNS: Record<string, "hp" | "mp" | "atk" | "def" | "spi" | "spd"> = { hp: "hp", sp: "mp", atk: "atk", def: "def", int: "spi", spd: "spd" };
 const RECORD = /\{name:"((?:[^"\\]|\\.)*)",num:\d+(?:(?!name:")[\s\S])*?stats:\{((?:[^{}]|\{[^{}]*\})*)\}/g;
 const STAT = /(\w+):(?:\{base:(\d+)|(\d+))/g;
-const SOURCE = { title: "Tamerdex", url: SITE, publisher: "Tamerdex", kind: "community", notes: "Status, árvore de evolução e requisitos de Digimon Story: Cyber Sleuth – Complete Edition e Time Stranger." };
+const SOURCE = { title: "Tamerdex", url: SITE, publisher: "Tamerdex", kind: "community", notes: "Status, árvore de evolução e requisitos de Digimon Story: Cyber Sleuth – Complete Edition, Time Stranger e Digimon World: Next Order." };
 
 const WIKIMON_API = "https://wikimon.net/api.php";
 const TS_PAGES = path.join(__dirname, ".cache", "wikimon", "time-stranger.json");
@@ -196,8 +195,16 @@ function evolutions(js: string) {
   });
 }
 
-async function main() {
-  await mkdir(CACHE_DIR, { recursive: true });
+function moves(js: string) {
+  const dex = js.slice(js.indexOf("const DIGIDEX="));
+  const heads = [...dex.matchAll(HEAD)];
+  return heads.flatMap((h, i) => {
+    const list = dex.slice(h.index, heads[i + 1]?.index).match(/moves:\[((?:\{[^{}]*\},?)*)\]/)?.[1];
+    return list ? [{ name: h[1], moves: [...list.matchAll(/name:"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]) }] : [];
+  });
+}
+
+export async function digimonLookup(prisma: ReturnType<typeof createPrisma>) {
   const pages = (await exists(PAGES_FILE)) ? (JSON.parse(await readFile(PAGES_FILE, "utf8")) as PageCache) : null;
   const digimon = await prisma.digimon.findMany({ select: { id: true, name: true, otherNames: true } });
   const byName = new Map<string, number>();
@@ -227,12 +234,19 @@ async function main() {
     }
     return undefined;
   };
+  return { pages, byName, nameById, lookup };
+}
+
+async function main() {
+  await mkdir(CACHE_DIR, { recursive: true });
+  const { pages, byName, nameById, lookup } = await digimonLookup(prisma);
 
   const source = DRY
     ? null
     : ((await prisma.source.findFirst({ where: { title: SOURCE.title } })) ?? (await prisma.source.create({ data: SOURCE })));
   if (!DRY) await prisma.gameStats.deleteMany({ where: { game: { in: RUN.map((g) => g.key) } } });
 
+  const known = new Map<number, Set<string>>();
   for (const game of RUN) {
     const graphContexts = await prisma.evolutionContext.findMany({
       where: { media: { slug: { in: game.graph } } },
@@ -250,6 +264,7 @@ async function main() {
     };
 
     const js = await download(game);
+    for (const r of moves(js)) for (const id of resolve(r.name)) known.set(id, new Set([...(known.get(id) ?? []), ...r.moves.map(norm)]));
     const records = parse(js);
     const rows = new Map<number, { digimonId: number; game: string } & (typeof records)[number]["stats"]>();
     const unmatched: string[] = [];
@@ -287,7 +302,7 @@ async function main() {
     }
 
     if (!DRY && source) {
-      for (const [id, req] of updates) await prisma.evolutionContext.update({ where: { id }, data: { requirements: req, requirementsSourceId: source.id } });
+      for (const [id, req] of updates) await prisma.evolutionContext.updateMany({ where: { id, NOT: { requirements: req } }, data: { requirements: req, requirementsSourceId: source.id, requirementsBasis: null } });
       const media = await prisma.media.findUniqueOrThrow({ where: { slug: game.media }, select: { id: true } });
       for (const a of added.values()) {
         const evolution =
@@ -305,7 +320,7 @@ async function main() {
         where: { media: { slug: game.media }, requirements: null, evolution: { kind: "normal", toId: { in: [...byTarget.keys()] } } },
         select: { id: true, evolution: { select: { toId: true } } },
       });
-      if (!DRY && source) for (const c of open) await prisma.evolutionContext.update({ where: { id: c.id }, data: { requirements: byTarget.get(c.evolution.toId), requirementsSourceId: source.id } });
+      if (!DRY && source) for (const c of open) await prisma.evolutionContext.update({ where: { id: c.id }, data: { requirements: byTarget.get(c.evolution.toId), requirementsSourceId: source.id, requirementsBasis: null } });
       console.log(`  Requisitos do Digimon de destino em ${open.length} evoluções que só o Wikimon lista.`);
     }
     console.log(`  Requisitos em ${updates.size} evoluções já existentes; ${added.size} evoluções novas do jogo.`);
@@ -341,11 +356,21 @@ async function main() {
     if (DRY) console.log(`  Novas: ${[...added.values()].slice(0, 30).map((a) => `${nameById.get(a.from)} > ${nameById.get(a.to)}`).join(", ")}`);
   }
   if (!DRY) await compileOwn(prisma);
+  const own = await prisma.source.findFirst({ where: { kind: "own" }, select: { id: true } });
+  const attacks = await prisma.attack.findMany({
+    where: { digimonId: { in: [...known.keys()] }, source: { kind: "wikimon" } },
+    select: { id: true, digimonId: true, name: true, localizedName: true },
+  });
+  const confirmed = attacks.filter((a) => [a.name, a.localizedName].some((n) => n && known.get(a.digimonId)?.has(norm(n)))).map((a) => a.id);
+  if (!DRY && own) await prisma.attack.updateMany({ where: { id: { in: confirmed } }, data: { sourceId: own.id } });
+  console.log(`Golpes do Wikimon confirmados no Tamerdex: ${confirmed.length} passaram para a fonte própria.`);
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exitCode = 1;
-  })
-  .finally(() => prisma.$disconnect());
+if (require.main === module) {
+  main()
+    .catch((e) => {
+      console.error(e);
+      process.exitCode = 1;
+    })
+    .finally(() => prisma.$disconnect());
+}

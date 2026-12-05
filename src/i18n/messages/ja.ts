@@ -798,6 +798,11 @@ const ja: Record<string, string> = {
   "Evoluções nos jogos": "ゲーム内の進化",
   "{n} golpes": "技{n}件",
   "Inclui {n} páginas de obras específicas do Wikimon.": "Wikimonの作品別ページ{n}件を含みます。",
+  "O que já foi cruzado": "照合済みのデータ",
+  "veja por jogo abaixo": "下のゲーム別一覧を参照",
+  "Requisitos que vêm de um só guia ficam marcados como “um guia de jogador” até aparecerem em uma segunda fonte.": "1つのガイドだけが出典の進化条件は、2つ目の出典で確認されるまで「プレイヤー作成の攻略ガイド1件」と表示します。",
+  "Requisitos": "進化条件",
+  "Ver o que foi cruzado em cada jogo": "ゲームごとの照合内容を見る",
 };
 
 export default ja;

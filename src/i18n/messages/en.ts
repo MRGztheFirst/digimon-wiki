@@ -798,6 +798,11 @@ const en: Record<string, string> = {
   "Evoluções nos jogos": "Evolutions in games",
   "{n} golpes": "{n} moves",
   "Inclui {n} páginas de obras específicas do Wikimon.": "Includes {n} title-specific Wikimon pages.",
+  "O que já foi cruzado": "What has been cross-checked",
+  "veja por jogo abaixo": "see each game below",
+  "Requisitos que vêm de um só guia ficam marcados como “um guia de jogador” até aparecerem em uma segunda fonte.": "Requirements that come from a single guide are marked “one player guide” until they show up in a second source.",
+  "Requisitos": "Requirements",
+  "Ver o que foi cruzado em cada jogo": "See what was cross-checked in each game",
 };
 
 export default en;

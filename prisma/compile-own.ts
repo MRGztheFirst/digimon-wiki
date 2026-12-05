@@ -27,6 +27,16 @@ export async function compileOwn(prisma: Prisma) {
     data: { sourceId: own.id },
   });
   console.log(`Ligações da árvore confirmadas no Tamerdex e no Wikimon: ${edges.count} passaram para a fonte própria.`);
+  const guide = await prisma.source.findFirst({ where: { title: { contains: "SydMontague" } }, select: { id: true } });
+  const guides = [own.id, ...(guide ? [guide.id] : [])];
+  const guided = await prisma.evolution.updateMany({
+    where: {
+      sourceId: { in: wikimon.map((w) => w.id) },
+      contexts: { some: { OR: [{ sourceId: { in: guides } }, { requirementsSourceId: { in: guides } }] } },
+    },
+    data: { sourceId: own.id },
+  });
+  console.log(`Ligações da árvore confirmadas nos guias de DW1 e DW3 e no Wikimon: ${guided.count} passaram para a fonte própria.`);
 }
 
 if (require.main === module) {

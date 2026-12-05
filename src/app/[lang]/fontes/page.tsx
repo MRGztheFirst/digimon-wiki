@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Link from "@/components/link";
 import { db } from "@/lib/db";
+import { compiledData } from "@/lib/compiled";
 import { Container, PageHeader, Section } from "@/components/ui";
 import { EvolutionKindGlyph } from "@/components/evolution-kind-glyph";
 import { EVOLUTION_KINDS, EVOLUTION_KIND_KEYS, REVIEW_STATUSES, SOURCE_KINDS, STATUSES, STATUS_KEYS, type SourceKind } from "@/lib/constants";
@@ -16,7 +18,6 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 const MEDIA_SOURCE_PREFIX = "Wikimon — ";
 const OWN_SOURCES = ["Wikimon — evoluções por obra"];
 const KIND_PRIORITY = Object.keys(SOURCE_KINDS);
-const CROSS_BASIS = "Tamerdex · Wikimon";
 
 const LINE: Record<string, { dash?: string; label: string }> = {
   official: { label: "Linha contínua" },
@@ -43,32 +44,24 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
   await localeFromParams(params);
   const { t, td, num } = await getI18n();
   const usage = { _count: { select: { citations: true, evolutions: true, evolutionContexts: true, requirementContexts: true, appearances: true, attacks: true, families: true } } } as const;
-  const [sources, own, mediaSources, review, ownSource] = await Promise.all([
+  const [sources, own, mediaSources, review, data] = await Promise.all([
     db.source.findMany({ where: { NOT: { title: { startsWith: MEDIA_SOURCE_PREFIX } } }, include: usage, orderBy: { id: "asc" } }),
     db.source.findMany({ where: { title: { startsWith: MEDIA_SOURCE_PREFIX } }, include: usage }),
     db.source.count({ where: { title: { startsWith: MEDIA_SOURCE_PREFIX, notIn: OWN_SOURCES } } }),
     db.digimon.groupBy({ by: ["reviewStatus"], _count: { _all: true } }),
-    db.source.findFirst({ where: { kind: "own" }, select: { id: true } }),
-  ]);
-  const ownId = ownSource?.id ?? -1;
-  const [ownAttacks, ownEdges, ownContexts, ownRequirements] = await Promise.all([
-    db.attack.count({ where: { sourceId: ownId } }),
-    db.evolution.count({ where: { sourceId: ownId, contexts: { some: { OR: [{ basis: CROSS_BASIS }, { source: { title: "Tamerdex" } }, { requirementsSource: { title: "Tamerdex" } }] } } } }),
-    db.evolutionContext.count({ where: { sourceId: ownId, basis: CROSS_BASIS } }),
-    db.evolutionContext.groupBy({ by: ["requirementsBasis"], where: { requirementsSourceId: ownId }, _count: { _all: true } }),
+    compiledData(),
   ]);
   const extra = (s: (typeof sources)[number], k: keyof (typeof sources)[number]["_count"]) =>
     s.kind === "wikimon" && s.title === "Wikimon" ? own.reduce((sum, o) => sum + o._count[k], 0) : 0;
   const count = (s: (typeof sources)[number], k: keyof (typeof sources)[number]["_count"]) => s._count[k] + extra(s, k);
   const ranked = [...sources].sort((a, b) => KIND_PRIORITY.indexOf(a.kind) - KIND_PRIORITY.indexOf(b.kind) || a.id - b.id);
   const reviewCount = (k: string) => review.find((r) => r.reviewStatus === k)?._count._all ?? 0;
-  const basisList = (b: string | null) => (b ? b.split(" · ").map((x) => td(x)).join(", ") : "—");
-  const compiled: [string, string, string, number][] = [
-    ["classificacao", t("Classificação (nível, atributo e tipo)"), basisList("Digimon Reference Book · Wikimon"), reviewCount("compiled")],
-    ["golpes", t("Golpes"), basisList("Digimon Reference Book · Wikimon"), ownAttacks],
-    ["evolucoes", t("Ligações da árvore evolutiva"), basisList(CROSS_BASIS), ownEdges],
-    ["contextos", t("Evoluções nos jogos"), basisList(CROSS_BASIS), ownContexts],
-    ...ownRequirements.map((r): [string, string, string, number] => [`req-${r.requirementsBasis}`, t("Requisitos de evolução"), basisList(r.requirementsBasis), r._count._all]),
+  const compiled: [string, number][] = [
+    [t("Classificação (nível, atributo e tipo)"), data.classification],
+    [t("Golpes"), data.attacks],
+    [t("Ligações da árvore evolutiva"), data.edges],
+    [t("Evoluções nos jogos"), data.contexts],
+    [t("Requisitos de evolução"), data.requirements],
   ];
   const term = (s: string) => t(s).replace(/[:：]\s*$/, "");
 
@@ -151,16 +144,17 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
             </Section>
 
             <Section id="compilacao" title={t("Como a equipe compila")} description={t("Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.")}>
-              <div className="overflow-hidden rounded-[8px] border border-line">
-                <TableHead cols={[t("Dado"), t("Cruzado entre"), t("Registros")]} className="grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px]" />
-                {compiled.map(([k, label, basis, n]) => (
-                  <div key={k} className="grid gap-1.5 border-b border-line bg-surface px-4 py-3.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px] sm:items-center sm:gap-4">
-                    <span className="flex items-center gap-2.5 text-sm font-semibold"><Marker color={REVIEW_STATUSES.compiled.color} />{label}</span>
-                    <span className="text-sm text-muted">{basis}</span>
-                    <span className={cn("font-mono text-sm tabular-nums sm:text-right", n ? "text-fg" : "text-muted")}>{num(n)}</span>
+              <div className="grid gap-px overflow-hidden rounded-[8px] border border-line bg-line sm:grid-cols-5">
+                {compiled.map(([label, n]) => (
+                  <div key={label} className="bg-surface px-4 py-3">
+                    <div className="font-mono text-lg font-semibold tabular-nums">{num(n)}</div>
+                    <div className="text-xs text-muted">{label}</div>
                   </div>
                 ))}
               </div>
+              <Link href="/fontes/compilacao" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                {t("Ver o que foi cruzado em cada jogo")} <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </Section>
 
             <Section id="tipos" title={t("Linhas da árvore evolutiva")} description={t("Cada conexão da árvore tem um tipo. As especiais aparecem destacadas e coloridas.")}>
