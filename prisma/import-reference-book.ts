@@ -2,7 +2,8 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { createPrisma } from "./client";
-import { PAGES_FILE, wikimonTitle, type PageCache } from "./fetch-wikimon";
+import { PAGES_FILE, wikimonTitle, type PageCache, W_TYPE } from "./fetch-wikimon";
+import { infobox, numbered } from "./import-wikimon-info";
 
 type Entry = { id: string; name: string; level: string; attribute: string; type?: string };
 
@@ -26,39 +27,6 @@ const LEVEL: Record<string, string> = {
 const ATTR: Record<string, string> = { Vaccine: "vaccine", Data: "data", Virus: "virus", Free: "free", Variable: "variable", Unknown: "unknown", "NO DATA": "no-data" };
 const W_STAGE: Record<string, string> = { "Baby I": "em-treinamento-1", "Baby II": "em-treinamento-2", Child: "novato", Adult: "campeao", Perfect: "perfeito", Ultimate: "mega", Armor: "armor", Hybrid: "hibrido" };
 const W_ATTR: Record<string, string> = { Vaccine: "vaccine", Data: "data", Virus: "virus", Free: "free", Variable: "variable", Unknown: "unknown", "No Data": "no-data", None: "no-data" };
-const W_TYPE: Record<string, string> = {
-  Mutation: "Mutant",
-  "Ancient Mutation": "Ancient Mutant",
-  Insect: "Insectoid",
-  "God Man": "Deity",
-  "Demon Man": "Wizard",
-  Plant: "Vegetation",
-  "Insectivorous Plant": "Carnivorous Vegetation",
-  Fairy: "Pixie",
-  "Ancient Fairy": "Ancient Pixie",
-  "Demon Beast": "Dark Beast",
-  "Demon Lord": "Evil King",
-  "Species Unknown": "Unidentified",
-  Oni: "Demon",
-  "Demon Dragon": "Dark Dragon",
-  "Fallen Angel": "Dark Angel",
-  Archangel: "High Angel",
-  Ophan: "Super Angel",
-  "Marine Beast": "Sea Beast",
-  "Aquatic Mammal": "Sea Animal",
-  "Small Dragon": "Mini Dragon",
-  "Small Devil": "Little Devil",
-  "Bewitching Beast": "Mysterious Beast",
-  "Light Dragon": "Shining Dragon",
-  Flame: "Fire",
-  Ankylosaur: "Armored Dragon",
-  "Rare Beast": "Rare Animal",
-  "Space Alien": "Alien",
-  Invade: "Invader",
-  Chick: "Baby Bird",
-  Braun: "CRT",
-};
-
 const norm =(s: string | null | undefined) =>
   (s ?? "").normalize("NFKD").toLowerCase().replace(/\(x[- ]antibody\)|x[- ]antibody|x抗体/g, "x").replace(/\bversion\b/g, "ver").replace(/[^a-z0-9]/g, "");
 const ALIAS: Record<string, string> = {
@@ -81,30 +49,6 @@ const ALIAS: Record<string, string> = {
   Yatagaramon: "yatagaramon_axcel",
 };
 const detailUrl = (id: string) => `https://digimon.net/reference_en/detail.php?directory_name=${encodeURIComponent(id)}`;
-
-function infobox(text: string) {
-  const start = text.indexOf("{{S2");
-  if (start < 0) return null;
-  const end = text.indexOf("\n}}", start);
-  const body = text.slice(start, end < 0 ? undefined : end);
-  const fields: Record<string, string> = {};
-  for (const m of body.matchAll(/\n\|([a-z0-9]+)=([^\n]*)/g)) if (!(m[1] in fields)) fields[m[1]] = m[2];
-  return fields;
-}
-
-const clean = (v: string | undefined) =>
-  v
-    ?.replace(/<!--[\s\S]*?-->|<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|\{\{[^{}]*\}\}/g, "")
-    .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
-    .replace(/'{2,}/g, "")
-    .split(/<br\s*\/?>/i)[0]
-    .trim() || undefined;
-
-const numbered = (fields: Record<string, string>, prefix: string) =>
-  Object.keys(fields)
-    .filter((k) => new RegExp(`^${prefix}\\d+$`).test(k))
-    .map((k) => clean(fields[k]))
-    .filter((v): v is string => !!v);
 
 type NewEntry = Entry & { nameJp: string; moves: [string, string | null][]; profileEn: string; profileJp: string; drbYear?: number };
 
@@ -249,6 +193,7 @@ async function main() {
 
     const counts = { same: 0, fixed: 0, divergent: 0, noWikimon: 0, unmatched: 0, typeSame: 0, typeFixed: 0, typeDivergent: 0 };
     const typeFixed: string[] = [];
+    const typeDivergent: string[] = [];
     const fixed: string[] = [];
     const divergent: string[] = [];
     const compiled = new Set<number>();
@@ -309,10 +254,14 @@ async function main() {
         fixed.push(`${d.name}: ${dbStage ?? "-"}/${dbAttr ?? "-"} → ${r.stage ?? dbStage}/${r.attr ?? dbAttr}`);
       } else counts.same++;
       const dbTypes = d.types.map((l) => l.type);
-      const official = r.type && wTypes.includes(norm(r.type)) ? r.type : null;
-      const dropTypes = official ? dbTypes.filter((t) => !wTypes.includes(norm(t.name))) : [];
+      const agrees = !!r.type && wTypes.includes(norm(r.type));
+      const official = r.type && wTypes.length ? r.type : null;
+      const dropTypes = official ? dbTypes.filter((t) => norm(t.name) !== norm(official) && (!agrees || !wTypes.includes(norm(t.name)))) : [];
       const addType = official && !dbTypes.some((t) => norm(t.name) === norm(official));
-      if (r.type && wTypes.length && !official) counts.typeDivergent++;
+      if (official && !agrees) {
+        counts.typeDivergent++;
+        typeDivergent.push(`${d.name}: oficial ${r.type}, Wikimon ${numbered(fields!, "t").join("/")}, banco ${dbTypes.map((t) => t.name).join("/") || "-"}`);
+      }
       else if (addType || dropTypes.length) {
         counts.typeFixed++;
         typeFixed.push(`${d.name}: ${dbTypes.map((t) => t.name).join("/") || "-"} → ${official}`);
@@ -342,6 +291,7 @@ async function main() {
     console.log(`Reference Book × Wikimon: ${counts.same} já batiam, ${counts.fixed} corrigidos para o oficial, ${counts.divergent} divergentes, ${counts.noWikimon} sem página no Wikimon, ${counts.unmatched} sem par no Reference Book.`);
     console.log(`Tipo oficial × Wikimon: ${counts.typeSame} já batiam, ${counts.typeFixed} corrigidos para o oficial, ${counts.typeDivergent} divergentes.`);
     if (typeFixed.length) console.log(`Tipos corrigidos:\n  ${typeFixed.slice(0, 40).join("\n  ")}${typeFixed.length > 40 ? `\n  … e mais ${typeFixed.length - 40}` : ""}`);
+    if (typeDivergent.length) console.log(`Tipos divergentes:\n  ${typeDivergent.join("\n  ")}`);
     const orphans = entries.filter((e) => !paired.has(e.id));
     console.log(`Do Reference Book sem par no banco: ${orphans.length}.`);
     if (DRY) console.log(JSON.stringify({ orphans: orphans.map((e) => `${e.id}|${e.name}|${e.level}|${e.attribute}`), lonely }));

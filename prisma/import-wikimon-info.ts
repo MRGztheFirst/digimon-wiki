@@ -4,7 +4,7 @@ import { PAGES_FILE, wikimonTitle, type PageCache } from "./fetch-wikimon";
 
 type Prisma = ReturnType<typeof createPrisma>;
 
-const STAGES: Record<string, string> = {
+export const STAGES: Record<string, string> = {
   "Baby I": "em-treinamento-1",
   "Baby II": "em-treinamento-2",
   Child: "novato",
@@ -15,7 +15,7 @@ const STAGES: Record<string, string> = {
   Hybrid: "hibrido",
   Digitama: "digiovo",
 };
-const ATTRS: Record<string, string> = {
+export const ATTRS: Record<string, string> = {
   Vaccine: "vaccine",
   Data: "data",
   Virus: "virus",
@@ -34,13 +34,13 @@ const GROUPS: Record<string, string> = {
   "Dark Masters": "dark-masters",
 };
 
-const norm = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
-const slugify = (s: string) =>
+export const norm = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
+export const slugify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export const tidyName = (name: string) => name.replace(/(\S)\(/g, "$1 (").replace(/\s{2,}/g, " ").trim();
 
-const clean = (v: string | undefined) =>
+export const clean = (v: string | undefined) =>
   v
     ?.replace(/<!--[\s\S]*?-->|<ref[^>]*\/>|<ref[\s\S]*?<\/ref>|\{\{[^{}]*\}\}/g, "")
     .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
@@ -48,17 +48,29 @@ const clean = (v: string | undefined) =>
     .split(/<br\s*\/?>/i)[0]
     .trim() || undefined;
 
-function infobox(text: string) {
+export function infobox(text: string) {
   const start = text.indexOf("{{S2");
   if (start < 0) return null;
-  const end = text.indexOf("\n}}", start);
-  const body = text.slice(start, end < 0 ? undefined : end);
+  let depth = 0;
+  let end = text.length;
+  for (let i = start; i < text.length - 1; i++) {
+    const pair = text.slice(i, i + 2);
+    if (pair === "{{") depth++;
+    else if (pair === "}}") depth--;
+    else continue;
+    i++;
+    if (depth === 0) {
+      end = i - 1;
+      break;
+    }
+  }
+  const body = text.slice(start, end);
   const fields: Record<string, string> = {};
   for (const m of body.matchAll(/\n\|([a-z0-9]+)=([^\n]*)/g)) if (!(m[1] in fields)) fields[m[1]] = m[2];
   return fields;
 }
 
-const numbered = (fields: Record<string, string>, prefix: string) =>
+export const numbered = (fields: Record<string, string>, prefix: string) =>
   Object.keys(fields)
     .filter((k) => new RegExp(`^${prefix}\\d+$`).test(k))
     .sort((a, b) => Number(a.slice(prefix.length)) - Number(b.slice(prefix.length)))

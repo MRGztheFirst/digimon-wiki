@@ -9,7 +9,7 @@ export const MEDIA_FILE = path.join(WIKIMON_DIR, "media.json");
 const BATCH = 20;
 const PAUSE = 800;
 
-export type PageCache = { titles: Record<string, string>; pages: Record<string, string> };
+export type PageCache = { titles: Record<string, string>; pages: Record<string, string>; redirects?: Record<string, string> };
 export type MediaCache = Record<string, { title: string; categories: string[] }>;
 
 const TITLES: Record<string, string> = {
@@ -23,6 +23,66 @@ const TITLES: Record<string, string> = {
   ScourgeChiropmon: "Scourge Chiropmon",
   "Titamon+SkullBaluchimon": "Titamon + Skull Baluchimon",
   ZombiePlutomon: "Zombie Plutomon",
+  Hackmon: "Huckmon",
+  Rapidmon: "Rapidmon Perfect",
+  AtlurKabuterimon: "Atlur Kabuterimon (Red)",
+  "Arresterdramon (Superior Mode (Brave Snatcher))": "Arresterdramon: Superior Mode (Brave Snatcher)",
+  "Beelzebumon (Revolmon)": "Beelzebumon + Revolmon",
+  "Beelzebumon (Starmons)": "Beelzebumon + Starmons",
+  "Dorulumon (Starmons)": "Dorulumon + Starmons",
+  "Dracomon (Cyberdramon)": "Dracomon + Cyberdramon",
+  "Great King Sukamon": "Great King Scumon",
+  "Greymon (Skull Knightmon)": "Greymon + Skull Knightmon",
+  "Imperialdramon (Dragon Mode (Black))": "Imperialdramon: Dragon Mode (Black)",
+  "Imperialdramon (Fighter Mode (Black))": "Imperialdramon: Fighter Mode (Black)",
+  "Mail Birdramon (Golemon)": "Mail Birdramon + Golemon",
+  "Metal Greymon (Cyber Launcher)": "Metal Greymon + Cyber Launcher",
+  "Ofanimon (Falldown Mode (X-Antibody))": "Ofanimon: Falldown Mode (X-Antibody)",
+  "Shoutmon (Dorulu Cannon)": "Shoutmon + Dorulu Cannon",
+  "Shoutmon (Jet Sparrow)": "Shoutmon + Jet Sparrow",
+  "Shoutmon (Star Sword)": "Shoutmon + Star Sword",
+  "Shoutmon X5 (Skull Greymon)": "Shoutmon X5 + Skull Greymon",
+  "WarGreymon (X-Antibody)": "War Greymon (X-Antibody)",
+};
+
+export const W_TYPE: Record<string, string> = {
+  Mutation: "Mutant",
+  "Ancient Mutation": "Ancient Mutant",
+  Insect: "Insectoid",
+  "God Man": "Deity",
+  "Demon Man": "Wizard",
+  Plant: "Vegetation",
+  "Insectivorous Plant": "Carnivorous Vegetation",
+  Fairy: "Pixie",
+  "Ancient Fairy": "Ancient Pixie",
+  "Flame Dragon": "Fire Dragon",
+  "Small Bird": "Mini Bird",
+  "Small Angel": "Mini Angel",
+  "Ancient Insect": "Ancient Insectoid",
+  "Ancient Plant": "Ancient Vegetation",
+  "Bewitching Bird": "Mysterious Bird",
+  Unknown: "Unidentified",
+  "Demon Beast": "Dark Beast",
+  "Demon Lord": "Evil King",
+  "Species Unknown": "Unidentified",
+  Oni: "Demon",
+  "Demon Dragon": "Dark Dragon",
+  "Fallen Angel": "Dark Angel",
+  Archangel: "High Angel",
+  Ophan: "Super Angel",
+  "Marine Beast": "Sea Beast",
+  "Aquatic Mammal": "Sea Animal",
+  "Small Dragon": "Mini Dragon",
+  "Small Devil": "Little Devil",
+  "Bewitching Beast": "Mysterious Beast",
+  "Light Dragon": "Shining Dragon",
+  Flame: "Fire",
+  Ankylosaur: "Armored Dragon",
+  "Rare Beast": "Rare Animal",
+  "Space Alien": "Alien",
+  Invade: "Invader",
+  Chick: "Baby Bird",
+  Braun: "CRT",
 };
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -40,7 +100,7 @@ export function wikimonTitle(cache: PageCache, name: string): string | undefined
   return index.get(key(name));
 }
 
-async function api(params: Record<string, string>, tries = 5): Promise<any> {
+export async function api(params: Record<string, string>, tries = 5): Promise<any> {
   const qs = new URLSearchParams({ format: "json", formatversion: "2", maxlag: "5", ...params });
   for (let i = 1; ; i++) {
     try {
@@ -88,6 +148,7 @@ export function mediaTitles(cache: PageCache) {
 
 async function fetchPages(names: string[]) {
   const cache = await readJson<PageCache>(PAGES_FILE, { titles: {}, pages: {} });
+  for (const [n, t] of Object.entries(TITLES)) if (cache.titles[n] && cache.titles[n] !== t) cache.titles[n] = "";
   const todo = names.filter((n) => wikimonTitle(cache, n) === undefined);
   console.log(`Wikimon: ${names.length} Digimon, ${names.length - todo.length} já no cache, baixando ${todo.length}...`);
   for (let i = 0; i < todo.length; i += BATCH) {
@@ -128,7 +189,40 @@ async function fetchPages(names: string[]) {
   }
   const missing = Object.entries(cache.titles).filter(([, t]) => !t).map(([n]) => n);
   if (missing.length) console.log(`Sem página no Wikimon (${missing.length}): ${missing.slice(0, 20).join(", ")}${missing.length > 20 ? "..." : ""}`);
+  await fetchRedirects(cache);
   return cache;
+}
+
+export function evolutionTargets(text: string) {
+  const out = new Set<string>();
+  const start = text.search(/^==\s*Evolves From\s*==/m);
+  if (start < 0) return out;
+  const rest = text.slice(start);
+  const end = rest.search(/^=[^=]/m);
+  for (const line of (end < 0 ? rest : rest.slice(0, end)).split("\n")) {
+    if (!line.startsWith("*")) continue;
+    const hit = line.match(/\[\[([^\]|#]+)/);
+    if (hit) out.add(hit[1].trim());
+  }
+  return out;
+}
+
+async function fetchRedirects(cache: PageCache) {
+  cache.redirects ??= {};
+  const known = new Set([...Object.keys(cache.pages), ...Object.values(cache.titles)].map(key));
+  const todo = new Set<string>();
+  for (const text of Object.values(cache.pages))
+    for (const t of evolutionTargets(text)) if (!known.has(key(t)) && !(t in cache.redirects)) todo.add(t);
+  const list = [...todo];
+  for (let i = 0; i < list.length; i += 50) {
+    const asked = list.slice(i, i + 50);
+    const json = await api({ action: "query", redirects: "1", titles: asked.join("|") });
+    const resolved = resolveTitles(json, asked);
+    for (const t of asked) cache.redirects[t] = resolved.get(t)!;
+    await writeFile(PAGES_FILE, JSON.stringify(cache));
+    await wait(PAUSE);
+  }
+  console.log(`Redirecionamentos do Wikimon: ${list.length} novos.`);
 }
 
 async function fetchMedia(pages: PageCache) {

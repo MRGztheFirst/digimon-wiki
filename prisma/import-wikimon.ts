@@ -43,7 +43,7 @@ const TITLE_ALIASES: Record<string, string> = {
   "Digimon Adventure: Our War Game!": "bokura-no-war-game",
 };
 
-const SKIP = new Set(["V Jump", "Nyalra × Kaeru DX Sloppy Otaku Talk DX"]);
+const SKIP = new Set(["V Jump", "Nyalra × Kaeru DX Sloppy Otaku Talk DX", "List of Books"]);
 
 const TITLE_KINDS: Record<string, string> = {
   "Digimon Story: Super Xros Wars": "game",
@@ -51,6 +51,16 @@ const TITLE_KINDS: Record<string, string> = {
   "Digimon Story: Super Xros Wars Blue": "game",
   "Digimon Story: Super Xros Wars Red": "game",
   "Digimon Adventure tri.": "movie",
+  "Digimon Liberator": "manga",
+  "Digimon Paradox": "manga",
+  "Digimon Get Back": "manga",
+  "C'mon Digimon: The capering monster BUN": "manga",
+  "Digimon Story: Time Stranger Prelude": "anime",
+  "Digimon Beatbreak": "anime",
+  "Digimon Next": "manga",
+  "Digimon Seekers ~Witch of the Crossroads~": "manga",
+  "Digimon Web Comic": "manga",
+  'Super Evolution Stage "Digimon Adventure tri. ~Adventure of August 1~"': "other",
 };
 
 const KIND_COLORS: Record<string, string> = {
@@ -177,7 +187,11 @@ async function main() {
     if (title && (!byTitle.has(norm(title)) || norm(title) === norm(d.name))) byTitle.set(norm(title), d.id);
     for (const n of [d.name, ...(d.otherNames?.split(",") ?? [])]) if (n.trim() && !byName.has(norm(n))) byName.set(norm(n), d.id);
   }
-  const digimonId = (title: string) => byTitle.get(norm(title)) ?? byName.get(norm(title));
+  const redirected = (title: string) => {
+    const to = pages.redirects?.[title];
+    return to ? byTitle.get(norm(to)) ?? byName.get(norm(to)) : undefined;
+  };
+  const digimonId = (title: string) => byTitle.get(norm(title)) ?? byName.get(norm(title)) ?? redirected(title);
 
   const media = await prisma.media.findMany({ select: { id: true, slug: true, name: true } });
   const mediaBySlug = new Map(media.map((m) => [m.slug, m.id]));
@@ -202,6 +216,7 @@ async function main() {
   const classify = (rawTitle: string, label?: string): string | null => {
     if (/^:?(file|image):/i.test(rawTitle)) return null;
     if (/\(DCG\)/.test(rawTitle)) return DCG;
+    if (rawTitle.includes("#") && !mediaCache[rawTitle]) return classify(rawTitle.split("#")[0], label);
     const info = mediaCache[rawTitle];
     const title = info?.title || rawTitle;
     const cats = info?.categories ?? [];
@@ -217,10 +232,11 @@ async function main() {
     }
     const forced = TITLE_KINDS[title] ?? (/\(Manga\)$/.test(title) ? "manga" : null);
     if (forced) return specFor(slugify(named.replace(/ (Blue|Red)$/, "")), named.replace(/ (Blue|Red)$/, ""), forced);
-    if (cats.includes("Virtual Pets")) return specFor(slugify(named), named, "vpet");
+    if (cats.includes("Virtual Pets") || cats.includes("Digivices")) return specFor(slugify(named), named, "vpet");
     if (cats.includes("Video Games") || cats.some((c) => / Games$/.test(c))) return specFor(slugify(named), named, "game");
     if (cats.includes("Movies")) return specFor(slugify(named), named, "movie");
-    if (cats.some((c) => c === "Manga" || c === "Manhua" || c === "Web Novel")) return specFor(slugify(named), named, "manga");
+    if (cats.some((c) => c === "Manga" || c === "Manhua" || c === "Web Novel" || c === "Comic")) return specFor(slugify(named), named, "manga");
+    if (cats.some((c) => / Dramas$/.test(c) || c === "Toys" || c === "Books")) return specFor(slugify(named), named, "other");
     skipped.set(title, (skipped.get(title) ?? 0) + 1);
     return null;
   };

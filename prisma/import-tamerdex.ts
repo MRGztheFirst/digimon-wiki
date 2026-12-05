@@ -66,7 +66,7 @@ const ALIASES: Record<string, string> = {
 const TWINS: Record<string, string> = {
   Gargomon: "Galgomon",
   Crowmon: "Yatagaramon (2006 Anime Version)",
-  MegaKabuterimon: "Atlur Kabuterimon (Red)",
+  MegaKabuterimon: "AtlurKabuterimon",
   Falcomon: "Falcomon (2006 Anime Version)",
   Antylamon: "Andiramon (Deva)",
   Kudamon: "Kudamon (2006 Anime Version)",
