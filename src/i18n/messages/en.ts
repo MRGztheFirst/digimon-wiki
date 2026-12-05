@@ -257,7 +257,7 @@ const en: Record<string, string> = {
   "Primeira aparição": "First appearance",
   "Principal": "Main",
   "Principal (móvel)": "Main (mobile)",
-  "Prioridade: dados compilados pela equipe, Digimon Reference Book e materiais oficiais, depois Wikimon. Além destas, há {n} fontes específicas por obra.": "Priority: data compiled by our team, Digimon Reference Book and official materials, then Wikimon. Besides these, there are {n} title-specific sources.",
+  "Prioridade: dados compilados pela equipe, Digimon Reference Book e materiais oficiais, depois Wikimon.": "Priority: data compiled by our team, Digimon Reference Book and official materials, then Wikimon.",
   "Pronúncia": "Pronunciation",
   "Próxima": "Next",
   "Página {page} de {pages}": "Page {page} of {pages}",
@@ -788,6 +788,16 @@ const en: Record<string, string> = {
   "1 passo": "1 step",
   "Números do nível inicial em {game}. São os mesmos do Cyber Sleuth, porque os dois jogos dividem o elenco.": "Starting-level numbers in {game}. They match Cyber Sleuth, since both games share the same roster.",
   "Requisitos: {fontes}.": "Requirements: {fontes}.",
+  "Como a equipe compila": "How our team compiles data",
+  "Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.": "A piece of data becomes Digimon Database data when it matches in two independent sources. The original sources stay credited on every entry.",
+  "Dado": "Data",
+  "Cruzado entre": "Cross-checked between",
+  "Registros": "Entries",
+  "Classificação (nível, atributo e tipo)": "Classification (level, attribute and type)",
+  "Ligações da árvore evolutiva": "Evolution tree links",
+  "Evoluções nos jogos": "Evolutions in games",
+  "{n} golpes": "{n} moves",
+  "Inclui {n} páginas de obras específicas do Wikimon.": "Includes {n} title-specific Wikimon pages.",
 };
 
 export default en;

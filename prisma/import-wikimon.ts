@@ -175,7 +175,9 @@ async function main() {
     (await prisma.source.create({ data: { title: SOURCE_TITLE, url: "https://wikimon.net", publisher: "Comunidade Wikimon", kind: "wikimon", notes: "Listas Evolves From / Evolves To de cada Digimon, com a obra citada em cada referência." } }));
 
   const wikimonIds = (await prisma.source.findMany({ where: { kind: "wikimon" }, select: { id: true } })).map((s) => s.id);
-  await prisma.evolutionContext.deleteMany({ where: { sourceId: source.id, OR: [{ requirementsSourceId: null }, { requirementsSourceId: { in: wikimonIds } }] } });
+  await prisma.evolutionContext.deleteMany({
+    where: { sourceId: source.id, OR: [{ requirementsSourceId: null }, { requirementsSourceId: { in: wikimonIds } }], AND: [{ OR: [{ requirements: null }, { requirements: "" }] }] },
+  });
   await prisma.evolution.deleteMany({ where: { sourceId: source.id, imported: true, contexts: { none: {} } } });
   await prisma.media.deleteMany({ where: { imported: true, evolutionContexts: { none: {} } } });
 

@@ -257,7 +257,7 @@ const ja: Record<string, string> = {
   "Primeira aparição": "初登場",
   "Principal": "メイン",
   "Principal (móvel)": "メイン（モバイル）",
-  "Prioridade: dados compilados pela equipe, Digimon Reference Book e materiais oficiais, depois Wikimon. Além destas, há {n} fontes específicas por obra.": "優先順位：チームがまとめたデータ、デジモン図鑑と公式資料、次にWikimon。このほかに作品別の出典が{n}件ある。",
+  "Prioridade: dados compilados pela equipe, Digimon Reference Book e materiais oficiais, depois Wikimon.": "優先順位：チームがまとめたデータ、デジモン図鑑と公式資料、次にWikimon。",
   "Pronúncia": "読み",
   "Próxima": "次へ",
   "Página {page} de {pages}": "{page} / {pages}ページ",
@@ -788,6 +788,16 @@ const ja: Record<string, string> = {
   "1 passo": "1ステップ",
   "Números do nível inicial em {game}. São os mesmos do Cyber Sleuth, porque os dois jogos dividem o elenco.": "『{game}』での初期レベルの数値。両作品は同じデジモンを使うため、サイバースルゥースと同じです。",
   "Requisitos: {fontes}.": "進化条件の出典：{fontes}",
+  "Como a equipe compila": "チームによる編集の方法",
+  "Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.": "独立した2つの出典で一致したデータを、Digimon Databaseのデータとして扱います。元の出典は各項目で引き続き明記します。",
+  "Dado": "データ",
+  "Cruzado entre": "照合した出典",
+  "Registros": "件数",
+  "Classificação (nível, atributo e tipo)": "分類（世代・属性・タイプ）",
+  "Ligações da árvore evolutiva": "進化ツリーのつながり",
+  "Evoluções nos jogos": "ゲーム内の進化",
+  "{n} golpes": "技{n}件",
+  "Inclui {n} páginas de obras específicas do Wikimon.": "Wikimonの作品別ページ{n}件を含みます。",
 };
 
 export default ja;

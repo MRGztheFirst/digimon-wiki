@@ -16,6 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 const MEDIA_SOURCE_PREFIX = "Wikimon — ";
 const OWN_SOURCES = ["Wikimon — evoluções por obra"];
 const KIND_PRIORITY = Object.keys(SOURCE_KINDS);
+const CROSS_BASIS = "Tamerdex · Wikimon";
 
 const LINE: Record<string, { dash?: string; label: string }> = {
   official: { label: "Linha contínua" },
@@ -41,23 +42,40 @@ function Marker({ color }: { color: string }) {
 export default async function SourcesPage({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
   const { t, td, num } = await getI18n();
-  const usage = { _count: { select: { citations: true, evolutions: true, evolutionContexts: true, requirementContexts: true, appearances: true } } } as const;
-  const [sources, own, mediaSources, review] = await Promise.all([
+  const usage = { _count: { select: { citations: true, evolutions: true, evolutionContexts: true, requirementContexts: true, appearances: true, attacks: true, families: true } } } as const;
+  const [sources, own, mediaSources, review, ownSource] = await Promise.all([
     db.source.findMany({ where: { NOT: { title: { startsWith: MEDIA_SOURCE_PREFIX } } }, include: usage, orderBy: { id: "asc" } }),
-    db.source.findMany({ where: { title: { in: OWN_SOURCES } }, include: usage }),
+    db.source.findMany({ where: { title: { startsWith: MEDIA_SOURCE_PREFIX } }, include: usage }),
     db.source.count({ where: { title: { startsWith: MEDIA_SOURCE_PREFIX, notIn: OWN_SOURCES } } }),
     db.digimon.groupBy({ by: ["reviewStatus"], _count: { _all: true } }),
+    db.source.findFirst({ where: { kind: "own" }, select: { id: true } }),
+  ]);
+  const ownId = ownSource?.id ?? -1;
+  const [ownAttacks, ownEdges, ownContexts, ownRequirements] = await Promise.all([
+    db.attack.count({ where: { sourceId: ownId } }),
+    db.evolution.count({ where: { sourceId: ownId, contexts: { some: { OR: [{ basis: CROSS_BASIS }, { source: { title: "Tamerdex" } }, { requirementsSource: { title: "Tamerdex" } }] } } } }),
+    db.evolutionContext.count({ where: { sourceId: ownId, basis: CROSS_BASIS } }),
+    db.evolutionContext.groupBy({ by: ["requirementsBasis"], where: { requirementsSourceId: ownId }, _count: { _all: true } }),
   ]);
   const extra = (s: (typeof sources)[number], k: keyof (typeof sources)[number]["_count"]) =>
     s.kind === "wikimon" && s.title === "Wikimon" ? own.reduce((sum, o) => sum + o._count[k], 0) : 0;
   const count = (s: (typeof sources)[number], k: keyof (typeof sources)[number]["_count"]) => s._count[k] + extra(s, k);
   const ranked = [...sources].sort((a, b) => KIND_PRIORITY.indexOf(a.kind) - KIND_PRIORITY.indexOf(b.kind) || a.id - b.id);
   const reviewCount = (k: string) => review.find((r) => r.reviewStatus === k)?._count._all ?? 0;
+  const basisList = (b: string | null) => (b ? b.split(" · ").map((x) => td(x)).join(", ") : "—");
+  const compiled: [string, string, string, number][] = [
+    ["classificacao", t("Classificação (nível, atributo e tipo)"), basisList("Digimon Reference Book · Wikimon"), reviewCount("compiled")],
+    ["golpes", t("Golpes"), basisList("Digimon Reference Book · Wikimon"), ownAttacks],
+    ["evolucoes", t("Ligações da árvore evolutiva"), basisList(CROSS_BASIS), ownEdges],
+    ["contextos", t("Evoluções nos jogos"), basisList(CROSS_BASIS), ownContexts],
+    ...ownRequirements.map((r): [string, string, string, number] => [`req-${r.requirementsBasis}`, t("Requisitos de evolução"), basisList(r.requirementsBasis), r._count._all]),
+  ];
   const term = (s: string) => t(s).replace(/[:：]\s*$/, "");
 
   const toc: [string, string][] = [
     ["confiabilidade", t("Níveis de confiabilidade")],
     ["revisao", t("Revisão dos registros")],
+    ["compilacao", t("Como a equipe compila")],
     ["tipos", t("Linhas da árvore evolutiva")],
     ["fontes", t("Fontes cadastradas")],
   ];
@@ -132,6 +150,19 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
               </div>
             </Section>
 
+            <Section id="compilacao" title={t("Como a equipe compila")} description={t("Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.")}>
+              <div className="overflow-hidden rounded-[8px] border border-line">
+                <TableHead cols={[t("Dado"), t("Cruzado entre"), t("Registros")]} className="grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px]" />
+                {compiled.map(([k, label, basis, n]) => (
+                  <div key={k} className="grid gap-1.5 border-b border-line bg-surface px-4 py-3.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px] sm:items-center sm:gap-4">
+                    <span className="flex items-center gap-2.5 text-sm font-semibold"><Marker color={REVIEW_STATUSES.compiled.color} />{label}</span>
+                    <span className="text-sm text-muted">{basis}</span>
+                    <span className={cn("font-mono text-sm tabular-nums sm:text-right", n ? "text-fg" : "text-muted")}>{num(n)}</span>
+                  </div>
+                ))}
+              </div>
+            </Section>
+
             <Section id="tipos" title={t("Linhas da árvore evolutiva")} description={t("Cada conexão da árvore tem um tipo. As especiais aparecem destacadas e coloridas.")}>
               <div className="grid gap-px overflow-hidden rounded-[8px] border border-line bg-line sm:grid-cols-2">
                 {EVOLUTION_KIND_KEYS.map((k) => {
@@ -149,7 +180,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
               </div>
             </Section>
 
-            <Section id="fontes" title={t("Fontes cadastradas")} description={t("Prioridade: dados compilados pela equipe, Digimon Reference Book e materiais oficiais, depois Wikimon. Além destas, há {n} fontes específicas por obra.", { n: mediaSources })}>
+            <Section id="fontes" title={t("Fontes cadastradas")} description={t("Prioridade: dados compilados pela equipe, Digimon Reference Book e materiais oficiais, depois Wikimon.")}>
               <div className="overflow-hidden rounded-[8px] border border-line">
                 <div className="hidden grid-cols-[28px_minmax(0,1fr)_170px] gap-4 border-b border-line bg-surface-2/60 px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-muted sm:grid">
                   <span>#</span>
@@ -157,13 +188,16 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
                   <span className="text-right">{t("Uso no banco")}</span>
                 </div>
                 {ranked.map((s, i) => {
-                  const totals = [count(s, "citations"), count(s, "evolutions"), count(s, "evolutionContexts") + count(s, "appearances"), count(s, "requirementContexts")];
+                  const totals = [count(s, "citations"), count(s, "evolutions"), count(s, "evolutionContexts") + count(s, "appearances"), count(s, "requirementContexts"), count(s, "attacks"), count(s, "families")];
                   const used = [
                     t("{n} citações", { n: num(totals[0]) }),
                     t("{n} evoluções", { n: num(totals[1]) }),
                     t("{n} contextos", { n: num(totals[2]) }),
                     t("{n} requisitos", { n: num(totals[3]) }),
+                    t("{n} golpes", { n: num(totals[4]) }),
+                    t("{n} famílias", { n: num(totals[5]) }),
                   ].filter((_, j) => totals[j] > 0);
+                  const wikimonMain = s.kind === "wikimon" && s.title === "Wikimon";
                   const meta = [...new Set([t(SOURCE_KINDS[s.kind as SourceKind] ?? s.kind), s.publisher && t(s.publisher)])].filter(Boolean).join(" · ");
                   return (
                     <div key={s.id} className="grid gap-2 border-b border-line bg-surface px-4 py-4 last:border-0 sm:grid-cols-[28px_minmax(0,1fr)_170px] sm:gap-4">
@@ -179,6 +213,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
                         )}
                         <div className="mt-0.5 text-xs text-muted">{meta}</div>
                         {s.notes && <p className="mt-1.5 max-w-xl text-sm text-muted">{td(s.notes)}</p>}
+                        {wikimonMain && mediaSources > 0 && <p className="mt-1.5 max-w-xl text-sm text-muted">{t("Inclui {n} páginas de obras específicas do Wikimon.", { n: num(mediaSources) })}</p>}
                       </div>
                       <div className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs tabular-nums sm:block sm:space-y-1 sm:pt-0.5 sm:text-right">
                         {used.length ? used.map((u) => <div key={u}>{u}</div>) : <div className="text-muted">{t("Ainda sem uso")}</div>}

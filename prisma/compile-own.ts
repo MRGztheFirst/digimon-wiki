@@ -19,6 +19,14 @@ export async function compileOwn(prisma: Prisma) {
   });
   const total = await prisma.evolutionContext.count({ where: { sourceId: own.id, basis: BASIS } });
   console.log(`Compilado pela equipe: ${count} evoluções novas cruzadas entre Tamerdex e Wikimon (${total} no total).`);
+  const edges = await prisma.evolution.updateMany({
+    where: {
+      sourceId: { in: wikimon.map((w) => w.id) },
+      contexts: { some: { OR: [{ sourceId: own.id, basis: BASIS }, { sourceId: tamerdex.id }, { requirementsSourceId: tamerdex.id }] } },
+    },
+    data: { sourceId: own.id },
+  });
+  console.log(`Ligações da árvore confirmadas no Tamerdex e no Wikimon: ${edges.count} passaram para a fonte própria.`);
 }
 
 if (require.main === module) {
