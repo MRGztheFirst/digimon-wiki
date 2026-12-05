@@ -21,9 +21,25 @@ const GAMES = [
     graph: ["digimon-story-time-stranger"],
     conditions: true,
   },
+  {
+    key: "next-order",
+    path: "digimon-world-next-order",
+    media: "digimon-world-next-order",
+    graph: ["digimon-world-next-order"],
+    perTarget: true,
+    aliases: {
+      "MetalGreymon (Blue)": "Metal Greymon (Virus)",
+      "MegaKabuterimon (Blue)": "AtlurKabuterimon",
+      "Maycrackmon VM": "Meicrackmon (Vicious Mode)",
+      "Omegamon Zwart D": "Omegamon Zwart Defeat",
+      Cherubimon: "Cherubimon (Virtue)",
+      Crusadermon: "Lord Knightmon",
+      "Rapidmon (Gold)": "Rapidmon Armor",
+    } as Record<string, string>,
+  },
 ];
 const HEAD = /\{name:"((?:[^"\\]|\\.)*)",num:\d+/g;
-const COND_LABELS: Record<string, string> = { Level: "Lv" };
+const COND_LABELS: Record<string, string> = { Level: "Lv", TF: "Care mistakes", "Key Digimon": "via", "Key Points": "Key points" };
 const COLUMNS: Record<string, "hp" | "mp" | "atk" | "def" | "spi" | "spd"> = { hp: "hp", sp: "mp", atk: "atk", def: "def", int: "spi", spd: "spd" };
 const RECORD = /\{name:"((?:[^"\\]|\\.)*)",num:\d+(?:(?!name:")[\s\S])*?stats:\{((?:[^{}]|\{[^{}]*\})*)\}/g;
 const STAT = /(\w+):(?:\{base:(\d+)|(\d+))/g;
@@ -69,6 +85,8 @@ const SUFFIXES: Record<string, string[]> = {
   Blk: ["(Black)", "Black"],
 };
 const DRY = process.argv.includes("--dry");
+const ONLY = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const RUN = ONLY.length ? GAMES.filter((g) => ONLY.includes(g.key)) : GAMES;
 
 const norm = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -212,16 +230,16 @@ async function main() {
   const source = DRY
     ? null
     : ((await prisma.source.findFirst({ where: { title: SOURCE.title } })) ?? (await prisma.source.create({ data: SOURCE })));
-  if (!DRY) await prisma.gameStats.deleteMany({ where: { game: { in: GAMES.map((g) => g.key) } } });
+  if (!DRY) await prisma.gameStats.deleteMany({ where: { game: { in: RUN.map((g) => g.key) } } });
 
-  for (const game of GAMES) {
+  for (const game of RUN) {
     const graphContexts = await prisma.evolutionContext.findMany({
       where: { media: { slug: { in: game.graph } } },
       select: { id: true, media: { select: { slug: true } }, evolution: { select: { fromId: true, toId: true } } },
     });
     const graph = new Set(graphContexts.flatMap((c) => [c.evolution.fromId, c.evolution.toId]));
     const resolve = (raw: string) => {
-      const id = lookup(raw);
+      const id = lookup(game.aliases?.[raw] ?? raw);
       const twin = TWINS[raw] ? byName.get(norm(TWINS[raw])) : undefined;
       return [...new Set([id, twin && graph.has(twin) ? twin : undefined].filter((x): x is number => x !== undefined))];
     };
@@ -251,10 +269,15 @@ async function main() {
     const inGame = new Set(graphContexts.filter((c) => c.media.slug === game.media).map((c) => `${c.evolution.fromId}-${c.evolution.toId}`));
     const updates = new Map<number, string>();
     const added = new Map<string, { from: number; to: number; req: string | null }>();
+    const lost = new Set<string>();
+    const byTarget = new Map<number, string>();
     for (const e of evolutions(js)) {
       const to = canon(e.name);
+      if (to === undefined) lost.add(e.name);
+      if (e.req) for (const t of resolve(e.name)) byTarget.set(t, e.req);
       for (const name of e.from) {
         const from = canon(name);
+        if (from === undefined) lost.add(name);
         if (from === undefined || to === undefined || from === to) continue;
         if (e.req) for (const f of resolve(name)) for (const t of resolve(e.name)) for (const id of byPair.get(`${f}-${t}`) ?? []) updates.set(id, e.req);
         const linked = resolve(name).some((f) => resolve(e.name).some((t) => inGame.has(`${f}-${t}`)));
@@ -276,7 +299,16 @@ async function main() {
         });
       }
     }
+    if (game.perTarget) {
+      const open = await prisma.evolutionContext.findMany({
+        where: { media: { slug: game.media }, requirements: null, evolution: { kind: "normal", toId: { in: [...byTarget.keys()] } } },
+        select: { id: true, evolution: { select: { toId: true } } },
+      });
+      if (!DRY && source) for (const c of open) await prisma.evolutionContext.update({ where: { id: c.id }, data: { requirements: byTarget.get(c.evolution.toId), requirementsSourceId: source.id } });
+      console.log(`  Requisitos do Digimon de destino em ${open.length} evoluções que só o Wikimon lista.`);
+    }
     console.log(`  Requisitos em ${updates.size} evoluções já existentes; ${added.size} evoluções novas do jogo.`);
+    if (lost.size) console.log(`  Evoluções sem correspondência (${lost.size}): ${[...lost].join(", ")}`);
 
     if (game.conditions) {
       const contexts = await prisma.evolutionContext.findMany({ where: { media: { slug: game.media } }, select: { id: true, evolution: { select: { toId: true } } } });

@@ -305,9 +305,11 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                     {g.req ? (
                       <div className="mt-3">
                         <div className="text-xs text-muted">{t("Para digivolver nele")}</div>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {g.req.split(" · ").map((r) => <span key={r} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{r}</span>)}
-                        </div>
+                        {g.req.split(" / ").map((alt) => (
+                          <div key={alt} className="mt-1.5 flex flex-wrap gap-1.5">
+                            {alt.split(" · ").map((r) => <span key={r} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{r}</span>)}
+                          </div>
+                        ))}
                       </div>
                     ) : (
                       <p className="mt-3 text-xs text-muted">{g.route ? t("Veja o caminho mais curto até ele.") : t("Tem status neste jogo.")}</p>

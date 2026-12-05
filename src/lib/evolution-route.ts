@@ -4,6 +4,13 @@ export const ROUTE_GAMES = [
   { key: "time-stranger", media: "digimon-story-time-stranger", short: "Time Stranger", name: "Digimon Story: Time Stranger" },
   { key: "cyber-sleuth", media: "digimon-story-cyber-sleuth", short: "Cyber Sleuth", name: "Digimon Story: Cyber Sleuth" },
   { key: "hackers-memory", media: "digimon-story-hackers-memory", short: "Hackers Memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory" },
+  { key: "next-order", media: "digimon-world-next-order", short: "Next Order", name: "Digimon World: Next Order" },
+  { key: "sunburst-moonlight", media: "digimon-story-sunburst-moonlight", short: "Sunburst & Moonlight", name: "Digimon Story: Sunburst & Moonlight" },
+  { key: "super-xros-wars", media: "digimon-story-super-xros-wars", short: "Super Xros Wars", name: "Digimon Story: Super Xros Wars" },
+  { key: "lost-evolution", media: "digimon-story-lost-evolution", short: "Lost Evolution", name: "Digimon Story: Lost Evolution" },
+  { key: "digimon-story", media: "digimon-story", short: "Digimon Story", name: "Digimon Story" },
+  { key: "digimon-masters", media: "digimon-masters-online", short: "Digimon Masters", name: "Digimon Masters Online" },
+  { key: "digimon-rpg", media: "digimon-rpg", short: "Digimon RPG", name: "Digimon RPG" },
 ];
 
 export const ROUTE_PRESETS: [string, string][] = [

@@ -73,7 +73,8 @@ export default async function RoutePage(props: Props) {
   ]);
 
   const hasReqs = edges.some((e) => e.req);
-  const reqSources = [...new Set(edges.map((e) => e.src).filter((s): s is string => !!s))];
+  const reqTitles = [...new Set(edges.map((e) => e.src).filter((s): s is string => !!s))];
+  const reqSources = reqTitles.length ? await db.source.findMany({ where: { title: { in: reqTitles } }, select: { title: true, url: true } }) : [];
   const inGame = new Set(edges.flatMap((e) => [e.from, e.to]));
   const bySlug = (s?: string) => ends.find((d) => d.slug === s);
   const from = bySlug(fromSlug);
@@ -370,11 +371,13 @@ export default async function RoutePage(props: Props) {
                         {s.dir === "down" ? (
                           <span className="basis-full pl-9 text-xs text-muted">{t("Regredir não tem requisito.")}</span>
                         ) : s.req && (
-                          <span className="flex basis-full flex-wrap gap-1.5 pl-9">
-                            {s.req.split(" · ").filter((r) => !(s.partners.length && r.includes(" + "))).map((r) => (
-                              <span key={r} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{r}</span>
-                            ))}
-                          </span>
+                          s.req.split(" / ").map((alt) => (
+                            <span key={alt} className="flex basis-full flex-wrap gap-1.5 pl-9">
+                              {alt.split(" · ").filter((r) => !(s.partners.length && r.includes(" + "))).map((r) => (
+                                <span key={r} className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] tabular-nums">{r}</span>
+                              ))}
+                            </span>
+                          ))
                         )}
                       </li>
                     );
@@ -385,7 +388,25 @@ export default async function RoutePage(props: Props) {
                     {hasReqs ? t("Alguns requisitos ainda não estão no site.") : t("Os requisitos de {game} ainda não estão no site.", { game: game.short })}
                   </p>
                 )}
-                {reqSources.length > 0 && <p className="mt-2 text-xs text-muted">{t("Requisitos: {fontes}.", { fontes: reqSources.join(", ") })}</p>}
+                {reqSources.length > 0 && (
+                  <p className="mt-2 text-xs text-muted">
+                    {t("Requisitos:")}{" "}
+                    {reqSources.map((s, i) => (
+                      <span key={s.title}>
+                        {i > 0 && ", "}
+                        {s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-fg hover:underline">{s.title}</a> : s.title}
+                        {s.title === "Wikimon" && (
+                          <>
+                            {" ("}
+                            <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-fg hover:underline">CC BY-SA 3.0</a>
+                            {")"}
+                          </>
+                        )}
+                      </span>
+                    ))}
+                    .
+                  </p>
+                )}
               </Section>
 
               {routes.length > 1 && (
