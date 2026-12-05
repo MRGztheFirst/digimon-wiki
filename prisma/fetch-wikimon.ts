@@ -12,6 +12,19 @@ const PAUSE = 800;
 export type PageCache = { titles: Record<string, string>; pages: Record<string, string> };
 export type MediaCache = Record<string, { title: string; categories: string[] }>;
 
+const TITLES: Record<string, string> = {
+  "Craniamon + Enbarrmon": "Craniummon + Enbarrmon",
+  ExMaquinamon: "Ex-Maquinamon",
+  GEKKOMON: "Gekkomon",
+  GreatGrizzlymon: "Great Gryzmon",
+  HeliosBoamon: "Heliosboamon",
+  MockingBirdmon: "Mockingbirdmon",
+  Nightchiropmon: "Night Chiropmon",
+  ScourgeChiropmon: "Scourge Chiropmon",
+  "Titamon+SkullBaluchimon": "Titamon + Skull Baluchimon",
+  ZombiePlutomon: "Zombie Plutomon",
+};
+
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const titleIndex = new WeakMap<PageCache, Map<string, string>>();
@@ -95,7 +108,7 @@ async function fetchPages(names: string[]) {
     if ((i / BATCH) % 10 === 9) console.log(`  ${Math.min(i + BATCH, todo.length)} de ${todo.length}`);
     await wait(PAUSE);
   }
-  const alt = (n: string) => n.replace(/\s*\(([^()]+)\)$/, ": $1");
+  const alt = (n: string) => TITLES[n] ?? n.replace(/\s*\(([^()]+)\)$/, ": $1");
   const retry = Object.entries(cache.titles).filter(([n, t]) => !t && alt(n) !== n).map(([n]) => n);
   for (let i = 0; i < retry.length; i += BATCH) {
     const names = retry.slice(i, i + BATCH);

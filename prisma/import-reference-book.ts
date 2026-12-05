@@ -68,6 +68,14 @@ const ALIAS: Record<string, string> = {
   "Whamon Perfect": "whamon",
   Whamon: "whamon_2",
   "Deathmon (Black)": "deathmon-black",
+  Cyberdramon: "cyberdramon",
+  "Cyberdramon (2010 Anime Version)": "cyberdramon-xwars",
+  Gargomon: "gargomon",
+  "Rapidmon Armor": "rapidmon_gold",
+  "Rook Chessmon (Black)": "rookchessmon",
+  "Rook Chessmon (White)": "rookchessmon",
+  "Yo!Yo!mon": "yoxtuyoxtumon",
+  "Ofanimon (Falldown Mode (X-Antibody))": "ofanimonfdm_x",
   MetalGreymon: "metalgreymon-v",
   Scorpiomon: "scorpiomon",
   Yatagaramon: "yatagaramon_axcel",
@@ -98,7 +106,7 @@ const numbered = (fields: Record<string, string>, prefix: string) =>
     .map((k) => clean(fields[k]))
     .filter((v): v is string => !!v);
 
-type NewEntry = Entry & { nameJp: string; type: string; moves: [string, string][]; profileEn: string; profileJp: string };
+type NewEntry = Entry & { nameJp: string; moves: [string, string | null][]; profileEn: string; profileJp: string; drbYear?: number };
 
 const slugify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/['’]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -107,15 +115,16 @@ async function addNew(prisma: ReturnType<typeof createPrisma>, refbook: number) 
   const list = JSON.parse(await readFile(NEW_FILE, "utf8")) as NewEntry[];
   const added: string[] = [];
   for (const e of list) {
-    if (await prisma.digimon.findFirst({ where: { OR: [{ slug: slugify(e.name) }, { name: e.name }] }, select: { id: true } })) continue;
+    if (await prisma.digimon.findFirst({ where: { OR: [{ slug: slugify(e.name) }, { name: e.name }, { nameJp: e.nameJp }] }, select: { id: true } })) continue;
     const [stage, attribute, last] = await Promise.all([
-      prisma.stage.findUnique({ where: { slug: LEVEL[e.level] }, select: { id: true } }),
-      prisma.attribute.findUnique({ where: { slug: ATTR[e.attribute] }, select: { id: true } }),
+      LEVEL[e.level] ? prisma.stage.findUnique({ where: { slug: LEVEL[e.level] }, select: { id: true } }) : null,
+      ATTR[e.attribute] ? prisma.attribute.findUnique({ where: { slug: ATTR[e.attribute] }, select: { id: true } }) : null,
       prisma.digimon.findFirst({ orderBy: { number: "desc" }, select: { number: true } }),
     ]);
-    const type =
-      (await prisma.digimonType.findFirst({ where: { name: e.type }, select: { id: true } })) ??
-      (await prisma.digimonType.create({ data: { slug: slugify(e.type), name: e.type }, select: { id: true } }));
+    const type = !e.type
+      ? null
+      : ((await prisma.digimonType.findFirst({ where: { OR: [{ name: e.type }, { slug: slugify(e.type) }] }, select: { id: true } })) ??
+        (await prisma.digimonType.create({ data: { slug: slugify(e.type), name: e.type }, select: { id: true } })));
     const url = detailUrl(e.id);
     await prisma.digimon.create({
       data: {
@@ -125,11 +134,11 @@ async function addNew(prisma: ReturnType<typeof createPrisma>, refbook: number) 
         nameJp: e.nameJp,
         profileEn: e.profileEn,
         profileJp: e.profileJp,
-        drbYear: new Date().getFullYear(),
+        drbYear: e.drbYear ?? null,
         reviewStatus: "review",
         stageId: stage?.id,
         attributeId: attribute?.id,
-        types: { create: [{ typeId: type.id }] },
+        types: { create: type ? [{ typeId: type.id }] : [] },
         attacks: { create: e.moves.map(([name], order) => ({ name, status: "official", sourceId: refbook, order })) },
         citations: { create: [{ sourceId: refbook, field: "profile", url }, { sourceId: refbook, field: FIELD, url }] },
       },
@@ -158,7 +167,61 @@ async function addArt(prisma: ReturnType<typeof createPrisma>, list: NewEntry[])
   if (done.length) console.log(`Arte oficial do Reference Book: ${done.join(", ")}.`);
 }
 
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const htmlText = (s: string) =>
+  s
+    .replace(/\r/g, "")
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) =>
+      e[0] === "#" ? String.fromCodePoint(parseInt(e.slice(e[1] === "x" ? 2 : 1), e[1] === "x" ? 16 : 10)) : ENTITIES[e] ?? m,
+    )
+    .trim();
+
+async function readDetail(lang: "reference_en" | "reference", id: string) {
+  const res = await fetch(`https://digimon.net/${lang}/detail.php?directory_name=${encodeURIComponent(id)}`);
+  if (!res.ok) throw new Error(`${id}: HTTP ${res.status}`);
+  const html = await res.text();
+  const body = html.slice(html.indexOf("p-refDetail__content"));
+  const name = body.match(/c-titleSet__main[^>]*>([\s\S]*?)<\/h3>/)?.[1];
+  if (!name) throw new Error(`${id}: página sem ficha`);
+  const info = new Map([...body.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)].map((m) => [htmlText(m[1]), m[2]]));
+  const movesHtml = [...info].find(([k]) => /Special Move|必殺技/.test(k))?.[1] ?? "";
+  return {
+    name: htmlText(name),
+    info: new Map([...info].map(([k, v]) => [k, htmlText(v)])),
+    moves: htmlText(movesHtml).split(/\n|・/).map((m) => m.trim()).filter(Boolean),
+    profile: htmlText(body.match(/-txtProfile">([\s\S]*?)<\/p>/)?.[1] ?? ""),
+  };
+}
+
+async function fetchNew(ids: string[]) {
+  const list = JSON.parse(await readFile(NEW_FILE, "utf8")) as NewEntry[];
+  const types = new Map((JSON.parse(await readFile(DATA_FILE, "utf8")) as Entry[]).map((e) => [e.id, e.type]));
+  for (const id of ids) {
+    if (list.some((e) => e.id === id)) continue;
+    const en = await readDetail("reference_en", id);
+    const jp = await readDetail("reference", id);
+    list.push({
+      id,
+      name: en.name,
+      nameJp: jp.name,
+      level: (en.info.get("Level") ?? "").replace(/\s+/g, ""),
+      type: en.info.get("Type") || types.get(id),
+      attribute: en.info.get("Attribute") ?? "",
+      moves: en.moves.map((m, i) => [m, en.moves.length === jp.moves.length ? jp.moves[i] : null]),
+      profileEn: en.profile,
+      profileJp: jp.profile,
+    });
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  await writeFile(NEW_FILE, `${JSON.stringify(list, null, 2)}\n`);
+  console.log(`Fichas oficiais lidas: ${ids.length}. Total em ${path.basename(NEW_FILE)}: ${list.length}.`);
+}
+
 async function main() {
+  const add = process.argv.find((a) => a.startsWith("--add="))?.slice(6);
+  if (add) await fetchNew(add.split(",").filter(Boolean));
   const prisma = createPrisma();
   try {
     const entries = (JSON.parse(await readFile(DATA_FILE, "utf8")) as Entry[]).map((e) => ({ ...e, stage: LEVEL[e.level] ?? null, attr: ATTR[e.attribute] }));
@@ -209,14 +272,18 @@ async function main() {
       const score = !r ? 0 : alias.length ? 10 : tiers.filter((t) => t.includes(r)).length;
       return { d, r, score };
     });
+    const paired = new Set<string>();
+    const lonely: string[] = [];
     const best = new Map<string, number[]>();
     for (const p of pairs) if (p.r) best.set(p.r.id, [...(best.get(p.r.id) ?? []), p.score]);
     for (const { d, r, score } of pairs) {
       const rivals = r ? best.get(r.id) ?? [] : [];
-      if (!r || Math.max(...rivals) > score || rivals.filter((s) => s === score).length > 1) {
+      if (!r || (score < 10 && (Math.max(...rivals) > score || rivals.filter((s) => s === score).length > 1))) {
         counts.unmatched++;
+        lonely.push(d.name);
         continue;
       }
+      paired.add(r.id);
       const dbStage = d.stageId ? stageSlug.get(d.stageId) ?? null : null;
       const dbAttr = d.attributeId ? attrSlug.get(d.attributeId) ?? null : null;
       const title = wikimonTitle(pages, d.name);
@@ -228,7 +295,7 @@ async function main() {
         counts.noWikimon++;
         continue;
       }
-      const wikimonAgrees = (!r.stage || wStages.includes(r.stage)) && wAttrs.includes(r.attr);
+      const wikimonAgrees = (!r.stage || wStages.includes(r.stage)) && (!r.attr || wAttrs.includes(r.attr));
       if (!wikimonAgrees) {
         counts.divergent++;
         divergent.push(`${d.name} (oficial ${r.level}/${r.attribute})`);
@@ -236,10 +303,10 @@ async function main() {
       }
       const data: { stageId?: number; attributeId?: number; reviewStatus?: string } = {};
       if (r.stage && dbStage !== r.stage) data.stageId = stageId.get(r.stage);
-      if (dbAttr !== r.attr) data.attributeId = attrId.get(r.attr);
+      if (r.attr && dbAttr !== r.attr) data.attributeId = attrId.get(r.attr);
       if (data.stageId || data.attributeId) {
         counts.fixed++;
-        fixed.push(`${d.name}: ${dbStage ?? "-"}/${dbAttr ?? "-"} → ${r.stage ?? dbStage}/${r.attr}`);
+        fixed.push(`${d.name}: ${dbStage ?? "-"}/${dbAttr ?? "-"} → ${r.stage ?? dbStage}/${r.attr ?? dbAttr}`);
       } else counts.same++;
       const dbTypes = d.types.map((l) => l.type);
       const official = r.type && wTypes.includes(norm(r.type)) ? r.type : null;
@@ -275,6 +342,9 @@ async function main() {
     console.log(`Reference Book × Wikimon: ${counts.same} já batiam, ${counts.fixed} corrigidos para o oficial, ${counts.divergent} divergentes, ${counts.noWikimon} sem página no Wikimon, ${counts.unmatched} sem par no Reference Book.`);
     console.log(`Tipo oficial × Wikimon: ${counts.typeSame} já batiam, ${counts.typeFixed} corrigidos para o oficial, ${counts.typeDivergent} divergentes.`);
     if (typeFixed.length) console.log(`Tipos corrigidos:\n  ${typeFixed.slice(0, 40).join("\n  ")}${typeFixed.length > 40 ? `\n  … e mais ${typeFixed.length - 40}` : ""}`);
+    const orphans = entries.filter((e) => !paired.has(e.id));
+    console.log(`Do Reference Book sem par no banco: ${orphans.length}.`);
+    if (DRY) console.log(JSON.stringify({ orphans: orphans.map((e) => `${e.id}|${e.name}|${e.level}|${e.attribute}`), lonely }));
     if (fixed.length) console.log(`Corrigidos:\n  ${fixed.join("\n  ")}`);
     if (divergent.length) console.log(`Divergentes (continuam em revisão): ${divergent.join(", ")}`);
   } finally {

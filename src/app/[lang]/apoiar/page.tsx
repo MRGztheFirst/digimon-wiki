@@ -24,7 +24,7 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
 
   const costs: [React.ComponentType<{ size?: number }>, string, string][] = [
     [Globe, t("Domínio"), t("O endereço digimondb.com, renovado todo ano.")],
-    [Server, t("Servidor"), t("Hoje o site roda num plano gratuito. Em breve ele precisa ir para um servidor pago, cobrado todo mês.")],
+    [Server, t("Servidor"), t("O site roda num servidor próprio, pago todo mês.")],
     [Hourglass, t("Tempo no projeto"), t("Mais horas para adicionar obras, traduzir perfis e corrigir os erros que vocês relatam.")],
   ];
 
@@ -88,7 +88,7 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
         crumbs={[[null, t("Apoiar")]]}
         eyebrow={t("Apoiar")}
         title={t("Ajude a manter o Digimon DB no ar")}
-        subtitle={t("O site é gratuito, não tem anúncios e é feito por uma pessoa só. As doações pagam o domínio e o servidor, que em breve vai passar a ser pago.")}
+        subtitle={t("O site é gratuito, não tem anúncios e é feito por uma pessoa só. As doações ajudam a pagar o domínio e o servidor, cobrado todo mês.")}
       />
       <Container className="py-10">
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14">
