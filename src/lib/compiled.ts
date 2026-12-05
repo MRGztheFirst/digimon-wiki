@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 
 export const CLASSIFICATION_BASIS = "Digimon Reference Book · Wikimon";
 export const ATTACK_BASIS = "Digimon Reference Book · Tamerdex · Wikimon";
-export const EDGE_BASIS = "Tamerdex · SydMontague · DigiKidult · dois guias de jogadores · Wikimon";
+export const EDGE_BASIS = "Tamerdex · SydMontague · DigiKidult · r/Digimon · Digimon ReArise Wiki · linkwrighton · dois guias de jogadores · Wikimon";
 
 export async function compiledData() {
   const own = await db.source.findFirst({ where: { kind: "own" }, select: { id: true } });
