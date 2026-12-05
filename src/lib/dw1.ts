@@ -259,6 +259,15 @@ function natural(r: Natural, from: string, to: string, lang: Lang) {
 
 const lowerFirst = (s: string, lang: Lang) => (lang === "ja" ? s : s.charAt(0).toLowerCase() + s.slice(1));
 
+export const DW1_CONFIRMED = [
+  "Greymon", "Meramon", "Birdramon", "Centalmon", "Monochromon", "Drimogemon", "Tyranomon", "Leomon", "Bakemon", "Airdramon", "Cockatrimon", "Unimon",
+  "Kabuterimon", "Kuwagamon", "Vegimon", "Igamon", "Seadramon", "Shellmon", "Coelamon", "Garurumon", "Yukidarumon", "Andromon", "SkullGreymon", "Megadramon",
+];
+
+export function dw1Confirmed(from: string, to: string) {
+  return DW1_CONFIRMED.includes(to) && !!NATURAL[to]?.from.includes(from) && !SPECIALS.some((s) => s.to === to && s.from(from));
+}
+
 export function dw1Requirement(from: string, to: string): Texts | null {
   const r = NATURAL[to];
   const base = r?.from.includes(from) ? r : null;

@@ -707,7 +707,12 @@ function ContextList({ contexts }: { contexts: GEdge["contexts"] }) {
                 {c.requirements && (
                   <div className="mt-1 text-xs">
                     {c.dw1 ? <Dw1Card b={c.dw1} /> : <><span className="text-muted">{t("Requisitos:")} </span>{c.requirements}</>}
-                    {c.source?.url && (
+                    {c.source?.url?.startsWith("/") ? (
+                      <Link href={c.source.url} className="mt-1 block text-[11px] text-accent hover:underline">
+                        {t("Fonte:")} {c.source.title}
+                        {c.basis && <span className="text-muted"> · {t("compilado de {fontes}", { fontes: c.basis })}</span>}
+                      </Link>
+                    ) : c.source?.url && (
                       <a href={c.source.url} target="_blank" rel="noreferrer" className="mt-1 block text-[11px] text-accent hover:underline">{t("Fonte:")} {c.source.title}</a>
                     )}
                   </div>

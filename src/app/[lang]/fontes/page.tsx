@@ -41,7 +41,7 @@ function Marker({ color }: { color: string }) {
 export default async function SourcesPage({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
   const { t, td, num } = await getI18n();
-  const usage = { _count: { select: { citations: true, evolutions: true, evolutionContexts: true, appearances: true } } } as const;
+  const usage = { _count: { select: { citations: true, evolutions: true, evolutionContexts: true, requirementContexts: true, appearances: true } } } as const;
   const [sources, own, mediaSources, review] = await Promise.all([
     db.source.findMany({ where: { NOT: { title: { startsWith: MEDIA_SOURCE_PREFIX } } }, include: usage, orderBy: { id: "asc" } }),
     db.source.findMany({ where: { title: { in: OWN_SOURCES } }, include: usage }),
@@ -149,7 +149,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
               </div>
             </Section>
 
-            <Section id="fontes" title={t("Fontes cadastradas")} description={t("Prioridade: Digimon Reference Book e materiais oficiais, depois Wikimon. Além destas, há {n} fontes específicas por obra.", { n: mediaSources })}>
+            <Section id="fontes" title={t("Fontes cadastradas")} description={t("Prioridade: dados compilados pela equipe, Digimon Reference Book e materiais oficiais, depois Wikimon. Além destas, há {n} fontes específicas por obra.", { n: mediaSources })}>
               <div className="overflow-hidden rounded-[8px] border border-line">
                 <div className="hidden grid-cols-[28px_minmax(0,1fr)_170px] gap-4 border-b border-line bg-surface-2/60 px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-muted sm:grid">
                   <span>#</span>
@@ -157,18 +157,19 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
                   <span className="text-right">{t("Uso no banco")}</span>
                 </div>
                 {ranked.map((s, i) => {
-                  const totals = [count(s, "citations"), count(s, "evolutions"), count(s, "evolutionContexts") + count(s, "appearances")];
+                  const totals = [count(s, "citations"), count(s, "evolutions"), count(s, "evolutionContexts") + count(s, "appearances"), count(s, "requirementContexts")];
                   const used = [
                     t("{n} citações", { n: num(totals[0]) }),
                     t("{n} evoluções", { n: num(totals[1]) }),
                     t("{n} contextos", { n: num(totals[2]) }),
+                    t("{n} requisitos", { n: num(totals[3]) }),
                   ].filter((_, j) => totals[j] > 0);
                   const meta = [...new Set([t(SOURCE_KINDS[s.kind as SourceKind] ?? s.kind), s.publisher && t(s.publisher)])].filter(Boolean).join(" · ");
                   return (
                     <div key={s.id} className="grid gap-2 border-b border-line bg-surface px-4 py-4 last:border-0 sm:grid-cols-[28px_minmax(0,1fr)_170px] sm:gap-4">
                       <span className="hidden pt-0.5 font-mono text-xs text-muted sm:block">{String(i + 1).padStart(2, "0")}</span>
                       <div className="min-w-0">
-                        {s.url ? (
+                        {s.url && !s.url.startsWith("/") ? (
                           <a href={s.url} target="_blank" rel="noreferrer" className="group/link inline-flex items-center gap-1 font-semibold leading-tight hover:text-primary">
                             {s.title}
                             <ArrowUpRight size={14} aria-hidden="true" className="text-muted transition-colors group-hover/link:text-primary" />

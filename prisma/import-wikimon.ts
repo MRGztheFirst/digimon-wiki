@@ -164,9 +164,10 @@ async function main() {
     (await prisma.source.findFirst({ where: { title: SOURCE_TITLE } })) ??
     (await prisma.source.create({ data: { title: SOURCE_TITLE, url: "https://wikimon.net", publisher: "Comunidade Wikimon", kind: "wikimon", notes: "Listas Evolves From / Evolves To de cada Digimon, com a obra citada em cada referência." } }));
 
-  await prisma.evolutionContext.deleteMany({ where: { sourceId: source.id } });
-  await prisma.evolution.deleteMany({ where: { sourceId: source.id, imported: true } });
-  await prisma.media.deleteMany({ where: { imported: true } });
+  const wikimonIds = (await prisma.source.findMany({ where: { kind: "wikimon" }, select: { id: true } })).map((s) => s.id);
+  await prisma.evolutionContext.deleteMany({ where: { sourceId: source.id, OR: [{ requirementsSourceId: null }, { requirementsSourceId: { in: wikimonIds } }] } });
+  await prisma.evolution.deleteMany({ where: { sourceId: source.id, imported: true, contexts: { none: {} } } });
+  await prisma.media.deleteMany({ where: { imported: true, evolutionContexts: { none: {} } } });
 
   const digimon = await prisma.digimon.findMany({ select: { id: true, name: true, otherNames: true } });
   const byTitle = new Map<string, number>();
@@ -284,8 +285,10 @@ async function main() {
   }
 
   for (const s of specs.values()) {
-    const created = await prisma.media.create({
-      data: { slug: s.slug, name: s.name, kind: s.kind, color: KIND_COLORS[s.kind] ?? "#6366f1", imported: true },
+    const created = await prisma.media.upsert({
+      where: { slug: s.slug },
+      create: { slug: s.slug, name: s.name, kind: s.kind, color: KIND_COLORS[s.kind] ?? "#6366f1", imported: true },
+      update: {},
     });
     mediaBySlug.set(s.slug, created.id);
   }

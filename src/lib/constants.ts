@@ -52,6 +52,7 @@ export type EvolutionKind = keyof typeof EVOLUTION_KINDS;
 export const EVOLUTION_KIND_KEYS = Object.keys(EVOLUTION_KINDS) as EvolutionKind[];
 
 export const SOURCE_KINDS = {
+  own: "Compilado pela equipe",
   "reference-book": "Digimon Reference Book",
   official: "Material oficial",
   wikimon: "Wikimon",

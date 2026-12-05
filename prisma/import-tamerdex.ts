@@ -1,6 +1,7 @@
 import { access, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createPrisma } from "./client";
+import { compileOwn } from "./compile-own";
 import { PAGES_FILE, wikimonTitle, type PageCache } from "./fetch-wikimon";
 
 const prisma = createPrisma();
@@ -339,6 +340,7 @@ async function main() {
     }
     if (DRY) console.log(`  Novas: ${[...added.values()].slice(0, 30).map((a) => `${nameById.get(a.from)} > ${nameById.get(a.to)}`).join(", ")}`);
   }
+  if (!DRY) await compileOwn(prisma);
 }
 
 main()

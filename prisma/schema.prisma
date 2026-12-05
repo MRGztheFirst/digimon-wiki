@@ -332,7 +332,9 @@ model EvolutionContext {
   status               String    @default("media")
   sourceId             Int?
   requirementsSourceId Int?
-  evolution            Evolution @relation(fields: [evolutionId], references: [id], onDelete: Cascade)
+  requirementsBasis    String?
+  basis                String?
+  evolution          Evolution @relation(fields: [evolutionId], references: [id], onDelete: Cascade)
   media                Media     @relation(fields: [mediaId], references: [id], onDelete: Cascade)
   source               Source?   @relation("ContextSource", fields: [sourceId], references: [id], onDelete: SetNull)
   requirementsSource   Source?   @relation("ContextRequirementsSource", fields: [requirementsSourceId], references: [id], onDelete: SetNull)

@@ -60,7 +60,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?
 
 export default async function RoutePage(props: Props) {
   await localeFromParams(props.params);
-  const { t, ln } = await getI18n();
+  const { t, ln, td } = await getI18n();
   const { game, from: fromSlug, to: toSlug, r: pick } = await readRoute(props);
 
   const [edges, ends, stages] = await Promise.all([
@@ -75,6 +75,7 @@ export default async function RoutePage(props: Props) {
   const hasReqs = edges.some((e) => e.req);
   const reqTitles = [...new Set(edges.map((e) => e.src).filter((s): s is string => !!s))];
   const reqSources = reqTitles.length ? await db.source.findMany({ where: { title: { in: reqTitles } }, select: { title: true, url: true } }) : [];
+  const basisOf = (title: string) => [...new Set(edges.flatMap((e) => (e.src === title && e.basis ? e.basis.split(" · ") : [])))].map((b) => td(b)).join(", ");
   const inGame = new Set(edges.flatMap((e) => [e.from, e.to]));
   const bySlug = (s?: string) => ends.find((d) => d.slug === s);
   const from = bySlug(fromSlug);
@@ -394,7 +395,8 @@ export default async function RoutePage(props: Props) {
                     {reqSources.map((s, i) => (
                       <span key={s.title}>
                         {i > 0 && ", "}
-                        {s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-fg hover:underline">{s.title}</a> : s.title}
+                        {s.url?.startsWith("/") ? <Link href={s.url} className="underline-offset-2 hover:text-fg hover:underline">{s.title}</Link> : s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-fg hover:underline">{s.title}</a> : s.title}
+                        {basisOf(s.title) && ` (${t("compilado de {fontes}", { fontes: basisOf(s.title) })})`}
                         {s.title === "Wikimon" && (
                           <>
                             {" ("}

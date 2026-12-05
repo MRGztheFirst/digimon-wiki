@@ -27,6 +27,7 @@ export type GContext = {
   notes: string | null;
   status: string;
   source: GSource;
+  basis: string | null;
   dw1: Dw1Breakdown | null;
 };
 

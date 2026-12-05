@@ -22,12 +22,12 @@ export const ROUTE_PRESETS: [string, string][] = [
 export async function loadRouteEdges(media: string): Promise<RouteEdge[]> {
   const contexts = await db.evolutionContext.findMany({
     where: { media: { slug: media } },
-    select: { requirements: true, requirementsSource: { select: { title: true } }, evolution: { select: { fromId: true, toId: true, kind: true, partners: { select: { digimonId: true } } } } },
+    select: { requirements: true, requirementsBasis: true, requirementsSource: { select: { title: true } }, evolution: { select: { fromId: true, toId: true, kind: true, partners: { select: { digimonId: true } } } } },
   });
-  return contexts.map(({ requirements, requirementsSource, evolution: e }) => ({ from: e.fromId, to: e.toId, kind: e.kind, partners: e.partners.map((p) => p.digimonId), req: requirements, src: requirements ? requirementsSource?.title ?? null : null }));
+  return contexts.map(({ requirements, requirementsBasis, requirementsSource, evolution: e }) => ({ from: e.fromId, to: e.toId, kind: e.kind, partners: e.partners.map((p) => p.digimonId), req: requirements, src: requirements ? requirementsSource?.title ?? null : null, basis: requirements ? requirementsBasis : null }));
 }
 
-export type RouteEdge = { from: number; to: number; kind: string; partners: number[]; req: string | null; src?: string | null };
+export type RouteEdge = { from: number; to: number; kind: string; partners: number[]; req: string | null; src?: string | null; basis?: string | null };
 export type RouteStep = { from: number; to: number; dir: "up" | "down"; kind: string; partners: number[]; req: string | null };
 
 export function findStarts(edges: RouteEdge[], goal: number) {

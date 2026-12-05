@@ -23,6 +23,7 @@ const edgeInclude = {
     include: {
       media: { select: { id: true, slug: true, name: true, nameJp: true, kind: true } },
       source: { select: { title: true, url: true } },
+      requirementsSource: { select: { title: true, url: true } },
     },
   },
 } as const;
@@ -55,7 +56,8 @@ function toEdge(e: RawEdge, { td, ln, locale }: I18n): GEdge {
       requirements: td(c.requirements),
       notes: td(c.notes),
       status: c.status,
-      source: c.source,
+      source: (c.requirements && c.requirementsSource) || c.source,
+      basis: c.requirements && c.requirementsSource && c.requirementsBasis ? c.requirementsBasis.split(" · ").map((b) => td(b)).join(", ") : null,
       dw1: c.media.slug === DW1_MEDIA ? dw1Breakdown(e.from.name, e.to.name, c.requirements, locale) : null,
     })),
   };

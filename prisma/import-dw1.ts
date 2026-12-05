@@ -1,7 +1,10 @@
 import { createPrisma } from "./client";
-import { DW1_MEDIA, DW1_MISSING, DW1_NOT_IN_GAME, DW1_RULES, DW1_SOURCE, DW1_STORY, DW1_STORY_PAIRS, dw1Requirement } from "../src/lib/dw1";
+import { DW1_MEDIA, DW1_MISSING, DW1_NOT_IN_GAME, DW1_RULES, DW1_SOURCE, DW1_STORY, DW1_STORY_PAIRS, dw1Confirmed, dw1Requirement } from "../src/lib/dw1";
+import { OWN_SOURCE } from "../src/lib/own-source";
 
 type Prisma = ReturnType<typeof createPrisma>;
+
+const DW1_BASIS = "SydMontague · Wikimon";
 
 const key = (from: string, to: string) => `${from} → ${to}`;
 
@@ -12,6 +15,10 @@ export async function importDw1(prisma: Prisma) {
   const source = found
     ? await prisma.source.update({ where: { id: found.id }, data: DW1_SOURCE })
     : await prisma.source.create({ data: DW1_SOURCE });
+  const ownFound = await prisma.source.findFirst({ where: { title: OWN_SOURCE.title } });
+  const own = ownFound
+    ? await prisma.source.update({ where: { id: ownFound.id }, data: OWN_SOURCE })
+    : await prisma.source.create({ data: OWN_SOURCE });
 
   const added: string[] = [];
   for (const [from, to] of DW1_MISSING) {
@@ -33,6 +40,8 @@ export async function importDw1(prisma: Prisma) {
       requirements: true,
       notes: true,
       sourceId: true,
+      requirementsSourceId: true,
+      requirementsBasis: true,
       evolution: { select: { id: true, imported: true, from: { select: { name: true } }, to: { select: { name: true } } } },
     },
   });
@@ -64,8 +73,11 @@ export async function importDw1(prisma: Prisma) {
       manual.push(pair);
       continue;
     }
-    if (c.requirements === req.pt && c.sourceId === source.id) continue;
-    await prisma.evolutionContext.update({ where: { id: c.id }, data: { requirements: req.pt, sourceId: source.id } });
+    const confirmed = dw1Confirmed(c.evolution.from.name, c.evolution.to.name);
+    const requirementsSourceId = confirmed ? own.id : source.id;
+    const requirementsBasis = confirmed ? DW1_BASIS : null;
+    if (c.requirements === req.pt && c.sourceId === source.id && c.requirementsSourceId === requirementsSourceId && c.requirementsBasis === requirementsBasis) continue;
+    await prisma.evolutionContext.update({ where: { id: c.id }, data: { requirements: req.pt, sourceId: source.id, requirementsSourceId, requirementsBasis } });
     filled++;
   }
   await prisma.mediaFeature.updateMany({ where: { mediaId: media.id, category: "requirements" }, data: { body: DW1_RULES, sourceId: source.id } });
