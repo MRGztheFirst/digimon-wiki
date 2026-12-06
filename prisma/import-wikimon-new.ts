@@ -2,10 +2,22 @@ import { readFile, writeFile } from "node:fs/promises";
 import { createPrisma } from "./client";
 import { PAGES_FILE, W_TYPE, api, evolutionTargets, wikimonTitle, type PageCache } from "./fetch-wikimon";
 import { ATTRS, STAGES, clean, infobox, norm, numbered, slugify } from "./import-wikimon-info";
+import { NO_OFFICIAL_ART } from "./seed-data/art-review";
 
 const BATCH = 20;
 const PAUSE = 800;
 const NOT_TYPES = new Set(["None", "No Data"]);
+const NOT_DIGIMON = new Set([
+  "Chibick Sword",
+  "Giant Slayer",
+  "Ohakadamon",
+  "Pickmons Slingshot",
+  "Rare Star Sword",
+  "Star Axe",
+  "Yggdrasill Core",
+]);
+const MEDAROT = /(featured|debuted) in \{\{w\|Medarot\}\}|\bA mysterious Medarot\b|\bof a Medarot\b/;
+const notDigimon = (title: string, text: string) => NOT_DIGIMON.has(title) || MEDAROT.test(text) || NO_OFFICIAL_ART.has(slugify(title));
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pageUrl = (title: string) => `https://wikimon.net/${encodeURIComponent(title.replace(/ /g, "_"))}`;
 
@@ -44,7 +56,7 @@ async function main() {
       for (const p of json.query?.pages ?? []) {
         const text = p.revisions?.[0]?.slots?.main?.content;
         const cats = (p.categories ?? []).map((c: { title: string }) => c.title.replace(/^Category:/, ""));
-        if (typeof text === "string" && cats.includes("Digimon") && text.includes("{{S2")) found.push({ title: p.title, text });
+        if (typeof text === "string" && cats.includes("Digimon") && text.includes("{{S2") && !notDigimon(p.title, text)) found.push({ title: p.title, text });
       }
       await wait(PAUSE);
     }

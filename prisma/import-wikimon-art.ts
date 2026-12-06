@@ -3,6 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { createPrisma } from "./client";
 import { PAGES_FILE, wikimonTitle, type PageCache } from "./fetch-wikimon";
+import { NO_IMAGE } from "./seed-data/art-review";
 
 const API = "https://wikimon.net/api.php";
 const UA = "digimon-database-importer";
@@ -28,7 +29,7 @@ async function get(url: string, tries = 4): Promise<Response> {
   }
 }
 
-const isImage = (f: string | undefined) => !!f && /\.(jpe?g|png|webp|gif)$/i.test(f);
+const isImage = (f: string | undefined) => !!f && /\.(jpe?g|png|webp|gif)$/i.test(f) && !NO_IMAGE.test(f);
 
 function infoboxImage(text: string, title: string) {
   const hit = text.match(/^\s*\|\s*image\s*=\s*([^\n|{}<]+)/m);
