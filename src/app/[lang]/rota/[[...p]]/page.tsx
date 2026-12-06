@@ -121,7 +121,7 @@ export default async function RoutePage(props: Props) {
     const d = side === "from" ? from : to;
     const template = side === "from" ? routeHref({ game: game.key, from: "{slug}", to: toSlug }) : routeHref({ game: game.key, from: fromSlug, to: "{slug}" });
     return (
-      <div className="relative flex min-h-24 flex-col justify-center rounded-[8px] border border-line bg-bg p-3">
+      <div className="card relative flex min-h-24 flex-col justify-center p-3">
         <span className="label mb-2">{side === "from" ? t("Sai de") : t("Chega em")}</span>
         {d ? (
           <div className="flex items-center gap-3">
@@ -156,7 +156,7 @@ export default async function RoutePage(props: Props) {
 
   return (
     <div>
-      <section className="border-b border-line bg-surface">
+      <section className="border-b border-line">
         <Container className="py-8 md:py-10">
           <Breadcrumbs items={[[null, t("Rota de evolução")]]} />
           <div className="flex flex-wrap items-end justify-between gap-4">

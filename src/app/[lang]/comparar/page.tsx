@@ -326,7 +326,7 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
 
   return (
     <div>
-      <section className="border-b border-line bg-surface">
+      <section className="border-b border-line">
         <Container className="py-8 md:py-10">
           <Breadcrumbs items={[[null, t("Comparador")]]} />
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -378,11 +378,11 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
 
           {n > 1 && (
             <div className="mt-6 grid gap-3 md:grid-cols-2">
-              <div className="rounded-[8px] border border-line bg-bg p-4">
+              <div className="card p-4">
                 <div className="label mb-2.5 flex items-center gap-1.5"><Equal size={14} />{t("Em comum")}</div>
                 {common.length ? <div className="flex flex-wrap gap-1.5">{common}</div> : <p className="text-sm text-muted">{t("Nada em comum por aqui.")}</p>}
               </div>
-              <div className="rounded-[8px] border border-line bg-bg p-4">
+              <div className="card p-4">
                 <div className="label mb-2.5 flex items-center gap-1.5"><Diff size={14} />{t("Diferem em")}</div>
                 {differs.length ? (
                   <div className="flex flex-wrap gap-1.5">

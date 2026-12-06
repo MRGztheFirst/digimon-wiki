@@ -159,7 +159,7 @@ function MenuPanel({ item, pathname }: { item: NavItem; pathname: string }) {
     <div className="absolute left-0 top-full z-50 pt-2">
       <div
         className={cn(
-          "fade-in grid gap-2 rounded-[10px] border border-line bg-surface p-2 text-fg shadow-xl shadow-black/25",
+          "card fade-in grid gap-2 rounded-[10px] p-2 text-fg shadow-xl shadow-black/25 [--wire-hi:none] [--wire:none]",
           sections.length > 1 && (wide ? "w-[44rem]" : "w-[36rem] grid-cols-2"),
           sections.length === 1 && "w-80",
         )}
@@ -185,7 +185,7 @@ function MenuPanel({ item, pathname }: { item: NavItem; pathname: string }) {
 function PanelLink({ link, active }: { link: NavLink; active: boolean }) {
   const { t } = useI18n();
   return (
-    <Link href={link.href} aria-current={active ? "page" : undefined} className="group flex items-start gap-3 rounded-[8px] p-2.5 transition-colors hover:bg-surface-2 focus-visible:bg-surface-2">
+    <Link href={link.href} aria-current={active ? "page" : undefined} className="group flex items-start gap-3 rounded-[8px] p-2.5 transition-colors hover:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)]">
       <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-[8px] transition-colors", active ? "bg-primary text-primary-fg" : "bg-primary/10 text-primary group-hover:bg-primary/15")} aria-hidden="true">
         <link.icon size={17} />
       </span>

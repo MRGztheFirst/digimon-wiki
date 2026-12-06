@@ -111,7 +111,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
   return (
     <div>
-      <section className="border-b border-line bg-surface">
+      <section>
         <Container className="grid grid-cols-1 gap-10 py-10 md:py-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
           <div>
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Digimon Database</h1>

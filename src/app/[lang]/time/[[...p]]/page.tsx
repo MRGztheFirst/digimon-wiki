@@ -214,7 +214,7 @@ export default async function TeamPage(props: Props) {
 
   return (
     <div>
-      <section className="border-b border-line bg-surface">
+      <section className="border-b border-line">
         <Container className="py-8 md:py-10">
           <Breadcrumbs items={[[null, t("Montar time")]]} />
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -238,7 +238,7 @@ export default async function TeamPage(props: Props) {
             </nav>
           </div>
 
-          <div className="mt-8 rounded-[8px] border border-line">
+          <div className="card mt-8">
             <ul aria-label={t("Montar time")} className="-mb-px -mr-px grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
               {Array.from({ length: MAX }, (_, i) => (team[i] ? filled(team[i], i) : empty(i)))}
             </ul>

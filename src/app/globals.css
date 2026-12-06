@@ -94,9 +94,55 @@ h1, h2, h3 { text-wrap: balance; }
   .digital-bg { background: var(--surface); }
 
   .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    --k: color-mix(in oklab, var(--holo) 16%, transparent);
+    --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.2' stroke-width='1'%3E%3Cg transform='matrix(1 0 0 1 0 0)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.32' stroke-width='1'%3E%3Cg transform='matrix(1 0 0 1 0 0)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-pos: right 0 bottom 0;
+    --wire-size: 120px 90px;
+    border: 1px solid color-mix(in oklab, var(--holo) 14%, var(--line));
     border-radius: 8px;
+    background:
+      linear-gradient(var(--k), var(--k)) top 5px left 5px / 9px 1px no-repeat,
+      linear-gradient(var(--k), var(--k)) top 5px left 5px / 1px 9px no-repeat,
+      linear-gradient(var(--k), var(--k)) top 5px right 5px / 9px 1px no-repeat,
+      linear-gradient(var(--k), var(--k)) top 5px right 5px / 1px 9px no-repeat,
+      linear-gradient(var(--k), var(--k)) bottom 5px left 5px / 9px 1px no-repeat,
+      linear-gradient(var(--k), var(--k)) bottom 5px left 5px / 1px 9px no-repeat,
+      linear-gradient(var(--k), var(--k)) bottom 5px right 5px / 9px 1px no-repeat,
+      linear-gradient(var(--k), var(--k)) bottom 5px right 5px / 1px 9px no-repeat,
+      var(--wire) var(--wire-pos) / var(--wire-size) no-repeat,
+      radial-gradient(90% 70% at 100% 0%, color-mix(in oklab, var(--holo-2) 6%, transparent), transparent 60%),
+      linear-gradient(165deg, color-mix(in oklab, var(--holo) 4%, var(--surface)) 0%, color-mix(in oklab, var(--bg) 45%, var(--surface)) 100%);
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--holo) 22%, transparent);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .card:nth-child(5n + 2) {
+    --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.2' stroke-width='1'%3E%3Cg transform='matrix(-1 0 0 -1 120 90)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.32' stroke-width='1'%3E%3Cg transform='matrix(-1 0 0 -1 120 90)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-pos: left 0 top 0;
+  }
+  .card:nth-child(5n + 3) {
+    --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.2' stroke-width='1'%3E%3Cg transform='matrix(-1 0 0 1 120 0)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.32' stroke-width='1'%3E%3Cg transform='matrix(-1 0 0 1 120 0)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-pos: left 0 bottom 0;
+  }
+  .card:nth-child(5n + 4) {
+    --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.2' stroke-width='1'%3E%3Cg transform='matrix(1 0 0 -1 0 90)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.32' stroke-width='1'%3E%3Cg transform='matrix(1 0 0 -1 0 90)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-pos: right 0 top 0;
+  }
+  .card:nth-child(5n + 5) {
+    --wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.2' stroke-width='1'%3E%3Cg transform='matrix(1 0 0 1 0 0)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-hi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' fill='none' stroke='%2322d3ee' stroke-opacity='0.32' stroke-width='1'%3E%3Cg transform='matrix(1 0 0 1 0 0)'%3E%3Cpath d='M120 14H86l-10 10H52M120 40H98l-8 8v42M120 66h-14'/%3E%3Ccircle cx='50' cy='24' r='2.5'/%3E%3Ccircle cx='104' cy='66' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+    --wire-pos: right 0 bottom 18px;
+  }
+  .card:nth-child(3n + 2) { --wire-size: 96px 72px; }
+  .card:nth-child(3n) { --wire-size: 140px 105px; }
+  .card:hover {
+    --k: color-mix(in oklab, var(--holo) 35%, transparent);
+    --wire: var(--wire-hi);
+    border-color: color-mix(in oklab, var(--holo) 32%, var(--line));
+    box-shadow: inset 0 1px 0 color-mix(in oklab, var(--holo) 40%, transparent), 0 10px 28px -18px color-mix(in oklab, var(--holo) 60%, transparent);
   }
 
   .plate { background: var(--plate); }
@@ -230,12 +276,12 @@ h1, h2, h3 { text-wrap: balance; }
     .link, .nav-link, .nav-more, .nav-link::after, .nav-link > svg { transition: none; }
   }
 
-  .holo, .btn-ghost {
+  .holo, .btn-ghost, .card {
     --holo: #0891b2;
     --holo-2: #7c3aed;
     --neon: #16a34a;
   }
-  .dark .holo, .dark .btn-ghost {
+  .dark .holo, .dark .btn-ghost, .dark .card {
     --holo: #22d3ee;
     --holo-2: #a855f7;
     --neon: #4ade80;
