@@ -230,12 +230,12 @@ h1, h2, h3 { text-wrap: balance; }
     .link, .nav-link, .nav-more, .nav-link::after, .nav-link > svg { transition: none; }
   }
 
-  .holo {
+  .holo, .btn-ghost {
     --holo: #0891b2;
     --holo-2: #7c3aed;
     --neon: #16a34a;
   }
-  .dark .holo {
+  .dark .holo, .dark .btn-ghost {
     --holo: #22d3ee;
     --holo-2: #a855f7;
     --neon: #4ade80;
@@ -493,8 +493,19 @@ h1, h2, h3 { text-wrap: balance; }
   }
   .btn-primary { background: var(--primary); color: var(--primary-fg); }
   .btn-primary:hover { background: color-mix(in oklab, var(--primary) 85%, black); }
-  .btn-ghost { background: transparent; border-color: var(--line); color: var(--fg); }
-  .btn-ghost:hover { border-color: var(--fg); }
+  .btn-ghost {
+    border-radius: 8px;
+    border-color: color-mix(in oklab, var(--holo) 35%, var(--line));
+    background: linear-gradient(160deg, color-mix(in oklab, var(--holo) 12%, var(--surface)), var(--surface));
+    color: var(--holo);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--holo);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--holo) 14%, transparent), 0 0 18px -4px var(--holo);
+  }
+  .btn-ghost:active { transform: scale(0.97); }
+  .btn-ghost:disabled { box-shadow: none; }
   .btn-danger { background: transparent; border-color: color-mix(in oklab, #dc2626 45%, transparent); color: #dc2626; }
   .btn-danger:hover { background: color-mix(in oklab, #dc2626 10%, transparent); }
 }
