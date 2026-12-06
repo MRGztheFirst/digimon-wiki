@@ -805,6 +805,9 @@ const en: Record<string, string> = {
   "Referências": "References",
   "Guias de jogadores usados na compilação:": "Player guides used in the compilation:",
   "Quando só uma fonte tem o dado, aparece só o nome dela. Quando duas fontes batem, aparecem as duas.": "Data that only one source has shows just that source's name. When two sources match, both are shown.",
+  "Guia de jogador": "Player guide",
+  "Wiki": "Wiki",
+  "Próximo": "Next",
 };
 
 export default en;

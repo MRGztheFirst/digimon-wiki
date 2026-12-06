@@ -805,6 +805,9 @@ const ja: Record<string, string> = {
   "Referências": "参考資料",
   "Guias de jogadores usados na compilação:": "編集に使ったプレイヤー作成のガイド：",
   "Quando só uma fonte tem o dado, aparece só o nome dela. Quando duas fontes batem, aparecem as duas.": "1つの出典にしかないデータはその出典名だけを、2つの出典が一致したデータは両方を表示します。",
+  "Guia de jogador": "プレイヤー作成のガイド",
+  "Wiki": "Wiki",
+  "Próximo": "次へ",
 };
 
 export default ja;

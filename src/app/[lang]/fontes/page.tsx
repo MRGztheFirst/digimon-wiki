@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "@/components/link";
+import { Carousel } from "@/components/carousel";
+import { Pill } from "@/components/badges";
+import { Logo } from "@/components/logo";
 import { db } from "@/lib/db";
 import { compiledData } from "@/lib/compiled";
 import { Container, PageHeader, Section } from "@/components/ui";
@@ -18,6 +21,18 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 const MEDIA_SOURCE_PREFIX = "Wikimon — ";
 const OWN_SOURCES = ["Wikimon — evoluções por obra"];
 const KIND_PRIORITY = Object.keys(SOURCE_KINDS);
+
+const SOURCE_COLORS: Record<string, string> = {
+  "Digimon Reference Book (Digimon Web)": "#d4202c",
+  Wikimon: "#2f6fb3",
+  SydMontague: "#0f766e",
+  Tamerdex: "#7c3aed",
+  DigiKidult: "#ea580c",
+  "r/Digimon": "#ff4500",
+  StrategyWiki: "#64748b",
+  "Digimon ReArise Wiki": "#d6246e",
+  linkwrighton: "#1d4ed8",
+};
 
 const LINE: Record<string, { dash?: string; label: string }> = {
   official: { label: "Linha contínua" },
@@ -42,7 +57,7 @@ function Marker({ color }: { color: string }) {
 
 export default async function SourcesPage({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
-  const { t, td, num } = await getI18n();
+  const { t, td, ln, num } = await getI18n();
   const [sources, mediaSources, review, data] = await Promise.all([
     db.source.findMany({ where: { NOT: { title: { startsWith: MEDIA_SOURCE_PREFIX } } }, orderBy: { id: "asc" } }),
     db.source.count({ where: { title: { startsWith: MEDIA_SOURCE_PREFIX, notIn: OWN_SOURCES } } }),
@@ -51,6 +66,13 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
   ]);
   const ranked = [...sources].sort((a, b) => KIND_PRIORITY.indexOf(a.kind) - KIND_PRIORITY.indexOf(b.kind) || a.id - b.id);
   const reviewCount = (k: string) => review.find((r) => r.reviewStatus === k)?._count._all ?? 0;
+  const gamesBy = new Map<string, string[]>();
+  const short = (name: string) =>
+    name
+      .replace(/^(Digimon Story|Digimon World|Digital Monster):\s*/, "")
+      .replace(/^.* – /, "")
+      .replace(/:.*$/, "");
+  for (const g of data.games) for (const b of g.bases) gamesBy.set(b, [...(gamesBy.get(b) ?? []), short(ln(g.media))]);
   const compiled: [string, number][] = [
     [t("Classificação (nível, atributo e tipo)"), data.classification],
     [t("Golpes"), data.attacks],
@@ -178,44 +200,57 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
 
             <Section id="fontes" title={t("Fontes cadastradas")}>
               {ownSource && (
-                <div className="rounded-[8px] border border-primary/40 bg-surface p-5">
-                  <div className="label mb-2 text-primary">{t("Compilado pela equipe")}</div>
-                  <div className="font-display text-xl font-semibold">{ownSource.title}</div>
-                  {ownSource.notes && <p className="mt-1.5 max-w-2xl text-sm text-muted">{td(ownSource.notes)}</p>}
-                  <Link href="/fontes/compilacao" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                    {t("Ver o que foi cruzado em cada jogo")} <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
+                <div className="flex flex-col gap-4 rounded-[10px] border border-primary/40 bg-surface p-5 sm:flex-row sm:items-center">
+                  <Logo size={64} />
+                  <div className="min-w-0">
+                    <div className="label mb-1 text-primary">{t("Compilado pela equipe")}</div>
+                    <div className="font-display text-xl font-semibold">{ownSource.title}</div>
+                    {ownSource.notes && <p className="mt-1.5 max-w-2xl text-sm text-muted">{td(ownSource.notes)}</p>}
+                    <Link href="/fontes/compilacao" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                      {t("Ver o que foi cruzado em cada jogo")} <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               )}
-              <h3 className="mb-3 mt-8 text-sm font-semibold">{t("Referências")}</h3>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {references.map((s) => (
-                  <div key={s.id} className="rounded-[8px] border border-line bg-surface p-4">
-                    {link(s) ? (
-                      <a href={link(s)!} target="_blank" rel="noreferrer" className="group/link inline-flex items-center gap-1 font-semibold leading-tight hover:text-primary">
-                        {s.title}
-                        <ArrowUpRight size={14} aria-hidden="true" className="text-muted transition-colors group-hover/link:text-primary" />
-                      </a>
+              <div className="mt-8">
+                <Carousel title={<h3 className="text-sm font-semibold">{t("Referências")}</h3>}>
+                  {[...references, ...guides].map((s) => {
+                    const name = s.kind === "community" ? guideName(s) : s.title;
+                    const color = SOURCE_COLORS[name] ?? "var(--muted)";
+                    const kind = s.kind === "community" ? t("Guia de jogador") : s.kind === "wikimon" ? t("Wiki") : t("Oficial");
+                    const games = gamesBy.get(name) ?? [];
+                    const url = link(s);
+                    const body = (
+                      <>
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-wider text-muted">
+                            <Marker color={color} />
+                            {kind}
+                          </span>
+                          {url && <ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-muted transition-colors group-hover:text-primary" />}
+                        </span>
+                        <span className="block font-brand text-lg font-semibold leading-tight group-hover:text-primary">{name}</span>
+                        {s.notes && <span className="line-clamp-3 text-sm text-muted">{td(s.notes)}</span>}
+                        {s.kind === "wikimon" && s.title === "Wikimon" && mediaSources > 0 && <span className="text-xs text-muted">{t("Inclui {n} páginas de obras específicas do Wikimon.", { n: num(mediaSources) })}</span>}
+                        {games.length > 0 && (
+                          <span className="mt-auto flex flex-wrap gap-1.5 pt-1">
+                            {games.slice(0, 3).map((g) => (
+                              <Pill key={g} color={color}>{g}</Pill>
+                            ))}
+                            {games.length > 3 && <Pill>+{games.length - 3}</Pill>}
+                          </span>
+                        )}
+                      </>
+                    );
+                    const cls = "card group flex w-[260px] shrink-0 snap-start flex-col gap-2.5 p-4 transition-colors hover:border-primary/70";
+                    return url ? (
+                      <a key={s.id} href={url} target="_blank" rel="noreferrer" className={cls}>{body}</a>
                     ) : (
-                      <span className="font-semibold leading-tight">{s.title}</span>
-                    )}
-                    <div className="mt-0.5 text-xs text-muted">{[...new Set([t(SOURCE_KINDS[s.kind as SourceKind] ?? s.kind), s.publisher && t(s.publisher)])].filter(Boolean).join(" · ")}</div>
-                    {s.notes && <p className="mt-1.5 text-sm text-muted">{td(s.notes)}</p>}
-                    {s.kind === "wikimon" && s.title === "Wikimon" && mediaSources > 0 && <p className="mt-1.5 text-sm text-muted">{t("Inclui {n} páginas de obras específicas do Wikimon.", { n: num(mediaSources) })}</p>}
-                  </div>
-                ))}
+                      <div key={s.id} className={cls}>{body}</div>
+                    );
+                  })}
+                </Carousel>
               </div>
-              {guides.length > 0 && (
-                <p className="mt-4 text-sm text-muted">
-                  {t("Guias de jogadores usados na compilação:")}{" "}
-                  {guides.map((g, i) => (
-                    <span key={g.id}>
-                      {i > 0 && ", "}
-                      {link(g) ? <a href={link(g)!} target="_blank" rel="noreferrer" className="text-fg hover:text-primary">{guideName(g)}</a> : <span className="text-fg">{guideName(g)}</span>}
-                    </span>
-                  ))}
-                </p>
-              )}
             </Section>
           </div>
         </div>
