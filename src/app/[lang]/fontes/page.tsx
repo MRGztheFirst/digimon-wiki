@@ -122,14 +122,14 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
             </div>
           </nav>
 
-          <div className="min-w-0 space-y-14">
+          <div className="holo min-w-0 space-y-14">
             <Section id="confiabilidade" title={t("Níveis de confiabilidade")}>
-              <div className="overflow-hidden rounded-[8px] border border-line">
+              <div className="holo-box rounded-[8px]">
                 <TableHead cols={[t("Nível"), t("Significado"), t("Na árvore")]} className="grid-cols-[170px_minmax(0,1fr)_150px]" />
                 {STATUS_KEYS.map((k) => {
                   const s = STATUSES[k];
                   return (
-                    <div key={k} className="grid gap-1.5 border-b border-line bg-surface px-4 py-3.5 last:border-0 sm:grid-cols-[170px_minmax(0,1fr)_150px] sm:items-center sm:gap-4">
+                    <div key={k} className="holo-cell grid gap-1.5 border-b border-line px-4 py-3.5 last:border-0 sm:grid-cols-[170px_minmax(0,1fr)_150px] sm:items-center sm:gap-4">
                       <span className="flex items-center gap-2.5 text-sm font-semibold"><Marker color={s.color} />{t(s.label)}</span>
                       <span className="text-sm text-muted">{t(s.long)}</span>
                       <span className="flex items-center gap-2 text-xs text-muted sm:justify-end">
@@ -152,12 +152,12 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
             </Section>
 
             <Section id="revisao" title={t("Revisão dos registros")}>
-              <div className="overflow-hidden rounded-[8px] border border-line">
+              <div className="holo-box holo-tl rounded-[8px]">
                 <TableHead cols={[t("Status"), t("Significado"), "Digimon"]} className="grid-cols-[170px_minmax(0,1fr)_100px]" />
                 {Object.entries(REVIEW_STATUSES).map(([k, s]) => {
                   const n = reviewCount(k);
                   return (
-                    <div key={k} className="grid gap-1.5 border-b border-line bg-surface px-4 py-3.5 last:border-0 sm:grid-cols-[170px_minmax(0,1fr)_100px] sm:items-center sm:gap-4">
+                    <div key={k} className="holo-cell grid gap-1.5 border-b border-line px-4 py-3.5 last:border-0 sm:grid-cols-[170px_minmax(0,1fr)_100px] sm:items-center sm:gap-4">
                       <span className="flex items-center gap-2.5 text-sm font-semibold"><Marker color={s.color} />{t(s.label)}</span>
                       <span className="text-sm text-muted">{t(s.long)}</span>
                       <span className={cn("font-mono text-sm tabular-nums sm:text-right", n ? "text-fg" : "text-muted")}>{num(n)}</span>
@@ -168,9 +168,9 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
             </Section>
 
             <Section id="compilacao" title={t("Como a equipe compila")} description={t("Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.")}>
-              <div className="grid gap-px overflow-hidden rounded-[8px] border border-line bg-line sm:grid-cols-5">
+              <div className="holo-box holo-bl holo-grid grid gap-px rounded-[8px] sm:grid-cols-5">
                 {compiled.map(([label, n]) => (
-                  <div key={label} className="bg-surface px-4 py-3">
+                  <div key={label} className="holo-cell px-4 py-3">
                     <div className="font-mono text-lg font-semibold tabular-nums">{num(n)}</div>
                     <div className="text-xs text-muted">{label}</div>
                   </div>
@@ -182,11 +182,11 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
             </Section>
 
             <Section id="tipos" title={t("Linhas da árvore evolutiva")} description={t("Cada conexão da árvore tem um tipo. As especiais aparecem destacadas e coloridas.")}>
-              <div className="grid gap-px overflow-hidden rounded-[8px] border border-line bg-line sm:grid-cols-2">
+              <div className="holo-box holo-tr holo-grid grid gap-px rounded-[8px] sm:grid-cols-2">
                 {EVOLUTION_KIND_KEYS.map((k) => {
                   const v = EVOLUTION_KINDS[k];
                   return (
-                    <div key={k} className={cn("group flex items-start gap-3 bg-surface px-4 py-3", k === "normal" && "sm:col-span-2")}>
+                    <div key={k} className={cn("holo-cell group flex items-start gap-3 px-4 py-3", k === "normal" && "sm:col-span-2")}>
                       <EvolutionKindGlyph kind={k} color={v.color} className="mt-0.5 h-6 w-10 shrink-0" />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold">{t(v.label)}</span>
@@ -200,7 +200,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
 
             <Section id="fontes" title={t("Fontes cadastradas")}>
               {ownSource && (
-                <div className="flex flex-col gap-4 rounded-[10px] border border-primary/40 bg-surface p-5 sm:flex-row sm:items-center">
+                <div className="holo-box holo-tr flex flex-col gap-4 rounded-[10px] p-5 sm:flex-row sm:items-center">
                   <Logo size={64} />
                   <div className="min-w-0">
                     <div className="label mb-1 text-primary">{t("Compilado pela equipe")}</div>
@@ -214,7 +214,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
               )}
               <div className="mt-8">
                 <Carousel title={<h3 className="text-sm font-semibold">{t("Referências")}</h3>}>
-                  {[...references, ...guides].map((s) => {
+                  {[...references, ...guides].map((s, i) => {
                     const name = s.kind === "community" ? guideName(s) : s.title;
                     const color = SOURCE_COLORS[name] ?? "var(--muted)";
                     const kind = s.kind === "community" ? t("Guia de jogador") : s.kind === "wikimon" ? t("Wiki") : t("Oficial");
@@ -227,9 +227,9 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
                             <Marker color={color} />
                             {kind}
                           </span>
-                          {url && <ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-muted transition-colors group-hover:text-primary" />}
+                          {url && <ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-muted transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--holo)]" />}
                         </span>
-                        <span className="block font-brand text-lg font-semibold leading-tight group-hover:text-primary">{name}</span>
+                        <span className="block font-brand text-lg font-semibold leading-tight transition-colors duration-300 group-hover:text-[var(--holo)]">{name}</span>
                         {s.notes && <span className="line-clamp-3 text-sm text-muted">{td(s.notes)}</span>}
                         {s.kind === "wikimon" && s.title === "Wikimon" && mediaSources > 0 && <span className="text-xs text-muted">{t("Inclui {n} páginas de obras específicas do Wikimon.", { n: num(mediaSources) })}</span>}
                         {games.length > 0 && (
@@ -242,11 +242,12 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
                         )}
                       </>
                     );
-                    const cls = "card group flex w-[260px] shrink-0 snap-start flex-col gap-2.5 p-4 transition-colors hover:border-primary/70";
+                    const cls = "holo-panel holo-in group flex w-[260px] shrink-0 snap-start flex-col gap-2.5 p-4";
+                    const style = { "--c": color, animationDelay: `${i * 50}ms` } as React.CSSProperties;
                     return url ? (
-                      <a key={s.id} href={url} target="_blank" rel="noreferrer" className={cls}>{body}</a>
+                      <a key={s.id} href={url} target="_blank" rel="noreferrer" className={cls} style={style}>{body}</a>
                     ) : (
-                      <div key={s.id} className={cls}>{body}</div>
+                      <div key={s.id} className={cls} style={style}>{body}</div>
                     );
                   })}
                 </Carousel>

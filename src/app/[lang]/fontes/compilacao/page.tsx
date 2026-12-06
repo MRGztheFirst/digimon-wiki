@@ -35,16 +35,16 @@ export default async function CompiledPage({ params }: { params: Promise<{ lang:
     <div>
       <PageHeader crumbs={[["/fontes", t("Fontes e confiabilidade")], [null, t("Como a equipe compila")]]} eyebrow={t("Compilado pela equipe")} title={t("Como a equipe compila")}
         subtitle={t("Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.")} />
-      <Container className="space-y-14 py-10">
+      <Container className="holo space-y-14 py-10">
         <Section id="dados" title={t("O que já foi cruzado")}>
-          <div className="overflow-hidden rounded-[8px] border border-line">
+          <div className="holo-box holo-tr rounded-[8px]">
             <div className={cn(head, "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px]")}>
               <span>{t("Dado")}</span>
               <span>{t("Cruzado entre")}</span>
               <span className="text-right">{t("Registros")}</span>
             </div>
             {rows.map(([label, basis, n]) => (
-              <div key={label} className="grid gap-1.5 border-b border-line bg-surface px-4 py-3.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px] sm:items-center sm:gap-4">
+              <div key={label} className="holo-cell grid gap-1.5 border-b border-line px-4 py-3.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px] sm:items-center sm:gap-4">
                 <span className="flex items-center gap-2.5 text-sm font-semibold"><Marker color={color} />{label}</span>
                 <span className="text-sm text-muted">{basis}</span>
                 <span className="font-mono text-sm tabular-nums sm:text-right">{num(n)}</span>
@@ -54,7 +54,7 @@ export default async function CompiledPage({ params }: { params: Promise<{ lang:
         </Section>
 
         <Section id="jogos" title={t("Por jogo")} description={t("Quando só uma fonte tem o dado, aparece só o nome dela. Quando duas fontes batem, aparecem as duas.")}>
-          <div className="overflow-hidden rounded-[8px] border border-line">
+          <div className="holo-box holo-bl rounded-[8px]">
             <div className={cn(head, "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_90px_90px]")}>
               <span>{t("Jogo")}</span>
               <span>{t("Fontes")}</span>
@@ -62,7 +62,7 @@ export default async function CompiledPage({ params }: { params: Promise<{ lang:
               <span className="text-right">{t("Requisitos")}</span>
             </div>
             {data.games.map((g) => (
-              <div key={g.media.id} className="grid gap-1.5 border-b border-line bg-surface px-4 py-3.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_90px_90px] sm:items-center sm:gap-4">
+              <div key={g.media.id} className="holo-cell grid gap-1.5 border-b border-line px-4 py-3.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_90px_90px] sm:items-center sm:gap-4">
                 <Link href={`/universos/${g.media.slug}`} className="flex items-center gap-2.5 text-sm font-semibold hover:text-primary"><Marker color={g.media.color} />{ln(g.media)}</Link>
                 <span className="text-sm text-muted">{basisList([...g.bases])}</span>
                 <span className={cn("font-mono text-sm tabular-nums sm:text-right", g.contexts ? "text-fg" : "text-muted")}>{num(g.contexts)}</span>
