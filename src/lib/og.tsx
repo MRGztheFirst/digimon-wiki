@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { ImageResponse } from "next/og";
-import { LogoMark } from "@/components/logo";
+import { LOGO_STATIC, LogoMark } from "@/components/logo";
 import type { Locale } from "@/i18n/config";
 
 export const OG_SIZE = { width: 1200, height: 630 };
@@ -59,7 +59,7 @@ export async function ogImage(locale: Locale, render: (c: OgTheme) => React.Reac
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: c.bg, color: c.fg, fontFamily: "IBM Plex Sans, Noto Sans JP", padding: "48px 56px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <LogoMark size={40} shape={c.primary} glyph={c["primary-fg"]} />
+          <LogoMark size={40} {...LOGO_STATIC} />
           <div style={{ display: "flex", fontFamily: "Chakra Petch", fontWeight: 700, fontSize: 28 }}>
             Digimon<span style={{ opacity: 0.75, marginLeft: 8 }}>Database</span>
           </div>

@@ -17,6 +17,7 @@
     "db:images": "tsx prisma/import-images.ts",
     "db:art": "tsx prisma/import-wikimon-art.ts",
     "db:refbook": "tsx prisma/import-reference-book.ts && tsx prisma/import-reference-moves.ts",
+    "brand": "tsx scripts/brand.tsx",
     "db:guides": "tsx prisma/import-tamerdex.ts && tsx prisma/import-d-project.ts && tsx prisma/import-next-order.ts && tsx prisma/import-survive.ts && tsx prisma/import-dw2.ts && tsx prisma/import-rearise.ts && tsx prisma/import-ver20th.ts && tsx prisma/compile-guides.ts",
     "preview": "next build && next start -p 3001",
     "db:fetch": "tsx prisma/fetch-digiapi.ts",
