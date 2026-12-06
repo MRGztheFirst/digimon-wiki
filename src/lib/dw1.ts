@@ -19,8 +19,8 @@ export const DW1_MEDIA = "digimon-world";
 
 export const DW1_SOURCE = {
   title: "Digimon World — Evolution Guide (SydMontague)",
-  url: "https://gamefaqs.gamespot.com/ps/913684-digimon-world/faqs/73845",
-  publisher: "GameFAQs",
+  url: "https://phoenix-staffel.de/digimon/DigimonWorld/evolution.html",
+  publisher: "SydMontague",
   kind: "community",
   notes: "Requisitos de evolução do Digimon World (PlayStation), extraídos dos dados do próprio jogo.",
 };
