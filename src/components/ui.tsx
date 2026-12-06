@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "@/components/link";
 import { cn } from "@/lib/utils";
 import { getI18n } from "@/i18n/server";
@@ -90,15 +91,25 @@ export async function Pagination({ page, total, pageSize, makeHref }: { page: nu
   if (pages <= 1) return null;
   const nums = Array.from(new Set([1, page - 1, page, page + 1, pages].filter((n) => n >= 1 && n <= pages))).sort((a, b) => a - b);
   return (
-    <nav className="mt-10 flex flex-wrap items-center justify-center gap-1 font-mono text-sm" aria-label={t("Paginação")}>
-      {page > 1 && <Link className="btn btn-ghost" href={makeHref(page - 1)}>← {t("Anterior")}</Link>}
+    <nav className="holo mt-10 flex flex-wrap items-center justify-center gap-2 font-brand text-sm font-semibold tracking-wide" aria-label={t("Paginação")}>
+      {page > 1 && (
+        <Link className="holo-btn holo-btn-wide" href={makeHref(page - 1)}>
+          <ChevronLeft size={16} aria-hidden="true" />
+          {t("Anterior")}
+        </Link>
+      )}
       {nums.map((n, i) => (
-        <span key={n} className="flex items-center gap-1">
-          {i > 0 && nums[i - 1] !== n - 1 && <span className="px-1 text-muted">…</span>}
-          <Link href={makeHref(n)} className={cn("btn min-w-10", n === page ? "btn-primary" : "btn-ghost")} aria-current={n === page ? "page" : undefined}>{n}</Link>
+        <span key={n} className="flex items-center gap-2">
+          {i > 0 && nums[i - 1] !== n - 1 && <span className="relative -top-[0.2em] px-0.5 text-muted">…</span>}
+          <Link href={makeHref(n)} className="holo-btn holo-btn-num" aria-current={n === page ? "page" : undefined}>{n}</Link>
         </span>
       ))}
-      {page < pages && <Link className="btn btn-ghost" href={makeHref(page + 1)}>{t("Próxima")} →</Link>}
+      {page < pages && (
+        <Link className="holo-btn holo-btn-wide" href={makeHref(page + 1)}>
+          {t("Próxima")}
+          <ChevronRight size={16} aria-hidden="true" />
+        </Link>
+      )}
     </nav>
   );
 }
