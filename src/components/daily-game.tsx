@@ -90,8 +90,6 @@ const SWATCH: Record<State, string> = {
   miss: "border-line bg-surface",
 };
 
-const EMOJI: Record<State, string> = { hit: "🟩", near: "🟨", miss: "⬛" };
-
 function useCountdown() {
   const [left, setLeft] = useState("");
   useEffect(() => {
@@ -271,12 +269,9 @@ export function DailyGame() {
 
   async function share() {
     if (!secret || day === null) return;
-    const grid = rows
-      .map((m) => compare(m).map((c) => (c.state === "miss" && c.dir ? (c.dir === "up" ? "🔼" : "🔽") : EMOJI[c.state])).join(""))
-      .join("\n");
     const score = won ? `${rows.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
-    const url = `https://www.digimondb.com${localizePath("/desafio", locale)}`;
-    const text = `${t("Digimon do Dia")} #${day} · ${score}\n${grid}\n${url}`;
+    const url = `digimondb.com${localizePath("/desafio", locale)}`;
+    const text = `${t("Digimon do Dia")} #${day} · ${score}\n${url}`;
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ text });
       else {
