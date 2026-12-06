@@ -14,6 +14,7 @@ import "@fontsource/noto-sans-jp/400.css";
 import "@fontsource/noto-sans-jp/500.css";
 import "../globals.css";
 import { SiteHeader } from "@/components/site-header";
+import { DigitalRain } from "@/components/digital-rain";
 import { SiteFooter } from "@/components/site-footer";
 import { ReportButton } from "@/components/report-button";
 import { I18nProvider } from "@/i18n/client";
@@ -64,6 +65,7 @@ export default async function RootLayout({ children, params }: { children: React
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-screen flex-col font-sans">
+        <DigitalRain className="fixed inset-0 -z-10 opacity-[0.3] dark:opacity-[0.16]" />
         <I18nProvider locale={locale} messages={uiMessages[locale]}>
           <SiteHeader />
           <main className="flex-1">{children}</main>
