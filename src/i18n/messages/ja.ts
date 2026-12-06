@@ -680,6 +680,8 @@ const ja: Record<string, string> = {
   "Próximo em": "次まで",
   "O secreto é maior": "正解はもっと上",
   "O secreto é menor": "正解はもっと下",
+  "Mais perto do secreto": "正解に近い",
+  "Mais longe do secreto": "正解から遠い",
   "Como jogar": "遊び方",
   "Todo dia há um Digimon secreto, o mesmo para todo mundo. Você tem {max} tentativas.": "毎日、全員共通のデジモンが1体選ばれます。チャンスは{max}回です。",
   "Verde: igual ao secreto. Amarelo: parecido (mesmo nível de estágio, ou parte dos tipos e famílias em comum).": "緑：正解と同じ。黄：近い（同じ段階レベル、またはタイプやフィールドの一部が共通）。",

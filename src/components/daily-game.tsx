@@ -219,6 +219,9 @@ export function DailyGame() {
       .slice(0, 8);
   }, [query, pool, guesses]);
 
+  const closeness = (m: Mon) => compare(m).reduce((s, c) => s + (c.state === "hit" ? 2 : c.state === "near" ? 1 : 0), 0);
+  const best = rows.length ? Math.max(...rows.map(closeness)) : null;
+
   useEffect(() => setActive(0), [query]);
 
   function finish(next: string[]) {
@@ -422,6 +425,11 @@ export function DailyGame() {
                             <DigimonAvatar name={m.name} imageUrl={m.image} className="h-9 w-9 shrink-0" sizes="36px" />
                             <span className="min-w-0 flex-1 truncate font-medium">{display(m)}</span>
                             {locale !== "ja" && m.nameJp && <span className="truncate text-xs text-muted">{m.nameJp}</span>}
+                            {best !== null && (closeness(m) > best ? (
+                              <ArrowUp size={15} className="shrink-0 text-emerald-500" aria-label={t("Mais perto do secreto")} />
+                            ) : (
+                              <ArrowDown size={15} className="shrink-0 text-rose-500" aria-label={t("Mais longe do secreto")} />
+                            ))}
                           </button>
                         </li>
                       ))}

@@ -680,6 +680,8 @@ const en: Record<string, string> = {
   "Próximo em": "Next in",
   "O secreto é maior": "The secret one is higher",
   "O secreto é menor": "The secret one is lower",
+  "Mais perto do secreto": "Closer to the secret one",
+  "Mais longe do secreto": "Further from the secret one",
   "Como jogar": "How to play",
   "Todo dia há um Digimon secreto, o mesmo para todo mundo. Você tem {max} tentativas.": "Every day there's a secret Digimon, the same for everyone. You have {max} guesses.",
   "Verde: igual ao secreto. Amarelo: parecido (mesmo nível de estágio, ou parte dos tipos e famílias em comum).": "Green: same as the secret one. Yellow: close (same stage level, or some types or families in common).",
