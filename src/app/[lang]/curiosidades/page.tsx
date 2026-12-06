@@ -212,10 +212,10 @@ export default async function Curiosities({ params }: { params: Promise<{ lang: 
             </ul>
             {variants.length > VARIANT_PREVIEW + 2 && (
               <>
-                <label htmlFor="variantes-mais" className="mt-3 flex cursor-pointer items-center justify-center gap-1.5 rounded-[6px] border border-dashed border-line py-2 text-sm font-medium text-muted transition-colors hover:border-primary/60 hover:text-primary peer-focus-visible:border-primary group-has-checked:hidden">
+                <label htmlFor="variantes-mais" className="nav-more mt-3 py-2 text-sm peer-focus-visible:underline group-has-checked:hidden">
                   {t("Ver mais {n}", { n: variants.length - VARIANT_PREVIEW })}<ChevronDown size={15} aria-hidden="true" />
                 </label>
-                <label htmlFor="variantes-mais" className="mt-3 hidden cursor-pointer items-center justify-center gap-1.5 rounded-[6px] border border-dashed border-line py-2 text-sm font-medium text-muted transition-colors hover:border-primary/60 hover:text-primary peer-focus-visible:border-primary group-has-checked:flex">
+                <label htmlFor="variantes-mais" className="nav-more mt-3 hidden py-2 text-sm peer-focus-visible:underline group-has-checked:flex">
                   {t("Ver menos")}<ChevronUp size={15} aria-hidden="true" />
                 </label>
               </>

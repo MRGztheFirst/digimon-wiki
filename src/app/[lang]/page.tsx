@@ -125,7 +125,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <span className="text-muted">{t("Populares:")}</span>
               {quickLinks.map((q, i) => (
                 <span key={q.slug}>
-                  <Link href={`/digimon/${q.slug}`} className="text-accent hover:underline">{q.name}</Link>
+                  <Link href={`/digimon/${q.slug}`} className="link">{q.name}</Link>
                   {i < quickLinks.length - 1 && <span className="text-muted">,</span>}
                 </span>
               ))}
@@ -279,7 +279,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
                 );
               })}
             </ul>
-            <Link href="/tipos" className="mt-5 inline-block text-sm font-medium text-accent hover:underline">{t("Ver todos os {n} tipos", { n: fmt(nTypes) })} →</Link>
+            <Link href="/tipos" className="nav-link mt-5">{t("Ver todos os {n} tipos", { n: fmt(nTypes) })}</Link>
           </Section>
         </div>
 

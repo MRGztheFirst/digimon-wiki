@@ -212,7 +212,7 @@ export function EvolutionTree({ graph, slug, choices, current }: { graph: GraphD
                 </Chip>
               );
             })}
-            <button className="text-xs font-medium text-accent hover:underline" onClick={() => setKinds(new Set(Object.keys(EVOLUTION_KINDS).filter((k) => k !== "normal")))}>
+            <button className="link text-xs font-medium" onClick={() => setKinds(new Set(Object.keys(EVOLUTION_KINDS).filter((k) => k !== "normal")))}>
               {t("Só especiais")}
             </button>
           </FilterRow>
@@ -395,7 +395,7 @@ function ScopeNote({ current, onAll }: { current: Current; onAll: () => void }) 
       {current ? (
         <span>
           {t("Só as evoluções que existem em {name}.", { name: current.name })}{" "}
-          <button type="button" onClick={onAll} className="font-medium text-accent hover:underline">{t("Ver todas as obras")}</button>
+          <button type="button" onClick={onAll} className="link font-medium">{t("Ver todas as obras")}</button>
         </span>
       ) : (
         <span>{t("Esta visão junta todas as obras: jogos, V-Pets, card games e anime. Nenhum jogo tem todas essas evoluções. Escolha uma obra acima para ver a árvore dela.")}</span>
@@ -639,7 +639,7 @@ function EdgeGroup({ title, edges, byId, pick, onEdge }: { title: string; edges:
               type="button"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
-              className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-[6px] border border-dashed border-line py-1.5 text-xs font-medium text-muted transition-colors hover:border-primary/60 hover:text-primary"
+              className="nav-more mt-1.5 py-1.5 text-xs"
             >
               <ChevronDown size={14} className={cn("transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")} />
               {open ? t("Ver menos") : t("Ver mais {n}", { n: hidden })}
@@ -708,12 +708,12 @@ function ContextList({ contexts }: { contexts: GEdge["contexts"] }) {
                   <div className="mt-1 text-xs">
                     {c.dw1 ? <Dw1Card b={c.dw1} /> : <><span className="text-muted">{t("Requisitos:")} </span>{c.requirements}</>}
                     {c.source?.url?.startsWith("/") ? (
-                      <Link href={c.source.url} className="mt-1 block text-[11px] text-accent hover:underline">
+                      <Link href={c.source.url} className="link mt-1 block text-[11px]">
                         {t("Fonte:")} {c.source.title}
                         {c.basis && <span className="text-muted"> · {t("compilado de {fontes}", { fontes: c.basis })}</span>}
                       </Link>
                     ) : c.source?.url && (
-                      <a href={c.source.url} target="_blank" rel="noreferrer" className="mt-1 block text-[11px] text-accent hover:underline">{t("Fonte:")} {c.source.title}</a>
+                      <a href={c.source.url} target="_blank" rel="noreferrer" className="link mt-1 block text-[11px]">{t("Fonte:")} {c.source.title}</a>
                     )}
                   </div>
                 )}

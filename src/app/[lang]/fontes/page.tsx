@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "@/components/link";
 import { Carousel } from "@/components/carousel";
 import { Pill } from "@/components/badges";
@@ -176,8 +176,8 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
                   </div>
                 ))}
               </div>
-              <Link href="/fontes/compilacao" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                {t("Ver o que foi cruzado em cada jogo")} <ArrowRight size={14} aria-hidden="true" />
+              <Link href="/fontes/compilacao" className="nav-link mt-4">
+                {t("Ver o que foi cruzado em cada jogo")}
               </Link>
             </Section>
 
@@ -206,8 +206,8 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
                     <div className="label mb-1 text-primary">{t("Compilado pela equipe")}</div>
                     <div className="font-display text-xl font-semibold">{ownSource.title}</div>
                     {ownSource.notes && <p className="mt-1.5 max-w-2xl text-sm text-muted">{td(ownSource.notes)}</p>}
-                    <Link href="/fontes/compilacao" className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                      {t("Ver o que foi cruzado em cada jogo")} <ArrowRight size={14} aria-hidden="true" />
+                    <Link href="/fontes/compilacao" className="nav-link mt-3">
+                      {t("Ver o que foi cruzado em cada jogo")}
                     </Link>
                   </div>
                 </div>

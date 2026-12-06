@@ -90,7 +90,7 @@ function Folded({ items, more, less, inner = "flex flex-col gap-1.5" }: { items:
     <>
       {items.slice(0, PREVIEW)}
       <details className="group/more basis-full">
-        <summary className="cursor-pointer list-none text-[13px] font-medium text-accent hover:underline [&::-webkit-details-marker]:hidden">
+        <summary className="link cursor-pointer list-none text-[13px] font-medium [&::-webkit-details-marker]:hidden">
           <span className="group-open/more:hidden">{more}</span>
           <span className="hidden group-open/more:inline">{less}</span>
         </summary>
@@ -228,8 +228,8 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
       <>
         <span className="text-sm font-medium">{general ? t("{name} ainda não tem status registrados.", { name: d.name }) : t("Sem status de {name} em {game}.", { name: d.name, game: game.short })}</span>
         {elsewhere ? (
-          <Link href={`${href(listSlugs, mode)}&jogo=${elsewhere.key}#status`} className="text-[13px] font-medium text-accent hover:underline">
-            {t("Ver em {game}", { game: elsewhere.short })} →
+          <Link href={`${href(listSlugs, mode)}&jogo=${elsewhere.key}#status`} className="nav-link text-[13px]">
+            {t("Ver em {game}", { game: elsewhere.short })}
           </Link>
         ) : (
           <span className="max-w-64 text-xs leading-relaxed text-muted">{t("Ele não tem ficha em nenhum dos jogos com status: Cyber Sleuth, Time Stranger, Sunburst & Moonlight e Super Xros Wars.")}</span>
@@ -615,7 +615,7 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
                           <div key={d.id} className="min-w-0">
                             {g.length ? (
                               <details className="group/games">
-                                <summary className="cursor-pointer list-none text-[13px] font-medium text-accent hover:underline [&::-webkit-details-marker]:hidden">
+                                <summary className="link cursor-pointer list-none text-[13px] font-medium [&::-webkit-details-marker]:hidden">
                                   {t("Ver por jogo ({n})", { n: g.length })}
                                 </summary>
                                 <ul className="mt-2 space-y-2">

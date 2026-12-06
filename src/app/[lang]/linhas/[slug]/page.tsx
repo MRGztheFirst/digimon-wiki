@@ -75,13 +75,13 @@ export default async function LinePage({ params, searchParams }: { params: Promi
         <div className="flex flex-wrap items-center gap-2">
           <StageBadge stage={d.stage} />
           <AttributeBadge attribute={d.attribute} />
-          <Link href={`/digimon/${d.slug}`} className="text-sm font-medium text-accent hover:underline">{t("Abrir página de {name}", { name: d.name })} →</Link>
+          <Link href={`/digimon/${d.slug}`} className="nav-link">{t("Abrir página de {name}", { name: d.name })}</Link>
         </div>
       </PageHeader>
       <Container className="py-8">
         {graph.edges.length === 0 && !currentChoice ? (
           <div className="card p-8 text-center text-muted">
-            {t("Nenhuma evolução cadastrada para {name} ainda.", { name: d.name })}{editorEnabled() && <> <Link href="/admin/evolucoes/nova" className="text-primary hover:underline">{t("Adicionar evolução")}</Link>.</>}
+            {t("Nenhuma evolução cadastrada para {name} ainda.", { name: d.name })}{editorEnabled() && <> <Link href="/admin/evolucoes/nova" className="link">{t("Adicionar evolução")}</Link>.</>}
           </div>
         ) : (
           <EvolutionTree graph={graph} slug={d.slug} choices={choices} current={currentChoice} />

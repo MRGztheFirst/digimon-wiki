@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { ArrowRight, ArrowUpRight, BookOpen, Code, Database, GitBranch, Heart, Languages, MessageCircle, MessageSquareWarning, Scale, Share2 } from "lucide-react";
+import { ArrowUpRight, BookOpen, Code, Database, GitBranch, Heart, Languages, MessageCircle, MessageSquareWarning, Scale, Share2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { Container, PageHeader } from "@/components/ui";
 import { DigimonAvatar } from "@/components/digimon-avatar";
@@ -104,8 +104,8 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
                   </li>
                 ))}
               </ul>
-              <Link href="/fontes" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                {t("Ver todas as fontes e níveis de confiabilidade")} <ArrowRight size={15} />
+              <Link href="/fontes" className="nav-link">
+                {t("Ver todas as fontes e níveis de confiabilidade")}
               </Link>
             </section>
 

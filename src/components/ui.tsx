@@ -1,5 +1,4 @@
 import Link from "@/components/link";
-import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getI18n } from "@/i18n/server";
 
@@ -62,14 +61,9 @@ export function Section({
 export async function SeeAll({ href, children, icon }: { href: string; children?: React.ReactNode; icon?: React.ReactNode }) {
   const { t } = await getI18n();
   return (
-    <Link
-      href={href}
-      className="group inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[6px] border border-line bg-surface px-3 text-[13px] font-medium text-fg/85 transition-colors hover:border-primary/70 hover:text-primary"
-    >
+    <Link href={href} className={icon ? "nav-link nav-link-icon shrink-0" : "nav-link shrink-0"}>
       {children ?? t("Ver todos")}
-      <span className="text-muted transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none motion-reduce:transform-none" aria-hidden="true">
-        {icon ?? <ArrowRight size={14} />}
-      </span>
+      {icon}
     </Link>
   );
 }

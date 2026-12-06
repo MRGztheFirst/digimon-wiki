@@ -161,7 +161,7 @@ export async function TaxonomyTermPage({ kind, slug, page }: { kind: TaxonomyKin
               {paragraphs(term.details).map((p, i) => <p key={i} className="text-muted">{p}</p>)}
             </div>
           )}
-          <Section title={`Digimon (${result.total})`} action={<Link href={`/digimon?${t.filterKey}=${slug}`} className="text-sm font-medium text-accent hover:underline">{tr("Refinar na busca avançada")} →</Link>}>
+          <Section title={`Digimon (${result.total})`} action={<Link href={`/digimon?${t.filterKey}=${slug}`} className="nav-link">{tr("Refinar na busca avançada")}</Link>}>
             <DigimonGrid items={result.items} empty={tr("Nenhum Digimon cadastrado nesta classificação ainda.")} />
             <Pagination page={result.page} total={result.total} pageSize={result.pageSize} makeHref={(p) => `/${kind}/${slug}?pagina=${p}`} />
           </Section>

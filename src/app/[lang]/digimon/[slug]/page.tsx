@@ -213,7 +213,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                 <Field label={t("Significado do nome")}>{td(d.nameMeaning)}</Field>
                 <Field label={t("Origem do design")}>{td(d.designOrigin)}</Field>
                 <Field label={t("Primeira aparição")}>{d.firstAppearance && `${td(d.firstAppearance)}${d.firstYear ? ` (${d.firstYear})` : ""}`}</Field>
-                <Field label={t("No Reference Book desde")}>{d.drbYear && <Link href={`/anos/${d.drbYear}`} className="text-accent hover:underline">{d.drbYear}</Link>}</Field>
+                <Field label={t("No Reference Book desde")}>{d.drbYear && <Link href={`/anos/${d.drbYear}`} className="link">{d.drbYear}</Link>}</Field>
               </dl>
             </div>
           </Section>
@@ -228,7 +228,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                   </span>
                 )}
               </Field>
-              <Field label={t("Tipo")}>{d.types.length > 0 && d.types.map((ty) => <Link key={ty.typeId} className="mr-3 text-accent hover:underline" href={`/tipos/${ty.type.slug}`}>{ln(ty.type)}</Link>)}</Field>
+              <Field label={t("Tipo")}>{d.types.length > 0 && d.types.map((ty) => <Link key={ty.typeId} className="link mr-3" href={`/tipos/${ty.type.slug}`}>{ln(ty.type)}</Link>)}</Field>
               <Field label={t("Atributo")}>{d.attribute && <AttributeBadge attribute={d.attribute} />}</Field>
               <Field label={t("Família")}>
                 {d.families.length > 0 && (
@@ -244,7 +244,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
               <Field label={t("Grupo / organização")}>
                 {d.groups.length > 0 && d.groups.map((g) => (
                   <span key={g.groupId} className="mr-3">
-                    <Link href={`/grupos/${g.group.slug}`} className="text-accent hover:underline">{ln(g.group)}</Link>
+                    <Link href={`/grupos/${g.group.slug}`} className="link">{ln(g.group)}</Link>
                     {g.role && <span className="text-muted"> — {td(g.role)}</span>}
                   </span>
                 ))}
@@ -340,12 +340,12 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
             id="status"
             title={t("Status base")}
             description={t("Números do nível inicial em cada jogo. Cada jogo tem a sua escala, então compare só dentro do mesmo jogo.")}
-            action={<Link href={`/comparar?d=${d.slug}#status`} className="shrink-0 text-sm font-medium text-accent hover:underline">{t("Comparar status")} →</Link>}
+            action={<Link href={`/comparar?d=${d.slug}#status`} className="nav-link shrink-0">{t("Comparar status")}</Link>}
           >
             <DigimonStats own={d.gameStats} all={allStats} />
           </Section>}
 
-          <Section id="evolucoes" title={t("Evoluções")} icon={<GitBranch size={18} />} action={<Link href={`/linhas/${d.slug}`} className="text-sm font-medium text-accent hover:underline">{t("Árvore completa")} →</Link>}
+          <Section id="evolucoes" title={t("Evoluções")} icon={<GitBranch size={18} />} action={<Link href={`/linhas/${d.slug}`} className="nav-link">{t("Árvore completa")}</Link>}
 >
             <div className="space-y-4">
               <EvoColumn title={t("Evolui a partir de")} icon={<ArrowLeft size={16} />} items={prev} self={d.name} direction="prev" />
@@ -428,8 +428,8 @@ async function EvoColumn({ title, icon, items, self, direction }: {
   const listed = items.filter((e) => e.imported).sort((a, b) => b.contexts.length - a.contexts.length || a.target.name.localeCompare(b.target.name));
   const plain = listed.filter((e) => e.kind === "normal" && !e.requirements);
   const annotated = listed.filter((e) => e.kind !== "normal" || e.requirements);
-  const toggle = "cursor-pointer rounded-full border border-dashed border-line px-2 py-0.5 text-[11px] font-medium text-muted transition-colors hover:border-primary/60 hover:text-primary peer-focus-visible:border-primary peer-focus-visible:text-primary";
-  const expand = "mt-2 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-dashed border-line py-1.5 text-xs font-medium text-muted transition-colors hover:border-primary/60 hover:text-primary peer-focus-visible:border-primary peer-focus-visible:text-primary";
+  const toggle = "link cursor-pointer px-1 py-0.5 text-[11px] font-medium peer-focus-visible:underline";
+  const expand = "nav-more mt-2 py-1.5 text-xs peer-focus-visible:underline";
   return (
     <div className="card flex flex-col p-5">
       <h3 className="mb-3 flex items-center gap-2 font-semibold">

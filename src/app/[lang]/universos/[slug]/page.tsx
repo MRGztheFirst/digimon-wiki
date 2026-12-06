@@ -151,7 +151,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
   const years = yearRange(m.year, m.endYear);
   const altName = locale === "ja" ? m.name : m.nameJp;
   const featureCats = (Object.keys(FEATURE_CATEGORIES) as FeatureCategory[]).filter((cat) => m.features.some((f) => f.category === cat));
-  const expand = "mt-3 flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border border-dashed border-line py-2 text-xs font-medium text-muted transition-colors hover:border-primary/60 hover:text-primary peer-focus-visible:border-primary peer-focus-visible:text-primary";
+  const expand = "nav-more mt-3 py-2 text-xs peer-focus-visible:underline";
   const stats: [string, number][] = [
     [t("Evoluções"), m.evolutionContexts.length],
     ["Digimon", cast.size],
@@ -239,7 +239,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                       <li key={f.id}>
                         <h4 className="font-semibold">{td(f.title)}</h4>
                         <FeatureBody text={td(f.body)} />
-                        {f.source?.url && <a href={f.source.url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs text-accent hover:underline">{t("Fonte:")} {f.source.title}</a>}
+                        {f.source?.url && <a href={f.source.url} target="_blank" rel="noreferrer" className="link mt-1 inline-block text-xs">{t("Fonte:")} {f.source.title}</a>}
                       </li>
                     ))}
                   </ul>

@@ -111,7 +111,7 @@ export default async function MatchupsPage({ params, searchParams }: { params: P
                   );
                 })}
               </ul>
-              <Link href="/atributos" className="mt-auto pt-5 text-sm font-medium text-accent hover:underline">{t("Ver todos os atributos")} →</Link>
+              <Link href="/atributos" className="nav-link mt-auto self-start pt-5">{t("Ver todos os atributos")}</Link>
             </aside>
           </div>
         </Section>
@@ -171,7 +171,7 @@ export default async function MatchupsPage({ params, searchParams }: { params: P
           {media.length > 0 && (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span>{t("Veja também:")}</span>
-              {media.map((m) => <Link key={m.slug} href={`/universos/${m.slug}`} className="text-accent hover:underline">{ln(m)}</Link>)}
+              {media.map((m) => <Link key={m.slug} href={`/universos/${m.slug}`} className="link">{ln(m)}</Link>)}
             </p>
           )}
         </footer>

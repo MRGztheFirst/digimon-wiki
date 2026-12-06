@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "@/components/link";
 import { StreakBadge } from "@/components/streak-badge";
 import { useI18n } from "@/i18n/client";
@@ -83,9 +83,8 @@ export function DailyTeaser({ className }: { className?: string }) {
           <span className="truncate text-xs text-muted">{text}</span>
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary">
+      <span className="nav-link nav-link-in shrink-0">
         <span className="hidden min-[400px]:inline">{cta}</span>
-        <ArrowRight size={15} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>
   );
