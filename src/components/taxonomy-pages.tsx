@@ -1,7 +1,7 @@
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { PX } from "@/components/pixel-icons";
-import { TAXONOMIES, getTaxonomyTerm, listTaxonomy, type TaxonomyKind } from "@/lib/taxonomy";
+import { TAXONOMIES, YEAR_BASES, getTaxonomyTerm, listTaxonomy, yearQuery, type TaxonomyKind, type YearBasis } from "@/lib/taxonomy";
 import { searchDigimon } from "@/lib/search";
 import { Container, PageHeader, Pagination, Section } from "./ui";
 import { DigimonGrid } from "./digimon-card";
@@ -11,10 +11,11 @@ import { StatusBadge } from "./badges";
 import { AttributeIcon, FamilyIcon } from "./icons";
 import { getI18n } from "@/i18n/server";
 import { DigimonAvatar } from "./digimon-avatar";
+import { YearBasisPanel, YearBasisProvider, YearBasisSwitch } from "./year-basis";
 
 type Mon = { slug: string; name: string; imageUrl: string | null };
 
-async function previews(kind: TaxonomyKind): Promise<Map<string, Mon[]>> {
+async function previews(kind: TaxonomyKind, basis: YearBasis = "estreia"): Promise<Map<string, Mon[]>> {
   const mon = { slug: true, name: true, imageUrl: true } as const;
   const take = 5;
   if (kind === "atributos") {
@@ -30,11 +31,13 @@ async function previews(kind: TaxonomyKind): Promise<Map<string, Mon[]>> {
     return new Map(rows.map((r) => [r.slug, r.members.map((x) => x.digimon)]));
   }
   if (kind === "anos") {
-    const rows = await db.digimon.findMany({ where: { firstYear: { not: null }, imageUrl: { not: null } }, orderBy: [{ viewCount: "desc" }, { number: "asc" }], select: { ...mon, firstYear: true } });
+    const rows = await db.digimon.findMany({ where: { imageUrl: { not: null } }, orderBy: [{ viewCount: "desc" }, { number: "asc" }], select: { ...mon, firstYear: true, drbYear: true } });
     const map = new Map<string, Mon[]>();
-    for (const { firstYear, ...m } of rows) {
-      const list = map.get(String(firstYear)) ?? [];
-      if (list.length < take) map.set(String(firstYear), [...list, m]);
+    for (const { firstYear, drbYear, ...m } of rows) {
+      const year = basis === "reference-book" ? drbYear : firstYear;
+      if (!year) continue;
+      const list = map.get(String(year)) ?? [];
+      if (list.length < take) map.set(String(year), [...list, m]);
     }
     return map;
   }
@@ -48,7 +51,33 @@ function TermIcon({ kind, slug, name, color, size }: { kind: TaxonomyKind; slug:
   return <span className="shrink-0 rounded-[2px]" style={{ width: Math.max(6, size / 4), height: size, background: color ?? "var(--muted)" }} />;
 }
 
-export async function TaxonomyIndexPage({ kind }: { kind: TaxonomyKind }) {
+async function YearsIndexPage({ basis }: { basis: YearBasis }) {
+  const { t: tr } = await getI18n();
+  const bases = Object.keys(YEAR_BASES) as YearBasis[];
+  const data = await Promise.all(bases.map(async (b) => [b, await listTaxonomy("anos", b), await previews("anos", b)] as const));
+
+  return (
+    <YearBasisProvider initial={basis}>
+      <PageHeader
+        crumbs={[[null, tr(TAXONOMIES.anos.title)]]}
+        eyebrow={tr("Classificação")}
+        title={tr(TAXONOMIES.anos.title)}
+        subtitle={bases.map((b) => <YearBasisPanel key={b} value={b}>{tr(YEAR_BASES[b].intro)}</YearBasisPanel>)}
+        aside={<YearBasisSwitch />}
+      />
+      <Container className="space-y-10 py-10">
+        {data.map(([b, items, mons]) => (
+          <YearBasisPanel key={b} value={b}>
+            <TermGrid items={items} kind="anos" mons={mons} query={yearQuery(b)} />
+          </YearBasisPanel>
+        ))}
+      </Container>
+    </YearBasisProvider>
+  );
+}
+
+export async function TaxonomyIndexPage({ kind, basis = "estreia" }: { kind: TaxonomyKind; basis?: YearBasis }) {
+  if (kind === "anos") return <YearsIndexPage basis={basis} />;
   const { t: tr } = await getI18n();
   const t = TAXONOMIES[kind];
   const [items, mons] = await Promise.all([listTaxonomy(kind), previews(kind)]);
@@ -70,7 +99,7 @@ export async function TaxonomyIndexPage({ kind }: { kind: TaxonomyKind }) {
   );
 }
 
-function TermGrid({ items, kind, mons }: { items: Awaited<ReturnType<typeof listTaxonomy>>; kind: TaxonomyKind; mons: Map<string, Mon[]> }) {
+function TermGrid({ items, kind, mons, query = "" }: { items: Awaited<ReturnType<typeof listTaxonomy>>; kind: TaxonomyKind; mons: Map<string, Mon[]>; query?: string }) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((i) => {
@@ -79,7 +108,7 @@ function TermGrid({ items, kind, mons }: { items: Awaited<ReturnType<typeof list
         return (
           <div key={i.slug} className="reveal min-w-0">
             <Link
-              href={`/${kind}/${i.slug}`}
+              href={`/${kind}/${i.slug}${query}`}
               className="card group relative flex h-full flex-col overflow-hidden transition-[border-color,transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-[var(--c)] hover:shadow-[0_16px_34px_-16px_var(--c)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               style={{ ["--c" as string]: c }}
             >
@@ -138,21 +167,24 @@ function Watermark({ kind, slug, name, color, legendary }: { kind: TaxonomyKind;
   return <Icon size={120} strokeWidth={1.5} style={{ color }} />;
 }
 
-export async function TaxonomyTermPage({ kind, slug, page }: { kind: TaxonomyKind; slug: string; page: number }) {
+export async function TaxonomyTermPage({ kind, slug, page, basis = "estreia" }: { kind: TaxonomyKind; slug: string; page: number; basis?: YearBasis }) {
   const { t: tr } = await getI18n();
   const t = TAXONOMIES[kind];
-  const term = await getTaxonomyTerm(kind, slug);
+  const years = kind === "anos" ? YEAR_BASES[basis] : null;
+  const filterKey = years?.filterKey ?? t.filterKey;
+  const query = years ? yearQuery(basis) : "";
+  const term = await getTaxonomyTerm(kind, slug, basis);
   if (!term) notFound();
-  const result = await searchDigimon({ [t.filterKey]: slug, pagina: page, ordem: "estagio" }, 36);
+  const result = await searchDigimon({ [filterKey]: slug, pagina: page, ordem: "estagio" }, 36);
   const unconfirmedFamily =
     kind === "familias"
       ? await db.digimonFamily.count({ where: { family: { slug }, status: { not: "official" } } })
       : 0;
-  const siblings = await listTaxonomy(kind);
+  const siblings = await listTaxonomy(kind, basis);
 
   return (
     <div>
-      <PageHeader crumbs={[[`/${kind}`, tr(t.title)], [null, term.name]]} eyebrow={tr(t.singular)} title={<span className="flex items-center gap-4"><TermIcon kind={kind} slug={term.slug} name={term.name} color={term.color} size={56} />{term.name}</span>} subtitle={term.subtitle} />
+      <PageHeader crumbs={[[`/${kind}${query}`, tr(t.title)], [null, term.name]]} eyebrow={tr(years?.singular ?? t.singular)} title={<span className="flex items-center gap-4"><TermIcon kind={kind} slug={term.slug} name={term.name} color={term.color} size={56} />{term.name}</span>} subtitle={term.subtitle} />
       <Container className="grid gap-10 py-10 lg:grid-cols-[1fr_260px]">
         <div className="min-w-0 space-y-10">
           {(term.description || term.details) && (
@@ -161,9 +193,9 @@ export async function TaxonomyTermPage({ kind, slug, page }: { kind: TaxonomyKin
               {paragraphs(term.details).map((p, i) => <p key={i} className="text-muted">{p}</p>)}
             </div>
           )}
-          <Section title={`Digimon (${result.total})`} action={<Link href={`/digimon?${t.filterKey}=${slug}`} className="nav-link">{tr("Refinar na busca avançada")}</Link>}>
+          <Section title={`Digimon (${result.total})`} action={<Link href={`/digimon?${filterKey}=${slug}`} className="nav-link">{tr("Refinar na busca avançada")}</Link>}>
             <DigimonGrid items={result.items} empty={tr("Nenhum Digimon cadastrado nesta classificação ainda.")} />
-            <Pagination page={result.page} total={result.total} pageSize={result.pageSize} makeHref={(p) => `/${kind}/${slug}?pagina=${p}`} />
+            <Pagination page={result.page} total={result.total} pageSize={result.pageSize} makeHref={(p) => `/${kind}/${slug}${query ? `${query}&` : "?"}pagina=${p}`} />
           </Section>
         </div>
         <aside>
@@ -172,7 +204,7 @@ export async function TaxonomyTermPage({ kind, slug, page }: { kind: TaxonomyKin
             <ul className="scroll-slim max-h-[70vh] space-y-0.5 overflow-auto">
               {siblings.map((s) => (
                 <li key={s.slug}>
-                  <Link href={`/${kind}/${s.slug}`} className={`flex items-center justify-between rounded-[4px] px-2 py-1.5 text-sm hover:bg-surface-2 ${s.slug === slug ? "bg-surface-2 font-semibold" : "text-muted"}`}>
+                  <Link href={`/${kind}/${s.slug}${query}`} className={`flex items-center justify-between rounded-[4px] px-2 py-1.5 text-sm hover:bg-surface-2 ${s.slug === slug ? "bg-surface-2 font-semibold" : "text-muted"}`}>
                     <span className="flex items-center gap-2 truncate">
                       <TermIcon kind={kind} slug={s.slug} name={s.name} color={s.color} size={18} />
                       {s.name}

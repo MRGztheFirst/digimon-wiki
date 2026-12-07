@@ -42,6 +42,40 @@ export const TAXONOMIES = {
 } as const;
 export type TaxonomyKind = keyof typeof TAXONOMIES;
 
+export const YEAR_BASES = {
+  estreia: {
+    label: "Data de estreia",
+    singular: "Ano de estreia",
+    filterKey: "ano",
+    intro: TAXONOMIES.anos.intro,
+  },
+  "reference-book": {
+    label: "Reference Book",
+    singular: "Ano no Reference Book",
+    filterKey: "rb",
+    intro: "Os Digimon separados pelo ano em que entraram no Digimon Reference Book, o catálogo oficial da Bandai. Os mais novos costumam aparecer primeiro no card game e nos V-Pets.",
+  },
+} as const;
+export type YearBasis = keyof typeof YEAR_BASES;
+export const YEAR_BASIS_PARAM = "criterio";
+
+export function yearBasis(value?: string | string[] | null): YearBasis {
+  return value === "reference-book" ? "reference-book" : "estreia";
+}
+
+export function yearQuery(basis: YearBasis) {
+  return basis === "estreia" ? "" : `?${YEAR_BASIS_PARAM}=${basis}`;
+}
+
+async function yearCounts(basis: YearBasis) {
+  if (basis === "reference-book") {
+    const rows = await db.digimon.groupBy({ by: ["drbYear"], where: { drbYear: { not: null } }, _count: { _all: true }, orderBy: { drbYear: "desc" } });
+    return rows.map((r) => ({ year: r.drbYear!, count: r._count._all }));
+  }
+  const rows = await db.digimon.groupBy({ by: ["firstYear"], where: { firstYear: { not: null } }, _count: { _all: true }, orderBy: { firstYear: "desc" } });
+  return rows.map((r) => ({ year: r.firstYear!, count: r._count._all }));
+}
+
 export type TaxItem = {
   slug: string;
   name: string;
@@ -54,7 +88,7 @@ export type TaxItem = {
   legendary?: boolean;
 };
 
-export async function listTaxonomy(kind: TaxonomyKind): Promise<TaxItem[]> {
+export async function listTaxonomy(kind: TaxonomyKind, basis: YearBasis = "estreia"): Promise<TaxItem[]> {
   const { locale, t, td, ln } = await getI18n();
   const ja = locale === "ja";
   switch (kind) {
@@ -81,18 +115,18 @@ export async function listTaxonomy(kind: TaxonomyKind): Promise<TaxItem[]> {
         slug: g.slug, name: ln(g), subtitle: ja ? (g.nameJp ? t(g.name) === g.nameJp ? null : t(g.name) : null) : g.nameJp, description: td(g.description), color: g.legendary ? "#facc15" : "#94a3b8", count: g._count.members, legendary: g.legendary,
       }));
     case "anos": {
-      const years = await db.digimon.groupBy({ by: ["firstYear"], where: { firstYear: { not: null } }, _count: { _all: true }, orderBy: { firstYear: "desc" } });
-      const newest = years[0]?.firstYear;
+      const years = await yearCounts(basis);
+      const newest = years[0]?.year;
       return years.map((y) => ({
-        slug: String(y.firstYear), name: String(y.firstYear),
-        subtitle: y.firstYear === newest ? t("Mais recentes") : null,
-        color: "var(--primary)", count: y._count._all,
+        slug: String(y.year), name: String(y.year),
+        subtitle: y.year === newest ? t("Mais recentes") : null,
+        color: "var(--primary)", count: y.count,
       }));
     }
   }
 }
 
-export async function getTaxonomyTerm(kind: TaxonomyKind, slug: string) {
-  const all = await listTaxonomy(kind);
+export async function getTaxonomyTerm(kind: TaxonomyKind, slug: string, basis: YearBasis = "estreia") {
+  const all = await listTaxonomy(kind, basis);
   return all.find((i) => i.slug === slug) ?? null;
 }

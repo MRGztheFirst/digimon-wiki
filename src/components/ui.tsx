@@ -23,17 +23,27 @@ export async function Breadcrumbs({ items }: { items: [href: string | null, labe
 }
 
 export function PageHeader({
-  title, subtitle, eyebrow, children, crumbs,
+  title, subtitle, eyebrow, children, crumbs, aside,
 }: {
-  title: React.ReactNode; subtitle?: React.ReactNode; eyebrow?: React.ReactNode; children?: React.ReactNode; crumbs?: [string | null, string][];
+  title: React.ReactNode; subtitle?: React.ReactNode; eyebrow?: React.ReactNode; children?: React.ReactNode; crumbs?: [string | null, string][]; aside?: React.ReactNode;
 }) {
+  const heading = (
+    <>
+      {eyebrow && <div className="label mb-3">{eyebrow}</div>}
+      <h1 className="max-w-4xl font-display text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">{title}</h1>
+      {subtitle && <div className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{subtitle}</div>}
+    </>
+  );
   return (
     <div className="border-b border-line">
       <Container className="pb-8 pt-8 md:pb-10 md:pt-10">
         {crumbs && <Breadcrumbs items={crumbs} />}
-        {eyebrow && <div className="label mb-3">{eyebrow}</div>}
-        <h1 className="max-w-4xl font-display text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">{title}</h1>
-        {subtitle && <div className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">{subtitle}</div>}
+        {aside ? (
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-10">
+            <div className="min-w-0">{heading}</div>
+            <div className="shrink-0">{aside}</div>
+          </div>
+        ) : heading}
         {children && <div className="mt-6">{children}</div>}
       </Container>
     </div>

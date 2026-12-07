@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { AttributeIcon, FamilyIcon, hasAttributeIcon, hasFamilyIcon } from "@/components/icons";
 
 type Opt = [value: string, label: string, color?: string | null];
-type SelectKey = "estagio" | "atributo" | "tipo" | "familia" | "grupo" | "ano" | "jogo" | "anime" | "midia";
+type SelectKey = "estagio" | "atributo" | "tipo" | "familia" | "grupo" | "ano" | "rb" | "jogo" | "anime" | "midia";
 type Options = Record<SelectKey, Opt[]>;
 type OnPick = (name: string, value: string) => void;
 
@@ -21,6 +21,7 @@ const GROUPS: [title: string, fields: [SelectKey, string, LucideIcon | PixelIcon
     ["familia", "Família", PX.families],
     ["grupo", "Grupo / organização", PX.groups],
     ["ano", "Ano de estreia", PX.years],
+    ["rb", "Ano no Reference Book", PX.bookmark],
   ]],
   ["Aparições", [
     ["jogo", "Jogo", PX.game],

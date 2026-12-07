@@ -214,8 +214,12 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                 <Field label={t("Significado do nome")}>{td(d.nameMeaning)}</Field>
                 <Field label={t("Origem do design")}>{td(d.designOrigin)}</Field>
                 <Field label={t("Primeira aparição")}>{d.firstAppearance && td(d.firstAppearance)}</Field>
-                <Field label={t("Ano de estreia")}>{d.firstYear && <Link href={`/anos/${d.firstYear}`} className="link">{d.firstYear}</Link>}</Field>
-                <Field label={t("No Reference Book desde")}>{d.drbYear}</Field>
+                {(d.firstYear || d.drbYear) && (
+                  <div className="grid sm:grid-cols-2 sm:gap-x-6 sm:[&>div]:border-0">
+                    <Field label={t("Ano de estreia")}>{d.firstYear && <Link href={`/anos/${d.firstYear}`} className="link">{d.firstYear}</Link>}</Field>
+                    <Field label={t("No Reference Book desde")}>{d.drbYear && <Link href={`/anos/${d.drbYear}?criterio=reference-book`} className="link">{d.drbYear}</Link>}</Field>
+                  </div>
+                )}
               </dl>
             </div>
           </Section>
