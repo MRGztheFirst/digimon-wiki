@@ -184,9 +184,9 @@ function MenuPanel({ item, pathname }: { item: NavItem; pathname: string }) {
           </div>
         ))}
         {item.footer && (
-          <div className="mt-1 flex items-center gap-1 border-t border-line px-1 pt-2 text-xs" style={{ gridColumn: "1 / -1" }}>
+          <div className="mt-2 flex items-center gap-2 border-t border-line px-1.5 pb-1.5 pt-2.5 text-xs" style={{ gridColumn: "1 / -1" }}>
             {item.footer.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={isActive(pathname, l.href) ? "page" : undefined} className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-muted transition-colors hover:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)] hover:text-fg">
+              <Link key={l.href} href={l.href} aria-current={isActive(pathname, l.href) ? "page" : undefined} className="flex items-center gap-2 rounded-full px-3 py-2 text-muted transition-colors hover:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)] hover:text-fg">
                 <l.icon />
                 {t(l.label)}
               </Link>
