@@ -287,6 +287,28 @@ h1, h2, h3 { text-wrap: balance; }
     --neon: #4ade80;
   }
 
+  .site-bar {
+    background: color-mix(in oklab, var(--bg) 84%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .site-bar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--holo) 60%, transparent) 18%, color-mix(in oklab, var(--holo-2) 45%, transparent) 82%, transparent);
+    opacity: 0.7;
+  }
+  .bar-lit {
+    z-index: 1;
+    background: linear-gradient(90deg, var(--holo), var(--primary));
+    box-shadow: 0 0 10px 1px color-mix(in oklab, var(--holo) 55%, transparent);
+  }
+
   .holo-track { scrollbar-width: none; }
   .holo-track::-webkit-scrollbar { display: none; }
   .holo-fade {

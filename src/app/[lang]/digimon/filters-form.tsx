@@ -1,10 +1,8 @@
 "use client";
 
 import { useId, useRef, useState, useTransition } from "react";
-import {
-  ArrowDownUp, ArrowUpFromLine, ArrowUpToLine, BookOpen, CalendarDays, ChevronDown, Clapperboard, Filter, Gamepad2,
-  Hexagon, Layers, Loader2, Search, Shapes, Tag, Users, X, Zap, type LucideIcon,
-} from "lucide-react";
+import { ArrowDownUp, ArrowUpFromLine, ArrowUpToLine, ChevronDown, Filter, Loader2, Search, X, type LucideIcon } from "lucide-react";
+import { PX, type PixelIcon } from "@/components/pixel-icons";
 import type { SearchFilters } from "@/lib/search";
 import { useI18n, useLocaleRouter } from "@/i18n/client";
 import { cn } from "@/lib/utils";
@@ -15,19 +13,19 @@ type SelectKey = "estagio" | "atributo" | "tipo" | "familia" | "grupo" | "ano" |
 type Options = Record<SelectKey, Opt[]>;
 type OnPick = (name: string, value: string) => void;
 
-const GROUPS: [title: string, fields: [SelectKey, string, LucideIcon][]][] = [
+const GROUPS: [title: string, fields: [SelectKey, string, LucideIcon | PixelIcon][]][] = [
   ["Classificação", [
-    ["estagio", "Estágio", Layers],
-    ["atributo", "Atributo", Hexagon],
-    ["tipo", "Tipo", Tag],
-    ["familia", "Família", Shapes],
-    ["grupo", "Grupo / organização", Users],
-    ["ano", "Ano no Reference Book", CalendarDays],
+    ["estagio", "Estágio", PX.stages],
+    ["atributo", "Atributo", PX.attributes],
+    ["tipo", "Tipo", PX.types],
+    ["familia", "Família", PX.families],
+    ["grupo", "Grupo / organização", PX.groups],
+    ["ano", "Ano no Reference Book", PX.years],
   ]],
   ["Aparições", [
-    ["jogo", "Jogo", Gamepad2],
-    ["anime", "Anime / filme", Clapperboard],
-    ["midia", "Outras mídias", BookOpen],
+    ["jogo", "Jogo", PX.game],
+    ["anime", "Anime / filme", PX.movie],
+    ["midia", "Outras mídias", PX.manga],
   ]],
 ];
 
@@ -115,7 +113,7 @@ export function SearchFiltersForm({ values, options }: { values: SearchFilters; 
         </Group>
 
         <Group title={t("Golpes e habilidades")}>
-          <TextField name="habilidade" label={t("Habilidade ou golpe")} icon={Zap} placeholder={t("ex.: {x}", { x: "Flame, Laser" })} defaultValue={values.habilidade} />
+          <TextField name="habilidade" label={t("Habilidade ou golpe")} icon={PX.zap} placeholder={t("ex.: {x}", { x: "Flame, Laser" })} defaultValue={values.habilidade} />
         </Group>
 
         <fieldset>
@@ -172,7 +170,7 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 function SelectField({
   name, label, icon: Icon, options, defaultValue, allLabel, clearLabel, onPick,
 }: {
-  name: SelectKey; label: string; icon: LucideIcon; options: Opt[]; defaultValue?: string; allLabel: string; clearLabel: string; onPick: OnPick;
+  name: SelectKey; label: string; icon: LucideIcon | PixelIcon; options: Opt[]; defaultValue?: string; allLabel: string; clearLabel: string; onPick: OnPick;
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue ?? "");
@@ -235,7 +233,7 @@ function SelectField({
   );
 }
 
-function TextField({ name, label, icon: Icon, placeholder, defaultValue }: { name: string; label: string; icon: LucideIcon; placeholder?: string; defaultValue?: string }) {
+function TextField({ name, label, icon: Icon, placeholder, defaultValue }: { name: string; label: string; icon: LucideIcon | PixelIcon; placeholder?: string; defaultValue?: string }) {
   const id = useId();
   const on = !!defaultValue;
   return (

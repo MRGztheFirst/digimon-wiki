@@ -1,6 +1,6 @@
 import Link from "@/components/link";
 import type { Metadata } from "next";
-import { GitBranch } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { cardSelect } from "@/lib/queries";
 import { Container, PageHeader, Section } from "@/components/ui";
@@ -48,7 +48,7 @@ export default async function LinesIndex({ params }: { params: Promise<{ lang: s
         </div>
       </PageHeader>
       <Container className="space-y-12 py-10">
-        <Section title={t("Comece por um Novato")} icon={<GitBranch size={20} />} description={t("Digimon de estágio Novato (e Híbridos de Frontier) que possuem evoluções cadastradas.")}>
+        <Section title={t("Comece por um Novato")} icon={<PX.lines size={20} />} description={t("Digimon de estágio Novato (e Híbridos de Frontier) que possuem evoluções cadastradas.")}>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {roots.map((d) => (
               <Link key={d.id} href={`/linhas/${d.slug}`} className="card group flex items-center gap-3 p-3 transition hover:border-fg/40">

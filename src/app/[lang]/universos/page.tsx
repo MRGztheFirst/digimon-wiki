@@ -1,6 +1,7 @@
 import Link from "@/components/link";
 import type { Metadata } from "next";
-import { ChevronDown, Scale } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { Container, PageHeader } from "@/components/ui";
 import { MEDIA_ICONS as ICONS, MediaTimeline, getTimelineFaces, timelineInclude } from "@/components/media-timeline";
@@ -64,7 +65,7 @@ export default async function UniversesPage({ params, searchParams }: { params: 
         title={t("Cada universo tem suas próprias regras")}
         subtitle={t("Evoluções, requisitos, estágios e até atributos podem mudar de um jogo ou mídia para outro. Aqui cada obra tem sua página — nada é tratado como regra universal.")}
       >
-        <Link href="/universos/comparar" className="btn btn-primary"><Scale size={16} aria-hidden="true" /> {t("Comparar um Digimon entre jogos")}</Link>
+        <Link href="/universos/comparar" className="btn btn-primary"><PX.compare size={16} aria-hidden="true" /> {t("Comparar um Digimon entre jogos")}</Link>
       </PageHeader>
 
       <Container className="py-10">

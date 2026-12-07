@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Globe, HandHeart, Heart, Hourglass, MessageSquareWarning, Server, Share2, Star } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { Container, PageHeader } from "@/components/ui";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { pixPayload, qrPath } from "@/lib/pix";
@@ -23,22 +24,22 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
   const qr = brazil ? qrPath(payload) : null;
 
   const costs: [React.ComponentType<{ size?: number }>, string, string][] = [
-    [Globe, t("Domínio"), t("O endereço digimondb.com, renovado todo ano.")],
-    [Server, t("Servidor"), t("O site roda num servidor próprio, pago todo mês.")],
-    [Hourglass, t("Tempo no projeto"), t("Mais horas para adicionar obras, traduzir perfis e corrigir os erros que vocês relatam.")],
+    [PX.universes, t("Domínio"), t("O endereço digimondb.com, renovado todo ano.")],
+    [PX.server, t("Servidor"), t("O site roda num servidor próprio, pago todo mês.")],
+    [PX.hourglass, t("Tempo no projeto"), t("Mais horas para adicionar obras, traduzir perfis e corrigir os erros que vocês relatam.")],
   ];
 
   const helps: [React.ComponentType<{ size?: number }>, string, string, string | null][] = [
-    [MessageSquareWarning, t("Encontrou um erro?"), t("Use o botão azul no canto de qualquer página. Ele abre um relato no GitHub já com o link da página, e eu corrijo assim que puder."), null],
-    [Share2, t("Divulgue o site"), t("Mande o link para quem joga ou assiste Digimon. Cada pessoa nova ajuda o projeto a continuar."), null],
-    [Star, t("Dê uma estrela no GitHub"), t("O código do site é aberto. Uma estrela no repositório ajuda mais gente a encontrar o projeto."), REPO],
+    [PX.report, t("Encontrou um erro?"), t("Use o botão azul no canto de qualquer página. Ele abre um relato no GitHub já com o link da página, e eu corrijo assim que puder."), null],
+    [PX.share, t("Divulgue o site"), t("Mande o link para quem joga ou assiste Digimon. Cada pessoa nova ajuda o projeto a continuar."), null],
+    [PX.star, t("Dê uma estrela no GitHub"), t("O código do site é aberto. Uma estrela no repositório ajuda mais gente a encontrar o projeto."), REPO],
   ];
 
   const pixCard = qr && (
     <div className="card rise-in overflow-hidden">
       <div className="flex items-center gap-3 border-b border-line px-5 py-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
-          <HandHeart size={20} />
+          <PX.support size={20} />
         </span>
         <div className="min-w-0">
           <h2 className="font-display text-lg font-semibold leading-tight">{t("Doe com Pix")}</h2>
@@ -65,7 +66,7 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
     <div className="card rise-in overflow-hidden">
       <div className="flex items-center gap-3 border-b border-line px-5 py-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
-          <Heart size={20} />
+          <PX.support size={20} />
         </span>
         <div className="min-w-0">
           <h2 className="font-display text-lg font-semibold leading-tight">{t("Doe pelo GitHub Sponsors")}</h2>

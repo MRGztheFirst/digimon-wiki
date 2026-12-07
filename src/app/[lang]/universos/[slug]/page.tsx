@@ -1,7 +1,8 @@
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ArrowRight, ChevronDown, ChevronUp, GitBranch, Layers, ListChecks, Scale, Sparkles, Star, Users } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, ListChecks } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { cardSelect, type CardDigimon } from "@/lib/queries";
 import { Breadcrumbs, Container, Section } from "@/components/ui";
@@ -27,10 +28,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 }
 
 const FEATURE_ICONS: Record<FeatureCategory, React.ReactNode> = {
-  "evolution-system": <GitBranch size={18} />,
+  "evolution-system": <PX.lines size={18} />,
   requirements: <ListChecks size={18} />,
-  "exclusive-system": <Star size={18} />,
-  particularity: <Sparkles size={18} />,
+  "exclusive-system": <PX.star size={18} />,
+  particularity: <PX.sparkles size={18} />,
 };
 
 const GROUP_PREVIEW = 24;
@@ -177,7 +178,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
               {altName && <div style={delay(120)} className={cn("rise-in mt-2 text-lg text-muted", locale !== "ja" && "font-jp")}>{altName}</div>}
               {m.description && <p style={delay(160)} className="rise-in mt-4 max-w-2xl text-[15px] leading-relaxed text-fg/80">{td(m.description)}</p>}
               <div style={delay(220)} className="rise-in mt-6 flex flex-wrap gap-2">
-                <Link href={`/universos/comparar?m=${m.slug}`} className="btn btn-primary"><Scale size={16} aria-hidden="true" /> {t("Comparar com outra obra")}</Link>
+                <Link href={`/universos/comparar?m=${m.slug}`} className="btn btn-primary"><PX.compare size={16} aria-hidden="true" /> {t("Comparar com outra obra")}</Link>
                 <Link href={`/digimon?${kind === "game" ? "jogo" : kind === "anime" || kind === "movie" ? "anime" : "midia"}=${m.slug}`} className="btn btn-ghost">{t("Buscar Digimon desta obra")}</Link>
               </div>
             </div>
@@ -250,7 +251,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
         )}
 
         {m.stages.length > 0 && (
-          <Section title={t("Estágios disponíveis")} icon={<Layers size={20} />}>
+          <Section title={t("Estágios disponíveis")} icon={<PX.stages size={20} />}>
             <div className="flex flex-wrap gap-2">
               {m.stages.map((s) => (
                 <Link key={s.stageId} href={`/estagios/${s.stage.slug}`} className="rounded-[4px] border px-3 py-2 text-sm" style={{ borderColor: `${s.stage.color}66`, background: `${s.stage.color}14` }}>
@@ -333,7 +334,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
         </Section>
 
         {m.appearances.length > 0 && (
-          <Section title={t("Digimon disponíveis ({n})", { n: num(m.appearances.length) })} icon={<Users size={20} />}>
+          <Section title={t("Digimon disponíveis ({n})", { n: num(m.appearances.length) })} icon={<PX.groups size={20} />}>
             <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
               {m.appearances.map((a) => (
                 <DigimonCard key={a.id} d={a.digimon} className="reveal" extra={(a.role || a.form) && <div className="line-clamp-2 text-[11px] text-muted">{[td(a.role), td(a.form)].filter(Boolean).join(" · ")}</div>} />
@@ -343,7 +344,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
         )}
 
         {exclusiveDigimon.length > 0 && (
-          <Section title={t("Digimon que não aparecem em outras obras cadastradas")} icon={<Star size={20} />} description={t("Calculado a partir das aparições registradas nesta wiki — pode mudar conforme novos dados forem adicionados.")}>
+          <Section title={t("Digimon que não aparecem em outras obras cadastradas")} icon={<PX.star size={20} />} description={t("Calculado a partir das aparições registradas nesta wiki — pode mudar conforme novos dados forem adicionados.")}>
             <div className="flex flex-wrap gap-2">{exclusiveDigimon.map((a) => <DigimonChip key={a.id} d={a.digimon} size="sm" />)}</div>
           </Section>
         )}

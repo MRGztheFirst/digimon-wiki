@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { Container, PageHeader, Section } from "@/components/ui";
 import { MatchupCycle, MatchupPair, NodeIcon, type MatchupNode } from "@/components/matchup-cycle";
@@ -84,7 +85,7 @@ export default async function MatchupsPage({ params, searchParams }: { params: P
               </Link>
             ))}
           </nav>
-          <p className="flex items-center gap-2 text-xs text-muted"><Info size={14} aria-hidden="true" />{t("Regras deste jogo, não da franquia inteira.")}</p>
+          <p className="flex items-center gap-2 text-xs text-muted"><PX.about size={14} aria-hidden="true" />{t("Regras deste jogo, não da franquia inteira.")}</p>
         </div>
 
         <Section title={t("Atributos")} description={t("O ciclo clássico: cada atributo vence um e perde para outro.")}>

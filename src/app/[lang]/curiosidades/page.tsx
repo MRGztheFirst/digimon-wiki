@@ -1,6 +1,7 @@
 import Link from "@/components/link";
 import type { Metadata } from "next";
-import { ArrowRight, CalendarClock, ChevronDown, ChevronUp, Crown, Dna, Layers, Lightbulb, Shapes, User, Users } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { cardSelect, type CardDigimon } from "@/lib/queries";
 import { Container, PageHeader, Section } from "@/components/ui";
@@ -53,12 +54,12 @@ export default async function Curiosities({ params }: { params: Promise<{ lang: 
   const years = new Set([...media.map((m) => m.year ?? 0), ...debuts.keys()]);
 
   const toc = [
-    { id: "fatos", icon: Lightbulb, n: trivia.length, label: t("Curiosidades") },
-    { id: "grupos", icon: Crown, n: groups.length, label: t("Grupos") },
-    { id: "fusoes", icon: Dna, n: fusions.length, label: t("Fusões") },
-    { id: "especiais", icon: Layers, n: specials.length, label: t("Evoluções especiais") },
-    { id: "variantes", icon: Shapes, n: variants.length, label: t("Variantes") },
-    { id: "cronologia", icon: CalendarClock, n: years.size, label: t("Anos na cronologia") },
+    { id: "fatos", icon: PX.trivia, n: trivia.length, label: t("Curiosidades") },
+    { id: "grupos", icon: PX.crown, n: groups.length, label: t("Grupos") },
+    { id: "fusoes", icon: PX.dna, n: fusions.length, label: t("Fusões") },
+    { id: "especiais", icon: PX.card, n: specials.length, label: t("Evoluções especiais") },
+    { id: "variantes", icon: PX.shapes, n: variants.length, label: t("Variantes") },
+    { id: "cronologia", icon: PX.years, n: years.size, label: t("Anos na cronologia") },
   ];
 
   return (
@@ -114,7 +115,7 @@ export default async function Curiosities({ params }: { params: Promise<{ lang: 
                   <span className="absolute inset-x-0 top-0 h-1" style={{ background: accent }} aria-hidden="true" />
                   {g.legendary && <span className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-[0.07] blur-2xl transition-opacity duration-500 group-hover/card:opacity-20" style={{ background: LEGENDARY }} aria-hidden="true" />}
                   <Link href={`/grupos/${g.slug}`} className="flex items-center gap-2 font-display text-lg font-semibold leading-tight hover:text-primary">
-                    {g.legendary ? <Crown size={17} style={{ color: LEGENDARY }} aria-hidden="true" /> : <Users size={17} className="text-muted" aria-hidden="true" />}
+                    {g.legendary ? <PX.crown size={17} style={{ color: LEGENDARY }} aria-hidden="true" /> : <PX.groups size={17} className="text-muted" aria-hidden="true" />}
                     {ln(g)}
                   </Link>
                   {g.nameJp && ln(g) !== g.nameJp && <div className="mt-0.5 font-jp text-xs text-muted">{g.nameJp}</div>}
@@ -152,7 +153,7 @@ export default async function Curiosities({ params }: { params: Promise<{ lang: 
                     <span className="flex items-start gap-3">
                       <span className="fuse-sign mt-4 text-xl font-light text-muted">+</span>
                       <span className="flex w-16 flex-col items-center gap-1.5">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-line text-muted"><User size={22} aria-hidden="true" /></span>
+                        <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-line text-muted"><PX.user size={22} aria-hidden="true" /></span>
                         <span className="text-xs font-medium text-muted">Tamer</span>
                       </span>
                     </span>

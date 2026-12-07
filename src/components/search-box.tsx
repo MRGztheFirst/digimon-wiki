@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ChartNoAxesColumnIncreasing, Globe, Hexagon, Search, Shield, SlidersHorizontal, Swords, Tags, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { PX, type PixelIcon } from "@/components/pixel-icons";
 import { useEffect, useId, useRef, useState } from "react";
 import { DigimonAvatar } from "./digimon-avatar";
 import { cn } from "@/lib/utils";
@@ -60,17 +61,17 @@ type Props = {
 
 type Option = { href: string; digimon?: SearchResult; term?: SearchTerm };
 
-const TERM_ICONS: Record<string, LucideIcon> = {
-  universo: Globe,
-  estagio: ChartNoAxesColumnIncreasing,
-  atributo: Hexagon,
-  tipo: Tags,
-  familia: Shield,
-  grupo: Users,
+const TERM_ICONS: Record<string, LucideIcon | PixelIcon> = {
+  universo: PX.universes,
+  estagio: PX.stages,
+  atributo: PX.attributes,
+  tipo: PX.types,
+  familia: PX.families,
+  grupo: PX.groups,
 };
 
 function TermIcon({ kind }: { kind: string }) {
-  const Icon = TERM_ICONS[kind] ?? Tags;
+  const Icon = TERM_ICONS[kind] ?? PX.types;
   return (
     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[6px] bg-primary/10 text-primary" aria-hidden="true">
       <Icon size={18} />
@@ -93,7 +94,7 @@ export function SearchBox({ compact, placeholder, onPick, autoFocus, className, 
   const options: Option[] = [...results.map((d) => ({ href: `/digimon/${d.slug}`, digimon: d })), ...terms.map((x) => ({ href: x.href, term: x }))];
   const enc = encodeURIComponent(term);
   const more = [
-    { href: `/digimon?habilidade=${enc}`, icon: Swords, label: t("Golpes e habilidades com “{q}”", { q: term }) },
+    { href: `/digimon?habilidade=${enc}`, icon: PX.matchups, label: t("Golpes e habilidades com “{q}”", { q: term }) },
     { href: `/digimon?para=${enc}`, icon: ArrowRight, label: t("Quem evolui para “{q}”", { q: term }) },
     { href: `/digimon?de=${enc}`, icon: ArrowLeft, label: t("Quem evolui de “{q}”", { q: term }) },
     { href: `/digimon?q=${enc}`, icon: SlidersHorizontal, label: t("Ver todos os resultados na busca avançada") },

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/link";
-import { ArrowUpRight, BookOpen, Code, Database, GitBranch, Heart, Languages, MessageCircle, MessageSquareWarning, Scale, Share2 } from "lucide-react";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { Container, PageHeader } from "@/components/ui";
 import { DigimonAvatar } from "@/components/digimon-avatar";
@@ -38,10 +39,10 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   ]);
 
   const stats: [React.ComponentType<{ size?: number }>, string, string][] = [
-    [Database, num(nDigimon), t("Digimon")],
-    [GitBranch, num(nEvo), t("evoluções")],
-    [BookOpen, num(nMedia), t("universos")],
-    [Languages, "3", t("idiomas")],
+    [PX.sources, num(nDigimon), t("Digimon")],
+    [PX.lines, num(nEvo), t("evoluções")],
+    [PX.manga, num(nMedia), t("universos")],
+    [PX.languages, "3", t("idiomas")],
   ];
 
   const sources: [string, string, string][] = [
@@ -52,8 +53,8 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
 
   const contacts: [React.ComponentType<{ size?: number }>, string, string, string][] = [
     [MessageCircle, "Reddit", "u/yArt__", REDDIT],
-    [Code, "GitHub", "MRGztheFirst", GITHUB],
-    [GitBranch, t("Código do site"), "digimon-wiki", REPO],
+    [PX.code, "GitHub", "MRGztheFirst", GITHUB],
+    [PX.lines, t("Código do site"), "digimon-wiki", REPO],
   ];
 
   return (
@@ -111,12 +112,12 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
 
             <section className="reveal grid gap-4 sm:grid-cols-2">
               <div className="card space-y-2 p-5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><MessageSquareWarning size={18} /></span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><PX.report size={18} /></span>
                 <h3 className="font-semibold">{t("Encontrou um erro?")}</h3>
                 <p className="text-sm leading-relaxed text-muted">{t("Use o botão azul no canto de qualquer página. Ele abre um relato no GitHub já com o link da página, e eu corrijo assim que puder.")}</p>
               </div>
               <div className="card space-y-2 p-5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><Share2 size={18} /></span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary"><PX.share size={18} /></span>
                 <h3 className="font-semibold">{t("Quer usar os dados?")}</h3>
                 <p className="text-sm leading-relaxed text-muted">{t("Fale comigo pelo Reddit ou pelo GitHub. Se usar, dê crédito ao Digimon DB e às fontes originais: Wikimon, Digi-API e Digimon Reference Book.")}</p>
               </div>
@@ -144,7 +145,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
                     <DigimonAvatar name={fav.name} imageUrl={fav.imageUrl} color={fav.stage?.color} sizes="56px" className="h-14 w-14 shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
                     <div className="relative min-w-0 flex-1">
                       <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "color-mix(in oklab, var(--c) 70%, var(--fg))" }}>
-                        <Heart size={11} className="fill-current transition-transform group-hover:scale-125" />
+                        <PX.support size={11} className="fill-current transition-transform group-hover:scale-125" />
                         {t("Digimon favorito")}
                       </div>
                       <div className="truncate font-display text-lg font-semibold leading-tight">{fav.name}</div>
@@ -170,7 +171,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
             </div>
 
             <div className="card reveal space-y-2 border-dashed p-5">
-              <div className="flex items-center gap-2 text-sm font-semibold"><Scale size={16} className="text-muted" />{t("Aviso legal")}</div>
+              <div className="flex items-center gap-2 text-sm font-semibold"><PX.compare size={16} className="text-muted" />{t("Aviso legal")}</div>
               <p className="text-sm leading-relaxed text-muted"><OwnerLinks text={t("Enciclopédia feita por fã. Digimon, seus nomes e artes são propriedade de Bandai Namco e Toei Animation. Este projeto não é afiliado a elas.")} /></p>
             </div>
           </aside>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { Circle, CircleSlash, Cog, Droplet, Flame, Leaf, Moon, Mountain, Snowflake, Sun, Wind, Zap } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { AttributeIcon } from "./icons";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 export type MatchupNode = { key: string; label: string; color: string; attr?: string };
 type Point = readonly [number, number];
 
-const ELEMENT_ICONS = { fire: Flame, water: Droplet, plant: Leaf, electric: Zap, wind: Wind, earth: Mountain, light: Sun, dark: Moon, neutral: Circle, ice: Snowflake, steel: Cog, null: CircleSlash };
+const ELEMENT_ICONS = { fire: PX.flame, water: PX.droplet, plant: PX.leaf, electric: PX.zap, wind: PX.wind, earth: PX.mountain, light: Sun, dark: Moon, neutral: PX.circle, ice: PX.snowflake, steel: PX.cog, null: PX.circleSlash };
 const WIN = "#34d399";
 const LOSE = "#fb7185";
 const W = 400;
@@ -19,7 +20,7 @@ const CENTER: Point = [200, 215];
 
 export function NodeIcon({ node, size }: { node: MatchupNode; size: number }) {
   if (node.attr) return <AttributeIcon slug={node.attr} name={node.label} size={size} />;
-  const Icon = ELEMENT_ICONS[node.key as keyof typeof ELEMENT_ICONS] ?? Circle;
+  const Icon = ELEMENT_ICONS[node.key as keyof typeof ELEMENT_ICONS] ?? PX.circle;
   return <Icon size={size} strokeWidth={2.2} aria-hidden="true" style={{ color: `color-mix(in oklab, ${node.color} 78%, var(--fg))` }} />;
 }
 

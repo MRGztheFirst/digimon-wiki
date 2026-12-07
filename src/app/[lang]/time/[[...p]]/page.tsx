@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { permanentRedirect } from "next/navigation";
-import { AlertTriangle, Plus, RotateCcw, Route, X } from "lucide-react";
+import { Plus, RotateCcw, X } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import Link from "@/components/link";
 import { db } from "@/lib/db";
 import { Breadcrumbs, Container, Section } from "@/components/ui";
@@ -181,7 +182,7 @@ export default async function TeamPage(props: Props) {
       {!statsOf(d) && <span className="mt-2 text-[11px] text-muted">{t("Sem status em {game}.", { game: game.short })}</span>}
       {routeGame && (
         <Link href={`/rota/${gameCode(game.key)}/-/${d.slug}`} className="mt-auto inline-flex items-center gap-1 rounded-md px-1.5 pt-3 text-[11px] font-medium text-muted transition-colors hover:text-primary">
-          <Route size={12} aria-hidden="true" />
+          <PX.route size={12} aria-hidden="true" />
           {t("Como conseguir")}
         </Link>
       )}
@@ -251,7 +252,7 @@ export default async function TeamPage(props: Props) {
               {weakest && fact(t("Ponto fraco"), `${weakest.abbr} · ${weakest.rank}`)}
               {holes.length > 0 && (
                 <span className="flex items-center gap-1.5 font-medium text-rose-500">
-                  <AlertTriangle size={14} aria-hidden="true" />
+                  <PX.warning size={14} aria-hidden="true" />
                   {t("Fraqueza em comum: {list}", { list: holes.map((r) => rowLabel(r.key)).join(", ") })}
                 </span>
               )}
@@ -375,7 +376,7 @@ export default async function TeamPage(props: Props) {
                               <th scope="row" className="whitespace-nowrap px-5 py-2 text-left font-medium">
                                 <span className="flex items-center gap-2">
                                   {r.head}
-                                  {hole && <AlertTriangle size={14} aria-label={t("Fraqueza em comum")} className="text-rose-500" />}
+                                  {hole && <PX.warning size={14} aria-label={t("Fraqueza em comum")} className="text-rose-500" />}
                                 </span>
                               </th>
                               {r.marks.map((m, i) => (

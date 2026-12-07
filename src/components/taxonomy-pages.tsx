@@ -1,6 +1,6 @@
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Crown, Users } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { TAXONOMIES, getTaxonomyTerm, listTaxonomy, type TaxonomyKind } from "@/lib/taxonomy";
 import { searchDigimon } from "@/lib/search";
 import { Container, PageHeader, Pagination, Section } from "./ui";
@@ -44,7 +44,7 @@ async function previews(kind: TaxonomyKind): Promise<Map<string, Mon[]>> {
 function TermIcon({ kind, slug, name, color, size }: { kind: TaxonomyKind; slug: string; name: string; color?: string | null; size: number }) {
   if (kind === "atributos" && slug !== "no-data") return <AttributeIcon slug={slug} name={name} size={size} />;
   if (kind === "familias") return <FamilyIcon slug={slug} name={name} size={size} />;
-  if (kind === "anos") return <CalendarDays size={size} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />;
+  if (kind === "anos") return <PX.years size={size} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />;
   return <span className="shrink-0 rounded-[2px]" style={{ width: Math.max(6, size / 4), height: size, background: color ?? "var(--muted)" }} />;
 }
 
@@ -113,7 +113,7 @@ function TermGrid({ items, kind, mons }: { items: Awaited<ReturnType<typeof list
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5 font-display text-lg font-semibold leading-tight transition-colors group-hover:text-[color-mix(in_oklab,var(--c)_65%,var(--fg))]">
-                      {i.legendary && <Crown size={15} className="shrink-0" style={{ color: c }} />}
+                      {i.legendary && <PX.crown size={15} className="shrink-0" style={{ color: c }} />}
                       <span className="truncate">{i.name}</span>
                     </span>
                     {i.subtitle && <span className="block truncate text-xs text-muted">{i.subtitle}</span>}
@@ -133,8 +133,8 @@ function TermGrid({ items, kind, mons }: { items: Awaited<ReturnType<typeof list
 function Watermark({ kind, slug, name, color, legendary }: { kind: TaxonomyKind; slug: string; name: string; color: string; legendary?: boolean }) {
   if (kind === "atributos" && slug !== "no-data") return <AttributeIcon slug={slug} name={name} size={120} />;
   if (kind === "familias") return <FamilyIcon slug={slug} name={name} size={120} />;
-  if (kind === "anos") return <CalendarDays size={120} strokeWidth={1.5} style={{ color }} />;
-  const Icon = legendary ? Crown : Users;
+  if (kind === "anos") return <PX.years size={120} strokeWidth={1.5} style={{ color }} />;
+  const Icon = legendary ? PX.crown : PX.groups;
   return <Icon size={120} strokeWidth={1.5} style={{ color }} />;
 }
 

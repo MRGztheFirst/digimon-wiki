@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { BookOpen, Check, ChevronDown, Clapperboard, Egg, Gamepad2, Layers, Library, Search, Sparkles, Tv } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { MEDIA_KINDS, mediaKindOf, type MediaKind } from "@/lib/constants";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,7 @@ import { cn } from "@/lib/utils";
 export type MediaChoice = { slug: string; name: string; kind: string; count: number; main: boolean };
 
 const ORDER: MediaKind[] = ["game", "anime", "movie", "vpet", "card", "manga", "other"];
-const ICONS = { anime: Tv, movie: Clapperboard, manga: BookOpen, game: Gamepad2, vpet: Egg, card: Layers, other: Sparkles };
+const ICONS = { anime: PX.tv, movie: PX.movie, manga: PX.manga, game: PX.game, vpet: PX.egg, card: PX.card, other: PX.sparkles };
 
 type Row = { slug: string | null; name: string; count: number | null; kind: MediaKind | null };
 
@@ -25,7 +26,7 @@ export function MediaPicker({ choices, current, onPick }: { choices: MediaChoice
   const listId = useId();
 
   const selected = choices.find((c) => c.slug === current) ?? null;
-  const SelectedIcon = selected ? ICONS[mediaKindOf(selected.kind)] : Library;
+  const SelectedIcon = selected ? ICONS[mediaKindOf(selected.kind)] : PX.sources;
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();

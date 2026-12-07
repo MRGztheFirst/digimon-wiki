@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ArrowLeftRight, ArrowRight, ChevronRight, RotateCcw, UsersRound, X } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, ChevronRight, RotateCcw, X } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import Link from "@/components/link";
 import { db } from "@/lib/db";
 import { Breadcrumbs, Container, Section } from "@/components/ui";
@@ -202,7 +203,7 @@ export default async function RoutePage(props: Props) {
               <span className="flex flex-wrap gap-2 sm:ml-auto">
                 {teamGame && to && (
                   <Link href={`/time/${gameCode(teamGame.key)}/${encodeTeam([to.number])}`} className="btn btn-ghost h-8 px-3 text-[13px]">
-                    <UsersRound size={14} aria-hidden="true" />
+                    <PX.team size={14} aria-hidden="true" />
                     {t("Pôr no time")}
                   </Link>
                 )}

@@ -1,6 +1,7 @@
 import Link from "@/components/link";
 import type { Metadata } from "next";
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, GitBranch, Info, Layers3 } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { cardSelect } from "@/lib/queries";
 import { Container, Missing, PageHeader } from "@/components/ui";
@@ -106,7 +107,7 @@ export default async function CompareUniverses({ params, searchParams }: { param
         {!d ? (
           <div className="card overflow-hidden">
             <div className="flex flex-col items-center gap-3 px-6 pb-6 pt-10 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><Layers3 size={22} /></span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary"><PX.games size={22} /></span>
               <h2 className="font-display text-xl font-semibold">{t("Escolha um Digimon para começar")}</h2>
               <p className="max-w-lg text-sm text-muted">{t("Use a busca acima ou comece por um destes. As obras com mais dados dele entram na comparação automaticamente.")}</p>
             </div>
@@ -142,12 +143,12 @@ export default async function CompareUniverses({ params, searchParams }: { param
                   <Stat value={[...prevRows, ...nextRows].filter((r) => r.cells.size > 0).length} label={t("evoluções com obra")} />
                 </div>
               )}
-              <Link href={`/linhas/${d.slug}`} className="btn btn-ghost h-10 shrink-0"><GitBranch size={15} />{t("Ver árvore")}</Link>
+              <Link href={`/linhas/${d.slug}`} className="btn btn-ghost h-10 shrink-0"><PX.lines size={15} />{t("Ver árvore")}</Link>
             </div>
 
             {totalWorks === 0 ? (
               <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-muted"><Layers3 size={22} /></span>
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-muted"><PX.games size={22} /></span>
                 <h2 className="font-display text-xl font-semibold">{t("Ainda não há dados de {name} por obra", { name: d.name })}</h2>
                 <p className="max-w-lg text-sm text-muted">{t("Nenhuma evolução ou aparição dele está registrada em jogos, animes ou outras obras. Veja a página dele ou escolha outro Digimon na busca acima.")}</p>
                 <div className="mt-2 flex flex-wrap justify-center gap-2">
@@ -196,7 +197,7 @@ export default async function CompareUniverses({ params, searchParams }: { param
                     </tr>
                   </thead>
                   <tbody>
-                    <GroupRow icon={<Info size={13} />} title={t("Visão geral")} span={columns.length} />
+                    <GroupRow icon={<PX.about size={13} />} title={t("Visão geral")} span={columns.length} />
                     <tr>
                       <RowHead>{t("Aparece na obra")}</RowHead>
                       {columns.map((m) => {
@@ -359,7 +360,7 @@ async function EvoRow({ row: r, columns }: { row: Row; columns: Column[] }) {
                       {r.label && <span className="mb-1.5 block text-xs font-medium text-fg">{r.label}</span>}
                       {r.requirements && (
                         <>
-                          <span className="label mb-1 flex items-center gap-1.5 text-[11px]"><Info size={12} />{t("Requisito geral")}</span>
+                          <span className="label mb-1 flex items-center gap-1.5 text-[11px]"><PX.about size={12} />{t("Requisito geral")}</span>
                           <span className="block text-[13px] leading-relaxed text-fg">{r.requirements}</span>
                           <span className="mt-2 block border-t border-line pt-2 text-[11px] leading-snug text-muted">{t("A fonte não diz em qual obra esse requisito vale.")}</span>
                         </>

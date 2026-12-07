@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Award, CalendarDays, Check, CircleHelp, Eye, Flag, Hexagon, Layers, Search, Share2, Tags, Target, Timer, Trophy, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Eye, Search, X } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import Link from "@/components/link";
 import { DigimonAvatar } from "@/components/digimon-avatar";
 import { useI18n } from "@/i18n/client";
@@ -286,11 +287,11 @@ export function DailyGame() {
   if (!secret || day === null) return <div className="card h-56 animate-pulse" aria-busy="true" />;
 
   const columns = [
-    { label: t("Estágio"), icon: Layers },
-    { label: t("Atributo"), icon: Hexagon },
-    { label: t("Tipo"), icon: Tags },
-    { label: t("Família"), icon: Flag },
-    { label: t("Estreia"), icon: CalendarDays },
+    { label: t("Estágio"), icon: PX.stages },
+    { label: t("Atributo"), icon: PX.attributes },
+    { label: t("Tipo"), icon: PX.types },
+    { label: t("Família"), icon: PX.families },
+    { label: t("Estreia"), icon: PX.years },
   ];
   const art = artSources(secret.image);
   const current = Math.min(rows.length + (over ? 0 : 1), MAX_GUESSES);
@@ -329,7 +330,7 @@ export function DailyGame() {
                   aria-expanded={help}
                   className={cn("btn h-7 gap-1.5 rounded-full px-2.5 text-xs", help ? "btn-primary" : "btn-ghost")}
                 >
-                  <CircleHelp size={14} aria-hidden="true" />
+                  <PX.help size={14} aria-hidden="true" />
                   {t("Como jogar")}
                 </button>
               </div>
@@ -378,7 +379,7 @@ export function DailyGame() {
                 )}
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="btn btn-primary h-10 gap-2 px-4" onClick={share}>
-                    {copied ? <Check size={16} aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
+                    {copied ? <Check size={16} aria-hidden="true" /> : <PX.share size={16} aria-hidden="true" />}
                     {copied ? t("Copiado!") : t("Compartilhar resultado")}
                   </button>
                   <Link href={`/digimon/${secret.slug}`} className="btn btn-ghost h-10 px-4">{t("Ver a página")}</Link>
@@ -451,10 +452,10 @@ export function DailyGame() {
 
         {over && (
           <div className="relative grid grid-cols-2 border-t border-line sm:grid-cols-4">
-            <Stat icon={<Trophy size={15} className="text-muted" />} label={t("Vitórias")} value={`${stats.wins}/${stats.played}`} />
+            <Stat icon={<PX.trophy size={15} className="text-muted" />} label={t("Vitórias")} value={`${stats.wins}/${stats.played}`} />
             <Stat icon={streak > 0 ? <StreakBadge n={streak} compact /> : null} label={t("Sequência")} value={streak > 0 ? "" : "0"} />
-            <Stat icon={<Award size={15} className="text-muted" />} label={t("Melhor sequência")} value={String(stats.best)} />
-            <Stat icon={<Timer size={15} className="text-muted" />} label={t("Próximo em")} value={countdown} />
+            <Stat icon={<PX.award size={15} className="text-muted" />} label={t("Melhor sequência")} value={String(stats.best)} />
+            <Stat icon={<PX.timer size={15} className="text-muted" />} label={t("Próximo em")} value={countdown} />
           </div>
         )}
       </section>
@@ -468,14 +469,14 @@ export function DailyGame() {
             </button>
           </div>
           <ol className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <HelpStep visual={<Target size={18} />}>{t("Todo dia há um Digimon secreto, o mesmo para todo mundo. Você tem {max} tentativas.", { max: MAX_GUESSES })}</HelpStep>
+            <HelpStep visual={<PX.target size={18} />}>{t("Todo dia há um Digimon secreto, o mesmo para todo mundo. Você tem {max} tentativas.", { max: MAX_GUESSES })}</HelpStep>
             <HelpStep visual={<span className="flex gap-0.5"><span className="h-3.5 w-3.5 rounded-[3px] bg-emerald-500" /><span className="h-3.5 w-3.5 rounded-[3px] bg-amber-400" /></span>}>
               {t("Verde: igual ao secreto. Amarelo: parecido (mesmo nível de estágio, ou parte dos tipos e famílias em comum).")}
             </HelpStep>
             <HelpStep visual={<span className="flex"><ArrowUp size={15} /><ArrowDown size={15} /></span>}>{t("As setas dizem se o estágio ou o ano de estreia do secreto é maior ou menor.")}</HelpStep>
             <HelpStep visual={<Eye size={18} />}>{t("Depois de {n} erros, você pode ver uma imagem borrada do Digimon.", { n: HINT_AFTER })}</HelpStep>
             <HelpStep visual={<DigimonAvatar name={STREAK_FORMS[0].name} imageUrl={STREAK_FORMS[0].image} sizes="48px" className="h-7 w-7 rounded-full!" />}>{t("Acerte em dias seguidos e sua sequência evolui: de Digitama até WarGreymon.")}</HelpStep>
-            <HelpStep visual={<Timer size={18} />}>{t("Um novo Digimon aparece todo dia à meia-noite (horário de Brasília).")}</HelpStep>
+            <HelpStep visual={<PX.timer size={18} />}>{t("Um novo Digimon aparece todo dia à meia-noite (horário de Brasília).")}</HelpStep>
           </ol>
           <StreakLadder n={streak} open={ladder} onToggle={() => setLadder((v) => !v)} className="mt-5 border-t border-line pt-4" />
         </section>

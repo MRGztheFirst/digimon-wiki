@@ -2,7 +2,8 @@
 
 import Link from "@/components/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { ChevronDown, ChevronRight, ExternalLink, Focus, Info, List, Maximize, Minimize, Minus, Network, Plus, RotateCcw, Scan, Search, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ExternalLink, Focus, List, Maximize, Minimize, Minus, Plus, RotateCcw, Scan, Search, X } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import type { GEdge, GraphData, GraphFilters, GNode } from "@/lib/graph-types";
 import { COL_GAP, NODE_H, NODE_W, filterGraph, layoutGraph } from "@/lib/graph-layout";
 import { EVOLUTION_KINDS, MEDIA_KINDS, MEDIA_KIND_KEYS, evoKindOf, mediaKindOf } from "@/lib/constants";
@@ -221,7 +222,7 @@ export function EvolutionTree({ graph, slug, choices, current }: { graph: GraphD
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex rounded-[4px] border border-line p-0.5">
             <button className={cn("btn px-3 py-1.5", view === "tree" ? "bg-surface-2" : "")} onClick={() => setView("tree")}>
-              <Network size={15} /> {t("Árvore")}
+              <PX.network size={15} /> {t("Árvore")}
             </button>
             <button className={cn("btn px-3 py-1.5", view === "list" ? "bg-surface-2" : "")} onClick={() => setView("list")}>
               <List size={15} /> {t("Lista")}
@@ -391,7 +392,7 @@ function ScopeNote({ current, onAll }: { current: Current; onAll: () => void }) 
   const { t } = useI18n();
   return (
     <p className="flex items-start gap-2 rounded-[6px] border border-line bg-surface-2/60 px-3 py-2 text-sm text-muted">
-      <Info size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
+      <PX.about size={15} className="mt-0.5 shrink-0 text-primary" aria-hidden="true" />
       {current ? (
         <span>
           {t("Só as evoluções que existem em {name}.", { name: current.name })}{" "}

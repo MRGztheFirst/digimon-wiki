@@ -1,5 +1,5 @@
 import Link from "@/components/link";
-import { Shuffle } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { cardSelect } from "@/lib/queries";
 import { randomDigimon } from "@/lib/random";
@@ -192,7 +192,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           </Section>
         </div>
 
-        <Section title={t("Ao acaso")} description={t("Uma seleção diferente a cada visita.")} action={<SeeAll href="/digimon/aleatorio" icon={<Shuffle size={14} />}>{t("Sortear um")}</SeeAll>}>
+        <Section title={t("Ao acaso")} description={t("Uma seleção diferente a cada visita.")} action={<SeeAll href="/digimon/aleatorio" icon={<PX.random size={14} />}>{t("Sortear um")}</SeeAll>}>
           <DigimonGrid items={random} />
         </Section>
 

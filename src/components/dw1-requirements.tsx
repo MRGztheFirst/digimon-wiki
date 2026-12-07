@@ -1,4 +1,5 @@
-import { Clock, Sparkles } from "lucide-react";
+import { Clock } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import type { Dw1Breakdown } from "@/lib/dw1";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ function Chips({ items, always }: { items: string[]; always?: boolean }) {
 function Special({ text, label }: { text: string; label?: string }) {
   return (
     <p className="flex items-start gap-1.5 text-xs leading-relaxed text-muted">
-      <Sparkles size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
+      <PX.sparkles size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
       <span>{label && <span className="font-medium text-fg/80">{label}: </span>}{text}</span>
     </p>
   );

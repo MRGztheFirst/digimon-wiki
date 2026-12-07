@@ -2,19 +2,22 @@
 
 import Link from "@/components/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, HandHeart, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
+import { PX } from "./pixel-icons";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageSelect } from "./language-select";
 import { SearchBox } from "./search-box";
 import { Logo, Wordmark } from "./logo";
-import { NAV, isActive, itemActive, type NavItem, type NavLink } from "@/lib/nav";
+import { FEATURED, NAV, isActive, itemActive, type NavItem, type NavLink, type NavSection } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { useI18n, useSitePathname } from "@/i18n/client";
 
-const TOP = "relative flex items-center gap-1 whitespace-nowrap px-2 text-sm transition-colors";
+const TOP = "group relative flex items-center whitespace-nowrap px-0.5 text-sm transition-colors focus-visible:outline-none";
+const PILL = "flex h-8 items-center gap-1.5 rounded-full px-2 xl:px-3 transition-colors group-hover:bg-[color-mix(in_oklab,var(--holo)_9%,transparent)] group-focus-visible:ring-2 group-focus-visible:ring-primary";
+const ICON_BTN = "btn btn-ghost h-9 w-9 p-0";
 
-function Underline({ menu }: { menu?: boolean }) {
-  return <span aria-hidden="true" className={cn("absolute bottom-0 left-2 h-0.5 bg-white", menu ? "right-[26px]" : "right-2")} />;
+function Underline() {
+  return <span aria-hidden="true" className="bar-lit absolute inset-x-3 -bottom-px h-0.5 rounded-full" />;
 }
 
 export function SiteHeader() {
@@ -63,11 +66,11 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-bar text-bar-fg shadow-[0_1px_0_rgba(0,0,0,.12)]">
+    <header className="site-bar holo sticky top-0 z-40 text-fg">
       <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 md:px-6 lg:gap-5">
         <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label={t("Digimon Database — início")}>
-          <Logo onBar />
-          <Wordmark className="text-[15px] min-[400px]:text-[17px] sm:text-[19px]" short />
+          <Logo />
+          <Wordmark className="text-[15px] min-[400px]:text-[17px] sm:text-[19px] lg:max-xl:[&>span]:hidden" short />
         </Link>
 
         <nav ref={nav} className="hidden h-full items-stretch lg:flex" aria-label={t("Principal")}>
@@ -81,20 +84,24 @@ export function SiteHeader() {
                     aria-label={t(item.label)}
                     title={t(item.label)}
                     aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 text-sm font-medium transition-colors xl:px-3",
-                      active ? "border-white bg-white text-bar" : "border-white/35 bg-white/10 text-white hover:border-white/70 hover:bg-white/20",
-                    )}
+                    className={cn("btn btn-ghost h-8 rounded-full px-2.5 xl:px-3", active && "border-[var(--holo)]")}
                   >
-                    {item.icon && <item.icon size={15} aria-hidden="true" />}
+                    {item.icon && <item.icon />}
                     <span className="hidden xl:inline">{t(item.label)}</span>
                   </Link>
                 </div>
               );
             if (item.href)
               return (
-                <Link key={item.label} href={item.href} className={cn(TOP, active ? "font-medium text-white" : "text-white/75 hover:text-white")}>
-                  {t(item.label)}
+                <Link key={item.label} href={item.href} aria-current={active ? "page" : undefined} className={cn(TOP, active ? "font-medium text-fg" : "text-muted hover:text-fg")}>
+                  <span className={PILL}>
+                    {item.icon && (
+                      <span className="hidden text-primary xl:flex">
+                        <item.icon />
+                      </span>
+                    )}
+                    {t(item.label)}
+                  </span>
                   {active && <Underline />}
                 </Link>
               );
@@ -106,11 +113,13 @@ export function SiteHeader() {
                   onClick={() => setMenu(open ? null : item.label)}
                   aria-expanded={open}
                   aria-haspopup="true"
-                  className={cn(TOP, active ? "font-medium text-white" : "text-white/75 hover:text-white", open && "text-white")}
+                  className={cn(TOP, active ? "font-medium text-fg" : "text-muted hover:text-fg", open && "text-fg")}
                 >
-                  {t(item.label)}
-                  <ChevronDown size={14} aria-hidden="true" className={cn("opacity-70 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
-                  {active && <Underline menu />}
+                  <span className={cn(PILL, "xl:pr-2.5", open && "bg-[color-mix(in_oklab,var(--holo)_9%,transparent)]")}>
+                    {t(item.label)}
+                    <ChevronDown size={14} aria-hidden="true" className={cn("opacity-60 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
+                  </span>
+                  {active && <Underline />}
                 </button>
                 {open && <MenuPanel item={item} pathname={pathname} />}
               </div>
@@ -128,15 +137,15 @@ export function SiteHeader() {
             href="/apoiar"
             aria-label={t("Apoiar o site")}
             title={t("Apoiar o site")}
-            className="btn h-9 w-9 border-white/25 p-0 text-white hover:border-white/60 max-[429px]:hidden lg:hidden"
+            className={cn(ICON_BTN, "max-[429px]:hidden lg:hidden")}
           >
-            <HandHeart size={17} aria-hidden="true" />
+            <PX.support />
           </Link>
-          <LanguageSelect onBar />
-          <ThemeToggle onBar />
+          <LanguageSelect />
+          <ThemeToggle />
           <button
             type="button"
-            className="btn h-9 w-9 border-white/25 p-0 text-white hover:border-white/60 lg:hidden"
+            className={cn(ICON_BTN, "lg:hidden")}
             onClick={() => setMobile((o) => !o)}
             aria-label={mobile ? t("Fechar menu") : t("Abrir menu")}
             aria-expanded={mobile}
@@ -154,44 +163,56 @@ export function SiteHeader() {
 function MenuPanel({ item, pathname }: { item: NavItem; pathname: string }) {
   const { t } = useI18n();
   const sections = item.sections ?? [];
-  const wide = sections.some((s) => s.links.length > 3);
+  const layout = (s: NavSection) => s.layout ?? "list";
+  const column = (s: NavSection) => (sections.length === 1 ? (layout(s) === "grid" ? "34rem" : "24rem") : layout(s) === "chips" ? "13rem" : "20rem");
   return (
     <div className="absolute left-0 top-full z-50 pt-2">
       <div
-        className={cn(
-          "card fade-in grid gap-2 rounded-[10px] p-2 text-fg shadow-xl shadow-black/25 [--wire-hi:none] [--wire:none]",
-          sections.length > 1 && (wide ? "w-[44rem]" : "w-[36rem] grid-cols-2"),
-          sections.length === 1 && "w-80",
-        )}
-        style={sections.length > 1 && wide ? { gridTemplateColumns: sections.map((s) => (s.links.length > 3 ? "minmax(0,1fr)" : "15rem")).join(" ") } : undefined}
+        className="card fade-in grid gap-x-2 rounded-[10px] p-2 text-fg shadow-xl shadow-black/25 [--wire-hi:none] [--wire:none]"
+        style={{ gridTemplateColumns: sections.map(column).join(" ") }}
       >
         {sections.map((s, i) => (
           <div key={i} className={cn(i > 0 && "border-l border-line pl-2")}>
-            {s.title && <div className="px-2.5 pb-1 pt-2 font-mono text-[10.5px] uppercase tracking-wider text-muted">{t(s.title)}</div>}
-            <ul className={cn(s.links.length > 3 && "grid grid-cols-2")}>
+            {s.title && <div className="px-2.5 pb-1.5 pt-2 font-mono text-[10.5px] uppercase tracking-wider text-muted">{t(s.title)}</div>}
+            <ul className={cn("grid", layout(s) === "grid" && "grid-cols-2")}>
               {s.links.map((l) => (
                 <li key={l.href}>
-                  <PanelLink link={l} active={isActive(pathname, l.href) && !(l.href === "/universos" && pathname.startsWith("/universos/comparar"))} />
+                  <PanelLink link={l} compact={layout(s) === "chips"} active={isActive(pathname, l.href) && !(l.href === "/universos" && pathname.startsWith("/universos/comparar"))} />
                 </li>
               ))}
             </ul>
           </div>
         ))}
+        {item.footer && (
+          <div className="mt-1 flex items-center gap-1 border-t border-line px-1 pt-2 text-xs" style={{ gridColumn: "1 / -1" }}>
+            {item.footer.map((l) => (
+              <Link key={l.href} href={l.href} aria-current={isActive(pathname, l.href) ? "page" : undefined} className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-muted transition-colors hover:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)] hover:text-fg">
+                <l.icon />
+                {t(l.label)}
+              </Link>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
-function PanelLink({ link, active }: { link: NavLink; active: boolean }) {
+function PanelLink({ link, active, compact }: { link: NavLink; active: boolean; compact?: boolean }) {
   const { t } = useI18n();
   return (
-    <Link href={link.href} aria-current={active ? "page" : undefined} className="group flex items-start gap-3 rounded-[8px] p-2.5 transition-colors hover:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)]">
-      <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-[8px] transition-colors", active ? "bg-primary text-primary-fg" : "bg-primary/10 text-primary group-hover:bg-primary/15")} aria-hidden="true">
-        <link.icon size={17} />
+    <Link
+      href={link.href}
+      aria-current={active ? "page" : undefined}
+      title={compact ? t(link.description) : undefined}
+      className={cn("group flex gap-3 rounded-[8px] transition-colors hover:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)] focus-visible:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)]", compact ? "items-center p-2" : "items-start p-2.5")}
+    >
+      <span className={cn("grid shrink-0 place-items-center rounded-[8px] transition-colors", compact ? "h-8 w-8" : "h-9 w-9", active ? "bg-primary text-primary-fg" : "bg-primary/10 text-primary group-hover:bg-primary/15")} aria-hidden="true">
+        <link.icon />
       </span>
       <span className="min-w-0">
         <span className={cn("block text-sm font-medium leading-tight", active && "text-primary")}>{t(link.label)}</span>
-        <span className="mt-0.5 block text-xs leading-snug text-muted">{t(link.description)}</span>
+        {!compact && <span className="mt-0.5 block text-xs leading-snug text-muted">{t(link.description)}</span>}
       </span>
     </Link>
   );
@@ -199,36 +220,52 @@ function PanelLink({ link, active }: { link: NavLink; active: boolean }) {
 
 function MobileMenu({ pathname }: { pathname: string }) {
   const { t } = useI18n();
+  const featured = new Set(FEATURED.map((l) => l.href));
+  const groups = NAV.filter((item) => item.sections).map((item) => ({
+    label: item.label,
+    links: [...(item.sections ?? []).flatMap((s) => s.links), ...(item.footer ?? [])].filter((l) => !featured.has(l.href)),
+  })).sort((a, b) => a.links.length - b.links.length);
+  const row = (active: boolean) => cn("flex items-center gap-3 rounded-[8px] px-2 py-2 text-[15px] transition-colors hover:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)]", active ? "font-semibold text-primary" : "text-fg");
   return (
-    <div className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-white/15 bg-bar px-4 pb-5 pt-3 lg:hidden">
-      <div className="mb-1 md:hidden">
+    <div className="holo max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-t border-line bg-bg px-4 pb-6 pt-3 lg:hidden">
+      <div className="mb-3 md:hidden">
         <SearchBox compact placeholder={t("Buscar Digimon, golpes...")} />
       </div>
       <nav aria-label={t("Principal (móvel)")}>
-        {NAV.map((item) => (
-          <div key={item.label} className="border-b border-white/15 py-3 last:border-0">
-            {item.href ? (
-              <Link href={item.href} className={cn("flex items-center gap-3 py-1.5 text-[15px] text-white", isActive(pathname, item.href) && "font-semibold")}>
-                {item.icon && <item.icon size={17} aria-hidden="true" className="text-white/70" />}
-                {t(item.label)}
-              </Link>
-            ) : (
-              <>
-                <div className="pb-1 font-mono text-[10.5px] uppercase tracking-wider text-white/60">{t(item.label)}</div>
-                <ul className="grid gap-x-4 sm:grid-cols-2">
-                  {(item.sections ?? []).flatMap((s) => s.links).map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className={cn("flex items-center gap-3 py-1.5 text-[15px] text-white", isActive(pathname, l.href) && "font-semibold")}>
-                        <l.icon size={17} aria-hidden="true" className="shrink-0 text-white/70" />
-                        {t(l.label)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+        <ul className="grid grid-cols-2 gap-2">
+          {FEATURED.map((l) => {
+            const active = isActive(pathname, l.href);
+            return (
+              <li key={l.href} className="card">
+                <Link href={l.href} aria-current={active ? "page" : undefined} className="flex h-full flex-col gap-2.5 p-3.5">
+                  <span className={cn("grid h-9 w-9 place-items-center rounded-[8px]", active ? "bg-primary text-primary-fg" : "bg-primary/10 text-primary")} aria-hidden="true">
+                    <l.icon />
+                  </span>
+                  <span className="text-sm font-semibold leading-tight">{t(l.label)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {groups.map((g) => (
+          <div key={g.label} className="mt-5">
+            <div className="px-2 pb-1 font-mono text-[10.5px] uppercase tracking-wider text-muted">{t(g.label)}</div>
+            <ul className="grid gap-x-4 sm:grid-cols-2">
+              {g.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} aria-current={isActive(pathname, l.href) ? "page" : undefined} className={row(isActive(pathname, l.href))}>
+                    <l.icon className="text-muted" />
+                    {t(l.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
+        <Link href="/apoiar" className="btn btn-ghost mt-6 h-11 w-full rounded-full">
+          <PX.support />
+          {t("Apoiar o site")}
+        </Link>
       </nav>
     </div>
   );

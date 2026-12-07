@@ -1,5 +1,6 @@
 import Link from "@/components/link";
-import { ArrowUpRight, BookOpen, Clapperboard, Egg, Gamepad2, Layers, Sparkles, Tv } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { DigimonAvatar } from "./digimon-avatar";
@@ -7,7 +8,7 @@ import { MEDIA_KINDS, mediaKindOf } from "@/lib/constants";
 import { cn, yearRange } from "@/lib/utils";
 import { getI18n } from "@/i18n/server";
 
-export const MEDIA_ICONS = { anime: Tv, movie: Clapperboard, manga: BookOpen, game: Gamepad2, vpet: Egg, card: Layers, other: Sparkles };
+export const MEDIA_ICONS = { anime: PX.tv, movie: PX.movie, manga: PX.manga, game: PX.game, vpet: PX.egg, card: PX.card, other: PX.sparkles };
 const FACES = 5;
 
 export const timelineInclude = { _count: { select: { appearances: true, evolutionContexts: true, features: true } } } satisfies Prisma.MediaInclude;
@@ -112,7 +113,7 @@ export async function MediaTimeline({ media, faces, debuts, empty }: { media: Ti
               )}
               {debut > 0 && (
                 <span className={cn("inline-flex w-fit items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-xs text-muted", items.length > 0 ? "mt-3" : "mt-3 sm:mt-4")}>
-                  <Sparkles size={12} className="text-primary" aria-hidden="true" />
+                  <PX.sparkles size={12} className="text-primary" aria-hidden="true" />
                   {t("{n} estreias documentadas", { n: num(debut) })}
                 </span>
               )}

@@ -1,7 +1,8 @@
 import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { AlertTriangle, ArrowLeft, ArrowRight, BookMarked, ChevronDown, ChevronUp, GitBranch, Info, Pencil, Route, Scale, Sparkles, Swords, Tv, UsersRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Pencil } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 import { db } from "@/lib/db";
 import { cardSelect } from "@/lib/queries";
 import { DigimonAvatar } from "@/components/digimon-avatar";
@@ -165,9 +166,9 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                 {d.base && <Pill color="var(--primary)" href={`/digimon/${d.base.slug}`}>{t("{kind} de {name}", { kind: td(d.variantKind) ?? t("Variante"), name: d.base.name })}</Pill>}
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
-                <Link href={`/linhas/${d.slug}`} className="btn btn-primary"><GitBranch size={15} /> {t("Linha evolutiva")}</Link>
-                <Link href={`/comparar?d=${d.slug}`} className="btn btn-ghost"><Scale size={15} /> {t("Comparar")}</Link>
-                <Link href={`/universos/comparar?digimon=${d.slug}`} className="btn btn-ghost"><Tv size={15} /> {t("Entre jogos")}</Link>
+                <Link href={`/linhas/${d.slug}`} className="btn btn-primary"><PX.lines size={15} /> {t("Linha evolutiva")}</Link>
+                <Link href={`/comparar?d=${d.slug}`} className="btn btn-ghost"><PX.compare size={15} /> {t("Comparar")}</Link>
+                <Link href={`/universos/comparar?digimon=${d.slug}`} className="btn btn-ghost"><PX.tv size={15} /> {t("Entre jogos")}</Link>
                 {editorEnabled() && <Link href={`/admin/digimon/${d.id}`} className="btn btn-ghost" title={t("Editar (somente no seu computador)")}><Pencil size={15} /> {t("Editar")}</Link>}
               </div>
             </div>
@@ -186,7 +187,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
         </aside>
 
         <div className="min-w-0 space-y-12">
-          <Section id="visao-geral" title={t("Visão geral")} icon={<Info size={18} />}>
+          <Section id="visao-geral" title={t("Visão geral")} icon={<PX.about size={18} />}>
             <div className="card p-5">
               <div className="prose-wiki">
                 {summary ? paragraphs(summary).map((p, i) => <p key={i}>{p}</p>) : !profile && <Missing>{t("Descrição ainda não cadastrada.")}</Missing>}
@@ -218,7 +219,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
             </div>
           </Section>
 
-          <Section id="classificacao" title={t("Classificação")} icon={<BookMarked size={18} />}>
+          <Section id="classificacao" title={t("Classificação")} icon={<PX.bookmark size={18} />}>
             <dl className="card px-5 py-2">
               <Field label={t("Estágio")}>
                 {d.stage && (
@@ -253,7 +254,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
             </dl>
           </Section>
 
-          {hasChar && <Section id="caracteristicas" title={t("Características")} icon={<Sparkles size={18} />}>
+          {hasChar && <Section id="caracteristicas" title={t("Características")} icon={<PX.sparkles size={18} />}>
             <dl className="card px-5 py-2">
               <Field label={t("Descrição física")}>{td(d.physical)}</Field>
               <Field label={t("Personalidade")}>{td(d.personality)}</Field>
@@ -261,7 +262,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
             </dl>
           </Section>}
 
-          {hasAttacks && <Section id="golpes" title={t("Golpes e habilidades")} icon={<Swords size={18} />}>
+          {hasAttacks && <Section id="golpes" title={t("Golpes e habilidades")} icon={<PX.matchups size={18} />}>
             <div className={d.attacks.length && d.abilities.length ? "grid gap-4 md:grid-cols-2" : "grid gap-4"}>
               {d.attacks.length > 0 && <div className="card p-5">
                 <h3 className="mb-3 font-semibold">{t("Golpes e ataques")}</h3>
@@ -319,13 +320,13 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                     <div className="mt-auto flex flex-wrap gap-2 pt-4">
                       {g.route && (
                         <Link href={`/rota/${gameCode(g.key)}/-/${d.slug}`} className="btn btn-ghost h-8 px-3 text-[13px]">
-                          <Route size={14} aria-hidden="true" />
+                          <PX.route size={14} aria-hidden="true" />
                           {t("Como conseguir")}
                         </Link>
                       )}
                       {g.team && (
                         <Link href={`/time/${gameCode(g.key)}/${encodeTeam([d.number])}`} className="btn btn-ghost h-8 px-3 text-[13px]">
-                          <UsersRound size={14} aria-hidden="true" />
+                          <PX.team size={14} aria-hidden="true" />
                           {t("Pôr no time")}
                         </Link>
                       )}
@@ -345,7 +346,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
             <DigimonStats own={d.gameStats} all={allStats} />
           </Section>}
 
-          <Section id="evolucoes" title={t("Evoluções")} icon={<GitBranch size={18} />} action={<Link href={`/linhas/${d.slug}`} className="nav-link">{t("Árvore completa")}</Link>}
+          <Section id="evolucoes" title={t("Evoluções")} icon={<PX.lines size={18} />} action={<Link href={`/linhas/${d.slug}`} className="nav-link">{t("Árvore completa")}</Link>}
 >
             <div className="space-y-4">
               <EvoColumn title={t("Evolui a partir de")} icon={<ArrowLeft size={16} />} items={prev} self={d.name} direction="prev" />
@@ -362,7 +363,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
             )}
           </Section>
 
-          {hasApp && <Section id="aparicoes" title={t("Aparições")} icon={<Tv size={18} />}>
+          {hasApp && <Section id="aparicoes" title={t("Aparições")} icon={<PX.tv size={18} />}>
             <div className="grid gap-4 md:grid-cols-2">
               {appearancesByKind.filter(([, list]) => list.length > 0).map(([k, list]) => (
                 <div key={k} className="card p-5">
@@ -388,7 +389,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
             </div>
           </Section>}
 
-          {hasTrivia && <Section id="curiosidades" title={t("Curiosidades")} icon={<Sparkles size={18} />}>
+          {hasTrivia && <Section id="curiosidades" title={t("Curiosidades")} icon={<PX.sparkles size={18} />}>
             {d.trivia.length ? (
               <ul className="space-y-2">
                 {d.trivia.map((tr) => (
@@ -400,7 +401,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
             ) : null}
           </Section>}
 
-          {hasRelated && <Section id="relacionados" title={t("Relacionados")} icon={<Sparkles size={18} />}>
+          {hasRelated && <Section id="relacionados" title={t("Relacionados")} icon={<PX.sparkles size={18} />}>
             <div className="space-y-6">
               {related.length > 0 && <div>
                 <h3 className="mb-3 text-sm font-semibold text-muted">{t("Digimon relacionados (mesmo grupo, tipo ou família)")}</h3>

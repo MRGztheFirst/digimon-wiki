@@ -1,3 +1,3 @@
-import { BookOpen, Clapperboard, Egg, Gamepad2, Layers, Sparkles, Tv } from "lucide-react";
+import { PX } from "@/components/pixel-icons";
 
-export const WORK_ICONS = { anime: Tv, movie: Clapperboard, manga: BookOpen, game: Gamepad2, vpet: Egg, card: Layers, other: Sparkles };
+export const WORK_ICONS = { anime: PX.tv, movie: PX.movie, manga: PX.manga, game: PX.game, vpet: PX.egg, card: PX.card, other: PX.sparkles };
