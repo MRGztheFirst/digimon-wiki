@@ -40,7 +40,7 @@ export function buildWhere(f: SearchFilters): Prisma.DigimonWhereInput {
   if (f.atributo) and.push({ attribute: { slug: f.atributo } });
   if (f.tipo) and.push({ types: { some: { type: { slug: f.tipo } } } });
   if (f.familia) and.push({ families: { some: { family: { slug: f.familia } } } });
-  if (f.ano && /^\d{4}$/.test(f.ano)) and.push({ drbYear: Number(f.ano) });
+  if (f.ano && /^\d{4}$/.test(f.ano)) and.push({ firstYear: Number(f.ano) });
   if (f.grupo) and.push({ groups: { some: { group: { slug: f.grupo } } } });
   for (const m of [f.jogo, f.anime, f.midia]) {
     if (!m) continue;

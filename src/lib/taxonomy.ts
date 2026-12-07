@@ -35,9 +35,9 @@ export const TAXONOMIES = {
   },
   anos: {
     title: "Por ano",
-    singular: "Ano no Reference Book",
+    singular: "Ano de estreia",
     filterKey: "ano",
-    intro: "Os Digimon separados pelo ano em que entraram no Digimon Reference Book, o catálogo oficial da Bandai. Os mais novos costumam aparecer primeiro no card game e nos V-Pets.",
+    intro: "Os Digimon separados pelo ano em que apareceram pela primeira vez, seja num V-Pet, anime, mangá, jogo ou no card game.",
   },
 } as const;
 export type TaxonomyKind = keyof typeof TAXONOMIES;
@@ -81,11 +81,11 @@ export async function listTaxonomy(kind: TaxonomyKind): Promise<TaxItem[]> {
         slug: g.slug, name: ln(g), subtitle: ja ? (g.nameJp ? t(g.name) === g.nameJp ? null : t(g.name) : null) : g.nameJp, description: td(g.description), color: g.legendary ? "#facc15" : "#94a3b8", count: g._count.members, legendary: g.legendary,
       }));
     case "anos": {
-      const years = await db.digimon.groupBy({ by: ["drbYear"], where: { drbYear: { not: null } }, _count: { _all: true }, orderBy: { drbYear: "desc" } });
-      const newest = years[0]?.drbYear;
+      const years = await db.digimon.groupBy({ by: ["firstYear"], where: { firstYear: { not: null } }, _count: { _all: true }, orderBy: { firstYear: "desc" } });
+      const newest = years[0]?.firstYear;
       return years.map((y) => ({
-        slug: String(y.drbYear), name: String(y.drbYear),
-        subtitle: y.drbYear === newest ? t("Mais recentes") : null,
+        slug: String(y.firstYear), name: String(y.firstYear),
+        subtitle: y.firstYear === newest ? t("Mais recentes") : null,
         color: "var(--primary)", count: y._count._all,
       }));
     }

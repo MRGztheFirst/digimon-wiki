@@ -20,7 +20,7 @@ const GROUPS: [title: string, fields: [SelectKey, string, LucideIcon | PixelIcon
     ["tipo", "Tipo", PX.types],
     ["familia", "Família", PX.families],
     ["grupo", "Grupo / organização", PX.groups],
-    ["ano", "Ano no Reference Book", PX.years],
+    ["ano", "Ano de estreia", PX.years],
   ]],
   ["Aparições", [
     ["jogo", "Jogo", PX.game],

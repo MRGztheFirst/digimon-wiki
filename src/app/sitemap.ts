@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.digimonType.findMany({ select: { slug: true } }),
     db.family.findMany({ select: { slug: true } }),
     db.group.findMany({ select: { slug: true } }),
-    db.digimon.groupBy({ by: ["drbYear"], where: { drbYear: { not: null } } }),
+    db.digimon.groupBy({ by: ["firstYear"], where: { firstYear: { not: null } } }),
   ]);
 
   const presetMons = await db.digimon.findMany({ where: { slug: { in: ROUTE_PRESETS.flat() } }, select: { id: true, slug: true } });
@@ -67,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...types.map((s) => page(`/tipos/${s.slug}`, 0.5)),
     ...families.map((s) => page(`/familias/${s.slug}`, 0.5)),
     ...groups.map((s) => page(`/grupos/${s.slug}`, 0.5)),
-    ...years.map((y) => page(`/anos/${y.drbYear}`, 0.5)),
+    ...years.map((y) => page(`/anos/${y.firstYear}`, 0.5)),
     ...routes.map((r) => page(r, 0.5)),
   ];
 

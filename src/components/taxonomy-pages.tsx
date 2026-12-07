@@ -30,11 +30,11 @@ async function previews(kind: TaxonomyKind): Promise<Map<string, Mon[]>> {
     return new Map(rows.map((r) => [r.slug, r.members.map((x) => x.digimon)]));
   }
   if (kind === "anos") {
-    const rows = await db.digimon.findMany({ where: { drbYear: { not: null }, imageUrl: { not: null } }, orderBy: [{ viewCount: "desc" }, { number: "asc" }], select: { ...mon, drbYear: true } });
+    const rows = await db.digimon.findMany({ where: { firstYear: { not: null }, imageUrl: { not: null } }, orderBy: [{ viewCount: "desc" }, { number: "asc" }], select: { ...mon, firstYear: true } });
     const map = new Map<string, Mon[]>();
-    for (const { drbYear, ...m } of rows) {
-      const list = map.get(String(drbYear)) ?? [];
-      if (list.length < take) map.set(String(drbYear), [...list, m]);
+    for (const { firstYear, ...m } of rows) {
+      const list = map.get(String(firstYear)) ?? [];
+      if (list.length < take) map.set(String(firstYear), [...list, m]);
     }
     return map;
   }

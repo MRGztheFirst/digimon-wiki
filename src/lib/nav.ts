@@ -15,7 +15,7 @@ const L = {
   types: { href: "/tipos", label: "Tipos", description: "A espécie, como Dragon ou Holy Knight", icon: PX.types },
   families: { href: "/familias", label: "Famílias", description: "Os Fields, como Nature Spirits", icon: PX.families },
   groups: { href: "/grupos", label: "Grupos", description: "Royal Knights, Demon Lords e outros", icon: PX.groups },
-  years: { href: "/anos", label: "Por ano", description: "Quando entraram no Reference Book", icon: PX.years },
+  years: { href: "/anos", label: "Por ano", description: "O ano de estreia de cada Digimon", icon: PX.years },
   lines: { href: "/linhas", label: "Linhas evolutivas", description: "Comece por um Novato e veja para onde ele pode evoluir.", icon: PX.lines },
   route: { href: "/rota", label: "Rota de evolução", description: "O caminho mais curto até o Digimon que você quer", icon: PX.route },
   team: { href: "/time", label: "Montar time", description: "Até 6 Digimon, com status e fraquezas", icon: PX.team },
