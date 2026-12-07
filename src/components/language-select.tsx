@@ -124,9 +124,9 @@ export function LanguageSelect({ onBar = false, className }: { onBar?: boolean; 
           role="menu"
           aria-label={t("Idioma do site")}
           onKeyDown={onMenuKey}
-          className="fade-in absolute right-0 top-full z-50 mt-2 w-48 rounded-[8px] border border-line bg-surface p-1 text-fg shadow-xl shadow-black/20"
+          className="card fade-in absolute right-0 top-full z-50 mt-2 w-48 rounded-[10px] p-1.5 text-fg shadow-xl shadow-black/25 [--wire-hi:none] [--wire:none]"
         >
-          <p className="px-2.5 pb-1.5 pt-1 font-mono text-[10.5px] uppercase tracking-wider text-muted" aria-hidden="true">
+          <p className="px-2.5 pb-1.5 pt-1.5 font-mono text-[10.5px] uppercase tracking-wider text-muted" aria-hidden="true">
             {t("Idioma do site")}
           </p>
           {LOCALES.map((l, i) => {
@@ -144,7 +144,7 @@ export function LanguageSelect({ onBar = false, className }: { onBar?: boolean; 
                 lang={LOCALE_INFO[l].htmlLang}
                 onClick={() => change(l)}
                 className={cn(
-                  "flex w-full items-center gap-3 rounded-[6px] px-2.5 py-2 text-left text-sm outline-none transition-colors hover:bg-surface-2 focus:bg-surface-2",
+                  "flex w-full items-center gap-3 rounded-[8px] px-2.5 py-2 text-left text-sm outline-none transition-colors hover:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)] focus:bg-[color-mix(in_oklab,var(--holo)_8%,transparent)]",
                   current && "font-medium text-primary",
                 )}
               >
