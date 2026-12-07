@@ -34,7 +34,7 @@ export default async function CompiledPage({ params }: { params: Promise<{ lang:
   return (
     <div>
       <PageHeader crumbs={[["/fontes", t("Fontes e confiabilidade")], [null, t("Como a equipe compila")]]} eyebrow={t("Compilado pela equipe")} title={t("Como a equipe compila")}
-        subtitle={t("Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.")} />
+        subtitle={t("Dados reunidos de fontes da comunidade e cruzados quando há mais de uma. Cada registro mantém o crédito da fonte de origem.")} />
       <Container className="holo space-y-14 py-10">
         <Section id="dados" title={t("O que já foi cruzado")}>
           <div className="holo-box holo-tr rounded-[8px]">

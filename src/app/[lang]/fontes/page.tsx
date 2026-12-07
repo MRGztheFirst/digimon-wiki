@@ -167,7 +167,7 @@ export default async function SourcesPage({ params }: { params: Promise<{ lang: 
               </div>
             </Section>
 
-            <Section id="compilacao" title={t("Como a equipe compila")} description={t("Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.")}>
+            <Section id="compilacao" title={t("Como a equipe compila")} description={t("Dados reunidos de fontes da comunidade e cruzados quando há mais de uma. Cada registro mantém o crédito da fonte de origem.")}>
               <div className="holo-box holo-bl holo-grid grid gap-px rounded-[8px] sm:grid-cols-5">
                 {compiled.map(([label, n]) => (
                   <div key={label} className="holo-cell px-4 py-3">

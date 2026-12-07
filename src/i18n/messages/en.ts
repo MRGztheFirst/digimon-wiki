@@ -791,7 +791,7 @@ const en: Record<string, string> = {
   "Números do nível inicial em {game}. São os mesmos do Cyber Sleuth, porque os dois jogos dividem o elenco.": "Starting-level numbers in {game}. They match Cyber Sleuth, since both games share the same roster.",
   "Requisitos: {fontes}.": "Requirements: {fontes}.",
   "Como a equipe compila": "How our team compiles data",
-  "Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.": "A piece of data becomes Digimon Database data when it matches in two independent sources. The original sources stay credited on every entry.",
+  "Dados reunidos de fontes da comunidade e cruzados quando há mais de uma. Cada registro mantém o crédito da fonte de origem.": "Data gathered from community sources and cross-checked when there is more than one. Every entry keeps the credit of its original source.",
   "Dado": "Data",
   "Cruzado entre": "Cross-checked between",
   "Registros": "Entries",

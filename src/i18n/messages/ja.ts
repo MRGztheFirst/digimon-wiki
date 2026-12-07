@@ -791,7 +791,7 @@ const ja: Record<string, string> = {
   "Números do nível inicial em {game}. São os mesmos do Cyber Sleuth, porque os dois jogos dividem o elenco.": "『{game}』での初期レベルの数値。両作品は同じデジモンを使うため、サイバースルゥースと同じです。",
   "Requisitos: {fontes}.": "進化条件の出典：{fontes}",
   "Como a equipe compila": "チームによる編集の方法",
-  "Um dado passa para a Digimon Database quando aparece igual em duas fontes independentes. As fontes de origem continuam creditadas em cada registro.": "独立した2つの出典で一致したデータを、Digimon Databaseのデータとして扱います。元の出典は各項目で引き続き明記します。",
+  "Dados reunidos de fontes da comunidade e cruzados quando há mais de uma. Cada registro mantém o crédito da fonte de origem.": "コミュニティの出典から集めたデータを、複数ある場合は照合しています。各項目には元の出典を引き続き明記します。",
   "Dado": "データ",
   "Cruzado entre": "照合した出典",
   "Registros": "件数",
