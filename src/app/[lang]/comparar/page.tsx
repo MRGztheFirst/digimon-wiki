@@ -20,6 +20,7 @@ const MAX = 4;
 const MODES = { "1x1": 2, "2x2": 4 } as const;
 type Mode = keyof typeof MODES;
 const PREVIEW = 5;
+const SHARED_PREVIEW = 16;
 const MATCHUPS: [string, string[]][] = [
   ["Rivais de sempre", ["agumon", "gabumon"]],
   ["A fusão e suas origens", ["wargreymon", "metalgarurumon", "omegamon"]],
@@ -84,17 +85,17 @@ function MonChip({ m, hit, extra }: { m: Mon; hit?: boolean; extra?: React.React
   );
 }
 
-function Folded({ items, more, less, inner = "flex flex-col gap-1.5" }: { items: React.ReactNode[]; more: string; less: string; inner?: string }) {
-  if (items.length <= PREVIEW) return <>{items}</>;
+function Folded({ items, more, less, inner = "flex flex-col gap-1.5", preview = PREVIEW }: { items: React.ReactNode[]; more: string; less: string; inner?: string; preview?: number }) {
+  if (items.length <= preview) return <>{items}</>;
   return (
     <>
-      {items.slice(0, PREVIEW)}
+      {items.slice(0, preview)}
       <details className="group/more basis-full">
         <summary className="link cursor-pointer list-none text-[13px] font-medium [&::-webkit-details-marker]:hidden">
           <span className="group-open/more:hidden">{more}</span>
           <span className="hidden group-open/more:inline">{less}</span>
         </summary>
-        <div className={cn("mt-1.5", inner)}>{items.slice(PREVIEW)}</div>
+        <div className={cn("mt-1.5", inner)}>{items.slice(preview)}</div>
       </details>
     </>
   );
@@ -121,7 +122,7 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
         groups: { include: { group: true } },
         attacks: { orderBy: { order: "asc" } },
         abilities: true,
-        appearances: { include: { media: true } },
+        appearances: { include: { media: true }, orderBy: [{ media: { year: { sort: "asc", nulls: "last" } } }, { media: { name: "asc" } }] },
         evolutionsFrom: { include: { to: { select: monSelect }, contexts: { include: { media: { select: { name: true, nameJp: true, kind: true } } } } } },
         evolutionsTo: { include: { from: { select: monSelect } } },
         gameStats: true,
@@ -668,7 +669,13 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
                 <div className="mb-6 rounded-[8px] border border-primary/40 bg-primary/5 p-4">
                   <div className="label mb-2.5">{t("Aparecem juntos em:")}</div>
                   <div className="flex flex-wrap gap-1.5">
-                    {sharedMediaList.map((a) => <Pill key={a.mediaId} color={a.media.color} href={`/universos/${a.media.slug}`}>{ln(a.media)}</Pill>)}
+                    <Folded
+                      items={sharedMediaList.map((a) => <Pill key={a.mediaId} color={a.media.color} href={`/universos/${a.media.slug}`}>{ln(a.media)}</Pill>)}
+                      more={more(sharedMediaList.length - SHARED_PREVIEW)}
+                      less={t("Ver menos")}
+                      inner="flex flex-wrap gap-1.5"
+                      preview={SHARED_PREVIEW}
+                    />
                   </div>
                 </div>
               )}

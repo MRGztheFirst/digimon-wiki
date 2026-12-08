@@ -21,6 +21,7 @@ import { getI18n, localeFromParams } from "@/i18n/server";
 import { translatedProfile } from "@/i18n/profiles";
 
 const PLAIN_PREVIEW = 12;
+const APP_PREVIEW = 8;
 const ctxInclude ={ include: { media: { select: { slug: true, name: true, nameJp: true, kind: true } } } } as const;
 
 async function load(slug: string) {
@@ -111,7 +112,9 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
     hasStats ? db.gameStats.findMany({ select: { game: true, hp: true, mp: true, atk: true, def: true, spi: true, spd: true, apt: true } }) : Promise.resolve([]),
   ]);
 
-  const appearancesByKind = MEDIA_KIND_KEYS.map((k) => [k, d.appearances.filter((a) => mediaKindOf(a.media.kind) === k)] as const);
+  const byYear = (a: (typeof d.appearances)[number], b: (typeof d.appearances)[number]) =>
+    (a.media.year ?? 9999) - (b.media.year ?? 9999) || a.media.name.localeCompare(b.media.name);
+  const appearancesByKind = MEDIA_KIND_KEYS.map((k) => [k, d.appearances.filter((a) => mediaKindOf(a.media.kind) === k).sort(byYear)] as const);
 
   const hasChar = !!(d.physical || d.personality || d.combat);
   const hasAttacks = d.attacks.length > 0 || d.abilities.length > 0;
@@ -370,16 +373,20 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
 
           {hasApp && <Section id="aparicoes" title={t("Aparições")} icon={<PX.tv size={18} />}>
             <div className="grid gap-4 md:grid-cols-2">
-              {appearancesByKind.filter(([, list]) => list.length > 0).map(([k, list]) => (
-                <div key={k} className="card p-5">
+              {appearancesByKind.filter(([, list]) => list.length > 0).map(([k, list]) => {
+                const fold = list.length > APP_PREVIEW + 2;
+                const id = `aparicoes-${k}`;
+                return (
+                <div key={k} className="card group p-5">
                   <h3 className="mb-3 flex items-center justify-between font-semibold">
                     {t(MEDIA_KINDS[k].plural)}
                     <span className="text-xs font-normal text-muted">{list.length}</span>
                   </h3>
+                  {fold && <input type="checkbox" id={id} className="peer sr-only" />}
                   {list.length ? (
                     <ul className="space-y-2.5">
-                      {list.map((a) => (
-                        <li key={a.id} className="text-sm">
+                      {list.map((a, i) => (
+                        <li key={a.id} className={fold && i >= APP_PREVIEW ? "hidden text-sm group-has-checked:block" : "text-sm"}>
                           <div className="flex flex-wrap items-center gap-2">
                             <Link href={`/universos/${a.media.slug}`} className="font-semibold hover:text-primary">{ln(a.media)}</Link>
                             {a.media.year && <span className="text-xs text-muted">{a.media.year}</span>}
@@ -389,8 +396,15 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                       ))}
                     </ul>
                   ) : <Missing>{t("Nenhuma aparição cadastrada.")}</Missing>}
+                  {fold && (
+                    <>
+                      <label htmlFor={id} className="nav-more mt-3 py-1.5 text-xs peer-focus-visible:underline group-has-checked:hidden">{t("Ver mais {n}", { n: list.length - APP_PREVIEW })}<ChevronDown size={14} aria-hidden="true" /></label>
+                      <label htmlFor={id} className="nav-more mt-3 hidden py-1.5 text-xs peer-focus-visible:underline group-has-checked:flex">{t("Ver menos")}<ChevronUp size={14} aria-hidden="true" /></label>
+                    </>
+                  )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           </Section>}
 
