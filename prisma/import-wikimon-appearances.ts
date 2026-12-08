@@ -16,11 +16,32 @@ const ALIASES: Record<string, string> = {
   "Digimon Card Game": "digimon-card-game",
   "Digimon Story: Sunburst": "digimon-story-sunburst-moonlight",
   "Digimon Story: Moonlight": "digimon-story-sunburst-moonlight",
+  "Digimon Story Sunburst": "digimon-story-sunburst-moonlight",
+  "Digimon Story Moonlight": "digimon-story-sunburst-moonlight",
+  "Digimon World -next 0rder-International Edition": "digimon-world-next-order",
   "Digimon Story: Super Xros Wars Blue": "digimon-story-super-xros-wars",
   "Digimon Story: Super Xros Wars Red": "digimon-story-super-xros-wars",
   "Digimon Adventure: Our War Game!": "bokura-no-war-game",
   "Digimon Xros Wars: The Evil Death Generals and the Seven Kingdoms": "digimon-xros-wars",
   "Digimon Xros Wars: The Young Hunters Who Leapt Through Time": "digimon-xros-wars",
+  "Digimon Pendulum Ver 1.0 Nature Spirits": "pendulum-1-0",
+  "Digimon Pendulum Ver 1 Nature Spirits": "pendulum-1-0",
+  "Digimon Pendulum Ver 1.5 Nature Spirits": "pendulum-1-5-nature-spirits",
+  "Digimon Pendulum Ver. 2.5 Deep Savers": "pendulum-2-5-deep-savers",
+  "Digimon Pendulum Ver 3.0 Nightmare Soldiers": "pendulum-3-0",
+  "Pendulum Ver. 3.0": "pendulum-3-0",
+  "Digimon Pendulum Ver 3.5 Nightmare Soldiers": "pendulum-3-5-nightmare-soldiers",
+  "Digimon Pendulum 4.0": "pendulum-4-0",
+  "Digimon Pendulum 4.0 Wind Guardians": "pendulum-4-0",
+  "Digimon Pendulum 4.5 Wind Guardians": "pendulum-4-5-wind-guardians",
+  "Digimon Pendulum Ver. 5.0": "pendulum-5-0",
+  "Digimon Pendulum 5.0": "pendulum-5-0",
+  "Digimon Pendulum Ver. 5.5 Metal Empire": "pendulum-5-5-metal-empire",
+  "Digimon Pendulum X 3.0": "pendulum-x-3-0",
+  "Digimon Pendulum Cycle Ver. 10": "digimon-pendulum-cycle",
+  "Digivice iC Version 10X": "digivice-ic-10x",
+  "Digimnon Story: Lost Evolution": "digimon-story-lost-evolution",
+  "Digimon Savers: Ultimate Power! Activate Burst Mode!!": "digimon-savers-the-movie-ultimate-power-activate-burst-mode",
 };
 
 const norm = (s: string) => s.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -52,6 +73,8 @@ async function main() {
   const media = await prisma.media.findMany({ select: { id: true, slug: true, name: true } });
   const bySlug = new Map(media.map((m) => [m.slug, m.id]));
   const byName = new Map(media.map((m) => [norm(m.name), m.id]));
+  const unknown = Object.values(ALIASES).filter((s) => !bySlug.has(s));
+  if (unknown.length) throw new Error(`Apelido apontando pra obra que não existe: ${unknown.join(", ")}`);
   const match = (raw: string, label?: string) => {
     const title = clean(raw);
     for (const t of [title, mediaCache[title]?.title, label && clean(label)]) {
