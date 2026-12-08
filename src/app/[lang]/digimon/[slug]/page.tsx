@@ -115,6 +115,17 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
   const byYear = (a: (typeof d.appearances)[number], b: (typeof d.appearances)[number]) =>
     (a.media.year ?? 9999) - (b.media.year ?? 9999) || a.media.name.localeCompare(b.media.name);
   const appearancesByKind = MEDIA_KIND_KEYS.map((k) => [k, d.appearances.filter((a) => mediaKindOf(a.media.kind) === k).sort(byYear)] as const);
+  const appearanceColumns: (typeof appearancesByKind)[number][][] = [[], []];
+  const columnHeight = [0, 0];
+  for (const entry of appearancesByKind) {
+    const list = entry[1];
+    if (!list.length) continue;
+    const shown = list.length > APP_PREVIEW + 2 ? list.slice(0, APP_PREVIEW) : list;
+    const height = 3 + (shown.length < list.length ? 1.5 : 0) + shown.reduce((h, a) => h + 1 + (a.role || a.form ? 0.8 : 0) + (a.media.name.length > 44 ? 0.8 : 0), 0);
+    const target = columnHeight[0] <= columnHeight[1] ? 0 : 1;
+    appearanceColumns[target].push(entry);
+    columnHeight[target] += height;
+  }
 
   const hasChar = !!(d.physical || d.personality || d.combat);
   const hasAttacks = d.attacks.length > 0 || d.abilities.length > 0;
@@ -372,8 +383,10 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
           </Section>
 
           {hasApp && <Section id="aparicoes" title={t("Aparições")} icon={<PX.tv size={18} />}>
-            <div className="grid gap-4 md:grid-cols-2">
-              {appearancesByKind.filter(([, list]) => list.length > 0).map(([k, list]) => {
+            <div className="grid items-start gap-4 md:grid-cols-2">
+              {appearanceColumns.map((column, ci) => (
+              <div key={ci} className="grid gap-4">
+              {column.map(([k, list]) => {
                 const fold = list.length > APP_PREVIEW + 2;
                 const id = `aparicoes-${k}`;
                 return (
@@ -405,6 +418,8 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                 </div>
                 );
               })}
+              </div>
+              ))}
             </div>
           </Section>}
 
