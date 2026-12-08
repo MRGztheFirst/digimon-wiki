@@ -174,7 +174,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </Section>
 
         {newest.length > 0 && (
-          <Section title={t("Novos no Reference Book")} description={t("Os últimos Digimon que entraram no catálogo oficial. Muitos ainda só aparecem no card game.")} action={<SeeAll href="/anos">{t("Ver por ano")}</SeeAll>}>
+          <Section title={t("Novos no Reference Book")} description={t("Os últimos Digimon que entraram no catálogo oficial. Muitos ainda só aparecem no card game.")} action={<SeeAll href="/anos?criterio=reference-book">{t("Ver por ano")}</SeeAll>}>
             <DigimonGrid items={newest} />
           </Section>
         )}

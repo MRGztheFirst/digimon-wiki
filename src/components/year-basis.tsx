@@ -68,7 +68,9 @@ export function YearBasisSwitch() {
             onClick={() => setBasis(value)}
             className="basis-switch-option"
           >
-            <Icon size={16} aria-hidden="true" />
+            <span className="basis-switch-icon">
+              <Icon size={16} aria-hidden="true" />
+            </span>
             {t(label)}
           </button>
         ))}

@@ -433,7 +433,8 @@ h1, h2, h3 { text-wrap: balance; }
     color: var(--fg);
     text-shadow: 0 0 12px color-mix(in oklab, var(--holo) 70%, transparent);
   }
-  .basis-switch-option[aria-checked="true"] > svg { color: var(--holo); filter: drop-shadow(0 0 4px var(--holo)); }
+  .basis-switch-icon { display: flex; }
+  .basis-switch-option[aria-checked="true"] > .basis-switch-icon { color: var(--holo); filter: drop-shadow(0 0 4px var(--holo)); }
   .basis-switch-option:focus-visible { outline-offset: 0; }
   .basis-in { animation: basis-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes basis-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
