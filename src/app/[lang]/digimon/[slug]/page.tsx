@@ -10,7 +10,7 @@ import { ImageZoom } from "@/components/image-zoom";
 import { AttributeBadge, EvoKindBadge, FamilyBadge, Pill, ReviewBadge, StageBadge, StatusBadge } from "@/components/badges";
 import { DigimonCard, DigimonChip, EmptyState } from "@/components/digimon-card";
 import { Breadcrumbs, Container, Field, Missing, Section } from "@/components/ui";
-import { MEDIA_KINDS, MEDIA_KIND_KEYS, REVIEW_STATUSES, mediaKindOf, reviewOf } from "@/lib/constants";
+import { REVIEW_STATUSES, mediaKindOf, reviewOf } from "@/lib/constants";
 import { padNumber, paragraphs } from "@/lib/utils";
 import { STAT_GAMES, TEAM_GAMES, gameCode, statsKey } from "@/lib/game-stats";
 import { ROUTE_GAMES } from "@/lib/evolution-route";
@@ -19,9 +19,9 @@ import { DigimonStats } from "@/components/digimon-stats";
 import { editorEnabled } from "@/lib/editor";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { translatedProfile } from "@/i18n/profiles";
+import { AppearanceList, type AppearanceItem } from "@/components/appearance-list";
 
 const PLAIN_PREVIEW = 12;
-const APP_PREVIEW = 8;
 const ctxInclude ={ include: { media: { select: { slug: true, name: true, nameJp: true, kind: true } } } } as const;
 
 async function load(slug: string) {
@@ -114,18 +114,15 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
 
   const byYear = (a: (typeof d.appearances)[number], b: (typeof d.appearances)[number]) =>
     (a.media.year ?? 9999) - (b.media.year ?? 9999) || a.media.name.localeCompare(b.media.name);
-  const appearancesByKind = MEDIA_KIND_KEYS.map((k) => [k, d.appearances.filter((a) => mediaKindOf(a.media.kind) === k).sort(byYear)] as const);
-  const appearanceColumns: (typeof appearancesByKind)[number][][] = [[], []];
-  const columnHeight = [0, 0];
-  for (const entry of appearancesByKind) {
-    const list = entry[1];
-    if (!list.length) continue;
-    const shown = list.length > APP_PREVIEW + 2 ? list.slice(0, APP_PREVIEW) : list;
-    const height = 3 + (shown.length < list.length ? 1.5 : 0) + shown.reduce((h, a) => h + 1 + (a.role || a.form ? 0.8 : 0) + (a.media.name.length > 44 ? 0.8 : 0), 0);
-    const target = columnHeight[0] <= columnHeight[1] ? 0 : 1;
-    appearanceColumns[target].push(entry);
-    columnHeight[target] += height;
-  }
+  const appearanceItems: AppearanceItem[] = [...d.appearances].sort(byYear).map((a) => ({
+    id: a.id,
+    kind: mediaKindOf(a.media.kind),
+    year: a.media.year,
+    name: ln(a.media),
+    href: `/universos/${a.media.slug}`,
+    note: [td(a.role), a.form && t("Forma: {form}", { form: td(a.form) })].filter(Boolean).join(" · ") || null,
+    color: a.media.color,
+  }));
 
   const hasChar = !!(d.physical || d.personality || d.combat);
   const hasAttacks = d.attacks.length > 0 || d.abilities.length > 0;
@@ -383,44 +380,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
           </Section>
 
           {hasApp && <Section id="aparicoes" title={t("Aparições")} icon={<PX.tv size={18} />}>
-            <div className="grid items-start gap-4 md:grid-cols-2">
-              {appearanceColumns.map((column, ci) => (
-              <div key={ci} className="grid gap-4">
-              {column.map(([k, list]) => {
-                const fold = list.length > APP_PREVIEW + 2;
-                const id = `aparicoes-${k}`;
-                return (
-                <div key={k} className="card group p-5">
-                  <h3 className="mb-3 flex items-center justify-between font-semibold">
-                    {t(MEDIA_KINDS[k].plural)}
-                    <span className="text-xs font-normal text-muted">{list.length}</span>
-                  </h3>
-                  {fold && <input type="checkbox" id={id} className="peer sr-only" />}
-                  {list.length ? (
-                    <ul className="space-y-2.5">
-                      {list.map((a, i) => (
-                        <li key={a.id} className={fold && i >= APP_PREVIEW ? "hidden text-sm group-has-checked:block" : "text-sm"}>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Link href={`/universos/${a.media.slug}`} className="font-semibold hover:text-primary">{ln(a.media)}</Link>
-                            {a.media.year && <span className="text-xs text-muted">{a.media.year}</span>}
-                          </div>
-                          {(a.role || a.form) && <div className="text-muted">{[td(a.role), a.form && t("Forma: {form}", { form: td(a.form) })].filter(Boolean).join(" · ")}</div>}
-                        </li>
-                      ))}
-                    </ul>
-                  ) : <Missing>{t("Nenhuma aparição cadastrada.")}</Missing>}
-                  {fold && (
-                    <>
-                      <label htmlFor={id} className="nav-more mt-3 py-1.5 text-xs peer-focus-visible:underline group-has-checked:hidden">{t("Ver mais {n}", { n: list.length - APP_PREVIEW })}<ChevronDown size={14} aria-hidden="true" /></label>
-                      <label htmlFor={id} className="nav-more mt-3 hidden py-1.5 text-xs peer-focus-visible:underline group-has-checked:flex">{t("Ver menos")}<ChevronUp size={14} aria-hidden="true" /></label>
-                    </>
-                  )}
-                </div>
-                );
-              })}
-              </div>
-              ))}
-            </div>
+            <AppearanceList items={appearanceItems} />
           </Section>}
 
           {hasTrivia && <Section id="curiosidades" title={t("Curiosidades")} icon={<PX.sparkles size={18} />}>
