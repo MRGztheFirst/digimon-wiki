@@ -3,7 +3,7 @@ import { createPrisma } from "./client";
 import { PAGES_FILE, wikimonTitle, type PageCache } from "./fetch-wikimon";
 import { clean, infobox, norm } from "./import-wikimon-info";
 
-const KEEP_FIRST = /\{\{(?:AT|ATK|EQ|w|j2|ruby)\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi;
+const KEEP_FIRST = /\{\{(?:ATO|AT|ATK|EQ|w|j2|ruby)\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi;
 const HANGUL = /[가-힯]/;
 const KANA = /[぀-ヿ]/;
 const jpName = (v: string | undefined) => {
