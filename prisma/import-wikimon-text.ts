@@ -15,11 +15,10 @@ const pageUrl = (title: string) => `https://wikimon.net/${encodeURIComponent(tit
 function wikiText(raw: string | undefined, joiner: string) {
   if (!raw) return null;
   let s = raw.replace(/<!--[\s\S]*?-->|<ref[^>]*\/>|<ref[\s\S]*?<\/ref>/g, "").replace(/\{\{br\}\}|<br\s*\/?>/gi, "\u0000");
+  const named = (v: string) =>
+    v.replace(/\{\{w\|[^{}|]*\|([^{}|]*)\}\}/gi, "$1").replace(/\{\{FM\|(?:l=[^{}|]*\|)?([^{}|=]*)(?:\|[^{}]*)?\}\}/g, "$1");
   for (let i = 0; i < 5; i++)
-    s = s
-      .replace(/\{\{w\|[^{}|]*\|([^{}|]*)\}\}/gi, "$1")
-      .replace(KEEP_FIRST, (_, v: string) => v.replace(/^\w+=/, ""))
-      .replace(/\{\{[^{}]*\}\}/g, "");
+    s = named(named(s).replace(KEEP_FIRST, (_, v: string) => v.replace(/^\w+=/, ""))).replace(/\{\{[^{}]*\}\}/g, "");
   s = s
     .replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, "$1")
     .replace(/'{2,}/g, "")
@@ -73,8 +72,9 @@ async function main() {
       }
       if (!d.profileEn && !d.profileJp) {
         const fields = infobox(text) ?? {};
-        const en = /NoProfile/.test(fields.e ?? "") ? null : wikiText(fields.e, " ");
-        const jpRaw = wikiText(fields.j, "");
+        const enRaw = fields.pe ?? fields.e;
+        const en = /NoProfile|SameProfile/.test(enRaw ?? "") ? null : wikiText(enRaw, " ");
+        const jpRaw = wikiText(fields.pj ?? fields.j, "");
         const jp = jpRaw && !HANGUL.test(jpRaw) ? jpRaw : null;
         if (en && (jp || (jpRaw && HANGUL.test(jpRaw)))) {
           await prisma.digimon.update({
