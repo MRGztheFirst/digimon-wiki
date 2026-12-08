@@ -4,7 +4,6 @@ import { PAGES_FILE, wikimonTitle, type PageCache } from "./fetch-wikimon";
 import { clean, infobox, norm } from "./import-wikimon-info";
 
 const KEEP_FIRST = /\{\{(?:ATO|AT|ATK|EQ|w|j2|ruby)\|([^{}|]*)(?:\|[^{}]*)?\}\}/gi;
-const HANGUL = /[가-힯]/;
 const KANA = /[぀-ヿ]/;
 const jpName = (v: string | undefined) => {
   const s = clean(v)?.replace(/（/g, "(").replace(/）/g, ")").replace(/＋/g, "+").replace(/：/g, " ").replace(/\s+/g, " ").trim();
@@ -75,8 +74,8 @@ async function main() {
         const enRaw = fields.pe ?? fields.e;
         const en = /NoProfile|SameProfile/.test(enRaw ?? "") ? null : wikiText(enRaw, " ");
         const jpRaw = wikiText(fields.pj ?? fields.j, "");
-        const jp = jpRaw && !HANGUL.test(jpRaw) ? jpRaw : null;
-        if (en && (jp || (jpRaw && HANGUL.test(jpRaw)))) {
+        const jp = jpRaw && KANA.test(jpRaw) ? jpRaw : null;
+        if (en && jpRaw) {
           await prisma.digimon.update({
             where: { id: d.id },
             data: { profileEn: en, profileJp: jp, citations: { create: [{ sourceId: wikimon.id, field: "profile", url: pageUrl(title!) }] } },
