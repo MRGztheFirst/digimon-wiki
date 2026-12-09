@@ -4,8 +4,8 @@ const prisma = createPrisma();
 const dry = process.argv.includes("--dry");
 
 const STAT_GAMES: Record<string, { media: string; source: string }> = {
-  "cyber-sleuth": { media: "digimon-story-cyber-sleuth", source: "Tamerdex" },
-  "time-stranger": { media: "digimon-story-time-stranger", source: "Tamerdex" },
+  "cyber-sleuth": { media: "digimon-story-cyber-sleuth", source: "Digimon Database" },
+  "time-stranger": { media: "digimon-story-time-stranger", source: "Digimon Database" },
   "sunburst-moonlight": { media: "digimon-story-sunburst-moonlight", source: "Wikimon" },
   "super-xros-wars": { media: "digimon-story-super-xros-wars", source: "Wikimon" },
 };

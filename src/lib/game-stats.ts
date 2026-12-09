@@ -31,7 +31,7 @@ export const STAT_GAMES: StatGame[] = [
 
 export const TEAM_GAMES: StatGame[] = [
   STAT_GAMES[0],
-  { ...STAT_GAMES[0], key: "hackers-memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory", short: "Hackers Memory", data: "cyber-sleuth" },
+  { ...STAT_GAMES[0], key: "hackers-memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory", short: "Hacker's Memory", data: "cyber-sleuth" },
   ...STAT_GAMES.slice(1),
 ];
 

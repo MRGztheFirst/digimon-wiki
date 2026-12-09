@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 export const ROUTE_GAMES = [
   { key: "time-stranger", media: "digimon-story-time-stranger", short: "Time Stranger", name: "Digimon Story: Time Stranger" },
   { key: "cyber-sleuth", media: "digimon-story-cyber-sleuth", short: "Cyber Sleuth", name: "Digimon Story: Cyber Sleuth" },
-  { key: "hackers-memory", media: "digimon-story-hackers-memory", short: "Hackers Memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory" },
+  { key: "hackers-memory", media: "digimon-story-hackers-memory", short: "Hacker's Memory", name: "Digimon Story: Cyber Sleuth – Hacker's Memory" },
   { key: "next-order", media: "digimon-world-next-order", short: "Next Order", name: "Digimon World: Next Order" },
   { key: "sunburst-moonlight", media: "digimon-story-sunburst-moonlight", short: "Sunburst & Moonlight", name: "Digimon Story: Sunburst & Moonlight" },
   { key: "super-xros-wars", media: "digimon-story-super-xros-wars", short: "Super Xros Wars", name: "Digimon Story: Super Xros Wars" },

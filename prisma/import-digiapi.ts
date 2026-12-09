@@ -71,7 +71,7 @@ function pickProfile(d: ApiDigimon, lang: string) {
 function attackDescription(s: ApiDigimon["skills"][number]) {
   const desc = s.description?.trim() || null;
   const tr = s.translation?.trim();
-  if (!tr) return desc;
+  if (!tr || tr === "N/A") return desc;
   return desc ? `“${tr}” — ${desc}` : `“${tr}”`;
 }
 
