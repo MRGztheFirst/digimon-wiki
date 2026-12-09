@@ -68,9 +68,11 @@ function pickProfile(d: ApiDigimon, lang: string) {
   return pick?.description.trim() ?? null;
 }
 
+const noNotes = (s: string | undefined) => s?.replace(/\[(?:N )?\d+\]/g, "").trim();
+
 function attackDescription(s: ApiDigimon["skills"][number]) {
-  const desc = s.description?.trim() || null;
-  const tr = s.translation?.trim();
+  const desc = noNotes(s.description) || null;
+  const tr = noNotes(s.translation);
   if (!tr || tr === "N/A") return desc;
   return desc ? `“${tr}” — ${desc}` : `“${tr}”`;
 }
@@ -170,7 +172,7 @@ async function main() {
           attacks: newAttacks.length
             ? {
                 create: newAttacks.map((s, i) => ({
-                  name: s.skill.trim(),
+                  name: noNotes(s.skill)!,
                   description: attackDescription(s),
                   status: "official",
                   sourceId: wikimon,
@@ -206,7 +208,7 @@ async function main() {
         types: { create: typeIds.map((id) => ({ typeId: id })) },
         families: { create: famSlugs.map((s) => ({ familyId: famId.get(s)!, status: "official", sourceId: wikimon })) },
         attacks: {
-          create: attacks.map((s, order) => ({ name: s.skill.trim(), description: attackDescription(s), status: "official", sourceId: wikimon, order })),
+          create: attacks.map((s, order) => ({ name: noNotes(s.skill)!, description: attackDescription(s), status: "official", sourceId: wikimon, order })),
         },
         citations: {
           create: [

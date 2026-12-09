@@ -214,7 +214,7 @@ async function main() {
         if (exact.length === 1) cands = exact;
       }
       const r = cands.length === 1 ? cands[0] : null;
-      const score = !r ? 0 : alias.length ? 10 : tiers.filter((t) => t.includes(r)).length;
+      const score = !r ? 0 : alias.length ? 10 : tiers.filter((t) => t.includes(r)).length + (norm(d.name) === norm(r.id) ? 0.5 : 0);
       return { d, r, score };
     });
     const paired = new Set<string>();
