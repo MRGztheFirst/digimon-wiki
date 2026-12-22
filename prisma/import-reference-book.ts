@@ -58,8 +58,31 @@ const slugify = (s: string) =>
 async function addNew(prisma: ReturnType<typeof createPrisma>, refbook: number) {
   const list = JSON.parse(await readFile(NEW_FILE, "utf8")) as NewEntry[];
   const added: string[] = [];
+  const filled: string[] = [];
   for (const e of list) {
-    if (await prisma.digimon.findFirst({ where: { OR: [{ slug: slugify(e.name) }, { name: e.name }, { nameJp: e.nameJp }] }, select: { id: true } })) continue;
+    const found = await prisma.digimon.findFirst({
+      where: { OR: [{ slug: slugify(e.name) }, { name: e.name }, { nameJp: e.nameJp }] },
+      select: { id: true, name: true, otherNames: true, profileEn: true, profileJp: true, drbYear: true, _count: { select: { attacks: true } } },
+    });
+    if (found) {
+      if (found.profileEn || found.profileJp) continue;
+      const url = detailUrl(e.id);
+      const others = (found.otherNames ?? "").split(",").map((n) => n.trim()).filter(Boolean);
+      const known = [found.name, ...others].some((n) => norm(n) === norm(e.name));
+      await prisma.digimon.update({
+        where: { id: found.id },
+        data: {
+          otherNames: known ? undefined : [...others, e.name].join(", "),
+          profileEn: e.profileEn,
+          profileJp: e.profileJp,
+          drbYear: found.drbYear ?? e.drbYear ?? null,
+          attacks: found._count.attacks ? undefined : { create: e.moves.map(([name], order) => ({ name, status: "official", sourceId: refbook, order })) },
+          citations: { create: [{ sourceId: refbook, field: "profile", url }] },
+        },
+      });
+      filled.push(e.name);
+      continue;
+    }
     const [stage, attribute, last] = await Promise.all([
       LEVEL[e.level] ? prisma.stage.findUnique({ where: { slug: LEVEL[e.level] }, select: { id: true } }) : null,
       ATTR[e.attribute] ? prisma.attribute.findUnique({ where: { slug: ATTR[e.attribute] }, select: { id: true } }) : null,
@@ -90,6 +113,7 @@ async function addNew(prisma: ReturnType<typeof createPrisma>, refbook: number) 
     added.push(e.name);
   }
   if (added.length) console.log(`Novos do Reference Book: ${added.join(", ")}.`);
+  if (filled.length) console.log(`Perfil e golpes oficiais em quem estava sem: ${filled.join(", ")}.`);
   await addArt(prisma, list);
 }
 

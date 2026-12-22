@@ -101,7 +101,7 @@ function source(raw: string, lang: Lang) {
   return series ? ` da série ${series[1]}` : ` do ${name}`;
 }
 
-const ANY = new RegExp(`^(a|an|any|Any|certain)\\s+(?:(${ATTR}(?:(?:,\\s+or\\s+|,\\s+|\\s+or\\s+)${ATTR})*)\\s+(?:Attribute\\s+)?)?(?:(${LEVEL}(?:(?:,\\s+or\\s+|,\\s+|\\s+or\\s+)${LEVEL})*)\\s*(?:[Ll]evel\\s+)?)?(?:Digimon(?:\\s+(?:from|of)\\s+(.+))?)?$`);
+const ANY = new RegExp(`^(a|an|any|Any|certain)\\s+(?:(${ATTR}(?:(?:,\\s+or\\s+|,\\s+|\\s+or\\s+)${ATTR})*)\\s+(?:Attribute\\s+)?)?(?:(${LEVEL}(?:(?:,\\s+or\\s+|,\\s+|\\s+or\\s+)${LEVEL})*)\\s*(?:[Ll]evel\\s+)?)?(?:Digimon)?(?:\\s*(?:from|of)\\s+(.+))?$`);
 const ANTIBODY = /^(?:the\s+)?X-Antibody$/;
 const DIGIMENTAL = /^(?:the\s+)?Digimental\s+of\s+(\w+)$/;
 const CREST = /^(?:the\s+)?Crest\s+of\s+(\w+)$/;

@@ -1686,5 +1686,185 @@
     ],
     "profileEn": "With the functions of its DigiCore halted, Plutomon—a Digimon that typically enjoys a long life—has become a strange being whose body is simply going through the motions. It no longer possesses any free will, nor does it punish evil, having lost its sense of purpose too. Cursed by its undying DigiCore to wander endlessly, it can no longer contemplate anything but the indiscriminate consumption of others' data. A fearsome predator in a completely different sense when it was alive, ZombiePlutomon's decaying flesh ensures that its hunger will never be sated, no matter how many DigiCores it devours.\n\nIn its special move Hazardous Hold, ZombiePlutomon absorbs data from its prey's DigiCore until they decay. With Hell Slicer, it launches sickle-shaped X-particles from its left hand to carve up enemies, and finally, when using Marionette abomination, ZombiePlutomon bites foes and infects them with its own virus, turning them into puppets it can manipulate.",
     "profileJp": "寿命を迎えたはずのプルートモンのデジコアが活動停止してなお、体のみが動いている奇妙な状態。もはや彼に自由意思はなく、悪を討つという目的意識を失っている。誰彼構わず他者のデータを喰らうことしか考えられなくなってしまった、無限にデジコアを求め彷徨う呪われた存在である。生前とは全く違う意味で“おぞましい捕食者”であり、朽ちた肉体はいくら他者のデジコアを喰らっても満たされることはない。\n\n必殺技は、抱きついた敵のデジコアが朽ちるまでデータを吸い上げる『ハザードホールド』と、左手からX粒子を鎌状に放出し敵を斬り刻む『ヘルズスライス』、噛み付いた敵に自分のウィルスを感染させ操り人形にする『マリオネットアボミネーション』がある。"
+  },
+  {
+    "id": "panoptemon",
+    "name": "Panoptemon",
+    "nameJp": "パノプテモン",
+    "level": "Ultimate",
+    "type": "Bird Man",
+    "attribute": "Virus",
+    "moves": [
+      [
+        "Argos Bind",
+        "アルゴスバインド"
+      ],
+      [
+        "Emmoni Spear",
+        "エンモニースピア"
+      ]
+    ],
+    "profileEn": "A Bird Man Digimon clad in stately plumage and majestic armor. It serves as a defender of the Guardian Palace, an especially important sanctuary in the Digital World of Iliad. The eye-shaped pattern engraved onto Panoptemon's armor functions as a visual organ, leaving the Digimon with virtually no blind spots. Extremely cautious, when it spots an intruder, it lets out an ear-splitting screech as an intimidation tactic. Such natural tendencies make it well-suited for guard duty.\n\nArgos Bind fires beams of light from the eyes on the armor that restrict the target's movements for easy capture. Even if a foe manages to escape those bindings, nothing can elude the swift and relentless pursuit of the Emmoni Spear.",
+    "profileJp": "優雅な飾り羽と煌びやかな鎧をまとった鳥人型デジモン。デジタルワールド・イリアスでも特に重要な聖域「ガーディアン・パレス」においては、衛兵としての役割を担う。鎧に施された目玉模様は視覚器官として機能しており、死角はほとんど存在しない。警戒心も非常に強く、侵入者を見つけると耳をつんざくような鳴き声で威嚇するなど、衛兵や門番に向いた生態を持っている。\n\n鎧の目玉模様から放つ眼光『アルゴスバインド』は、相手の動きを封じて容易に捕らえてしまう。たとえ拘束を免れたとしても、風に乗って執拗に追尾する槍『エンモニースピア』が獲物を逃すことはない。"
+  },
+  {
+    "id": "corvusmon",
+    "name": "Corvusmon",
+    "nameJp": "コルバモン",
+    "level": "Champion",
+    "type": "Bird",
+    "attribute": "Virus",
+    "moves": [
+      [
+        "Barrage Keros",
+        "バラージケーロス"
+      ],
+      [
+        "Icarus Fall",
+        "イカロスフォール"
+      ]
+    ],
+    "profileEn": "A Bird Digimon whose wings appear to be made of hardened wax. The special wax secreted from its feathers forms a coating over its wings, allowing the Digimon to deliver precise slashes and fly at high speeds. It also sets several wax duplicates of itself throughout its territory, which serve both to intimidate weaker Digimon and as traps that explode when an attacking foe steps too close. However, as the wax coating is weak against high temperatures, heat is a major vulnerability. Losing this coating lays bare its stunted wings, crippling its capacity for flight.\n\nAfter spitting out wax projectiles that restrict the enemy's movement with Barrage Keros, it swoops in to unleash Icarus Fall, slicing its prey to shreds with its wings.",
+    "profileJp": "蝋のような硬質の翼を持つ鳥型デジモン。羽毛から分泌される特殊な蝋を翼にコーティングしており、その硬度を活かした鋭い斬撃や高速飛行を得意とする。縄張りには蝋で作った自身の分身をいくつも配置する習性があり、弱いデジモンを威嚇するほか近づいて攻撃を仕掛けた相手には分身が爆ぜてダメージを与える罠としても機能する。一方で蝋のコーティングは熱に弱く、暑さは大の苦手。コーティングが剥がれるとみすぼらしい翼が露出し、飛行能力は著しく低下してしまう。\n\n口から吐き出す蝋の粘弾『バラージケーロス』で相手の動きを鈍らせると、滑空しながら翼で斬り裂く必殺技『イカロスフォール』で獲物を仕留める。"
+  },
+  {
+    "id": "cawcamon",
+    "name": "Cawcamon",
+    "nameJp": "ガーガモン",
+    "level": "Rookie",
+    "type": "Bird",
+    "attribute": "Virus",
+    "moves": [
+      [
+        "Melanos Feather",
+        "メラノスフェザー"
+      ]
+    ],
+    "profileEn": "A clever and chattery Bird Digimon. It collects scraps to build its nest and has an aptitude for making simple tools and traps. Found in a variety of different habitats, the species has developed a unique information network. Anything one individual learns is soon known by all other Cawcamon. Among this silver-tongued species are many exceptionally devious members who spread lies to goad Digimon to fight amongst themselves or curry favor with strong Digimon.\n\nIts special move is Melanos Feather, where it hardens its feathers and shoots them like black daggers.",
+    "profileJp": "賢くおしゃべりな鳥型デジモン。ガラクタを集めて巣を作る習性を持ち、簡単な道具や罠まで器用に作り上げる。棲息範囲は広く、同種同士の独自の情報網が発達しており、1体のガーガモンが知った出来事は、あっという間にほかのガーガモンへ伝わるとも言われている。口が達者な性格からデジモン同士を争わせるようなウソを吹き込んだり、強者に取り入って立ち回るようなひねくれた個体も少なくない。\n\n必殺技は、黒い羽をナイフのように硬質化して放つ「メラノスフェザー」。"
+  },
+  {
+    "id": "ambromon",
+    "name": "Ambromon",
+    "nameJp": "アンブロモン",
+    "level": "Ultimate",
+    "type": "Food",
+    "attribute": "Virus",
+    "moves": [
+      [
+        "Ignite Ambrosia",
+        "イグナイトアンブロシアー"
+      ],
+      [
+        "Bloody Maenad",
+        "ブラッディーマイナデス"
+      ]
+    ],
+    "profileEn": "A Food Digimon born from the data of \"the fruit of the gods\" as described in Greek mythology. It wields a staff called Thyrsus and possesses the ability to bring forth trees that bear a mysterious fruit. Because many Digimon are drawn in by the scent of this fruit, Ambromon naturally attracts Digimon wherever it goes. Although sometimes targeted as prey due to being mistaken for the Rookie-level Pomumon, it usually overpowers aggressors with high combat ability befitting an Ultimate-level Digimon.\n\nIts special moves include Ignite Ambrosia, where it throws explosive fruit produced from its palms, and a blood-red beam of light emitted from Thyrsus via Bloody Maenad.",
+    "profileJp": "ギリシャ神話で神々が口にするとされる果実のデータから生まれた食物型デジモン。「テュルソス」と呼ばれる杖を携え、不思議な果実が実る木を生み出す能力を持つ。多くのデジモンが果実の匂いに誘われてやってくるため、アンブロモンのいる場所には自然とデジモンたちが集まってくる。成長期のポームモンと見間違えられて捕食を狙われることもあるが、完全体の名に恥じぬ高い戦闘能力で、襲いかかってきた相手を返り討ちにしてしまうことがほとんどだ。\n\n必殺技は、手のひらから生み出した爆発性の果実を投げつける『イグナイトアンブロシアー』と、「テュルソス」の先端から鮮血のように赤い光線を放つ『ブラッディーマイナデス』。"
+  },
+  {
+    "id": "vipermon",
+    "name": "Vipermon",
+    "nameJp": "ヴァイプモン",
+    "level": "Champion",
+    "type": "Reptile",
+    "attribute": "Virus",
+    "moves": [
+      [
+        "Grape Toxini",
+        "グレープトキシーニ"
+      ],
+      [
+        "Hell Kynodontes",
+        "ヘルキノドンテス"
+      ]
+    ],
+    "profileEn": "A Reptile Digimon seemingly fused from the data of fruit and a snake. Found inhabiting jungle regions, Vipermon stockpiles deadly venom in the fruit-like organs around its neck. When low on this noxious fluid, it camouflages itself among the trees to bide its time as more is produced.\n\nUsing its long body and tail as a rope, Vipermon darts nimbly through the canopy to chase down its prey. The Grape Toxini ability launches venom sacs at its victim to disperse a toxic miasma on impact that cuts off any path of escape. It then bites its cornered quarry with the Hell Kynodontes special move, injecting potent venom from its sharp fangs.",
+    "profileJp": "果物と蛇のデータが融合したかのような姿の爬虫類型デジモン。ジャングル地帯に生息し、首元に生えた果物のような器官には、強力な毒素が蓄えられている。毒素の生成が十分でない間は、樹木に身を潜めて周囲の景色に溶け込んで過ごしている。\n\n長い胴体や尻尾をロープのように使い、樹々の間を軽々と飛び回って獲物を追い詰める。毒袋をもぎ取って投げつける『グレープトキシーニ』は、着弾と同時に毒霧を撒き散らし、獲物の退路を封じる技だ。そうして逃げ場を失った相手に必殺技『ヘルキノドンテス』で噛みつき、鋭い牙から猛毒を流し込む。"
+  },
+  {
+    "id": "snakemon",
+    "name": "Snakemon",
+    "nameJp": "スネークモン",
+    "level": "Rookie",
+    "type": "Reptile",
+    "attribute": "Virus",
+    "moves": [
+      [
+        "Purple Odous",
+        "パープルオドゥス"
+      ]
+    ],
+    "profileEn": "A Digimon that resembles a small, venomous snake. The body length varies drastically between individual specimens, with a longer body signifying a deadlier venom. The \"hood\" it appears to be wearing is actually part of its skin that it pulls over its head before sleeping. Thanks to the eye-like pattern on this hood, it appears to be awake even while sound asleep, making it unlikely to be targeted.\n\nSnakemon's special move is Purple Odous, where it sinks venomous fangs into its opponent. The bitten area becomes purple and develops a rash that causes excruciating pain.",
+    "profileJp": "小さな毒蛇の姿をしたデジモン。個体によって胴体の長さに大きな差があり、長い個体ほど強い毒を持つ。衣服のように見えるフードは皮膚の一部であり、眠る時はそれを深く被る習性がある。フードにある目玉模様のおかげで、眠っていても起きているように見えるため、外敵に不意を突かれにくい。\n\n必殺技は、毒牙で相手に噛みつく『パープルオドゥス』。噛まれた箇所は紫色に変色し、小さな球状に膨れ上がって相手を苦しめる。"
+  },
+  {
+    "id": "rubeusdramon",
+    "name": "Rubeusdramon",
+    "nameJp": "ルビウスドラモン",
+    "level": "Mega",
+    "type": "Dragon Warrior",
+    "attribute": "Vaccine",
+    "moves": [
+      [
+        "Burning Drive",
+        "バーニングドライブ"
+      ],
+      [
+        "Crimson Impale",
+        "クリムゾンインペイル"
+      ],
+      [
+        "Ratnaraj",
+        "ラトラナージュ"
+      ]
+    ],
+    "profileEn": "A Dragon Warrior Digimon clad in armor adorned with vivid rubies. Embodying the data of the mighty draconic races that appear in numerous works of fiction, it boasts strength while exuding elegance. Between its characteristically slender, dignified figure and scales that shine like gems, Rubeusdramon's sheer grace captivates those who lay eyes upon it. It is a fearsome warrior whose body holds a condensed mass of draconic energy within. Utilizing both the mobility its leg wings afford and its expert prowess with Dramon Blood, its ruby-edged halberd, Rubeusdramon takes the battlefield by storm. A noble character and a knight in all but name, its sheer compassion compels it to protect the weak, while its courage and zeal are such that it challenges adversaries stronger than itself without hesitation.\n\nIts special moves include Burning Drive, in which it delivers a flaming jump kick after accelerating with its leg wings, and Crimson Impale, wherein it fires off an intense heat beam from the tip of Dramon Blood. Finally, during Ratnaraj, its ultimate move, it transforms its crystals into a ruby-red dragon head that covers its entire body, then unleashes a deadly body slam.",
+    "profileJp": "鮮やかなルビーで装飾された鎧を纏う竜戦士型のデジモン。数多くのファンタジー系作品に登場し、強力な生物とされる「竜人種」のデータが強く反映されており、力強さと同時に優美さも感じさせるデジモンである。細身でしなやかな体型が特徴で、鱗も宝石のような輝きを見せるため、その美しさで見る者を魅了する。その身体には凝縮された竜の力を内包しており、足の翼が生む高い機動力とともに、ルビーの刃を持つハルバード「ドラモン・ブラッド」を自由自在に操り戦場を駆ける強力な戦士である。自分よりも弱い存在には守護の対象として守り抜く愛情深さを見せ、強大な敵には臆さず立ち向かう勇気や情熱を併せ持つ、まさに騎士と呼ぶにふさわしい気高い性格の持ち主だ。\n\n必殺技は足の翼で加速し炎を纏った飛び蹴りを放つ『バーニングドライブ』、「ドラモン・ブラッド」の先端から凝縮した熱線を放つ『クリムゾンインペイル』と、自身を中心に深紅のクリスタルで形成したドラゴンの頭を纏い、そのまま全身で突撃する奥義『ラトラナージュ』。"
+  },
+  {
+    "id": "reptilimon",
+    "name": "Reptilimon",
+    "nameJp": "レプティリモン",
+    "level": "Ultimate",
+    "type": "Dragon Warrior",
+    "attribute": "Vaccine",
+    "moves": [
+      [
+        "Burn Ripper",
+        "バーンリッパー"
+      ],
+      [
+        "Scarlet Smash",
+        "レッドスマッシュ"
+      ],
+      [
+        "Blazing Bolide",
+        "ブレイジングボウライド"
+      ]
+    ],
+    "profileEn": "A Dragon Warrior Digimon that Digivolved after having assimilated the data of the fictional lizardman from various works of fantasy. It is recognizable by the red crystalline substance that covers its horn, claws, and other parts of its body. This red crystalline substance carries heat and combusts when rubbed against itself. It can also be sharpened to attack or used as an armor coating to protect the body. Even when damaged, the substance can regenerate after its outer layer is cast off like shed skin. Notably, as Reptilimon's dominant arm is composed almost entirely of crystals, it can choose to sever its own arm in a manner akin to the self-amputation defense mechanism of lizards. While aggressive, it also possesses great intellect and a noble spirit of sorts. As such, it has no time for opponents it deems unworthy. During combat, it manipulates its crystals into different shapes with which to unleash an array of attacks.\n\nIts special moves include Burn Ripper, which molds the crystals on its arm into a blade to inflict burning slashes, and Scarlet Smash, in which it forms a hammer from its arm crystals and delivers destructive swings. Lastly, it can use Blazing Bolide, a special move which launches a fireball generated by gathering the heat contained in its crystals.",
+    "profileJp": "様々なファンタジー作品に登場する空想上の生物「リザードマン」のデータを取り込んだことで進化する竜戦士型デジモン。角や爪など身体の一部が赤いクリスタル状の物質で覆われているのが特徴である。この赤いクリスタル状の物質は熱を帯びており、擦り合わせることで発火させることが出来る。他にも鋭い形状に変化させて攻撃に、あるいは鎧のように身体を覆って防御に利用するなど万能で、傷がついても脱皮するようにして表面が削れ落ち、再生する性質を持っている。特に利き腕はほとんどがクリスタルで形成されているため、必要とあればトカゲの尻尾のように自切することもある。性格は凶暴ではあるが高い知性とある種の気高い精神性を持ち合わせており、戦うのにふさわしくないと判断した相手には見向きもしない。戦闘時にはクリスタルを自在に変化させ、多彩な攻撃を繰り出す。\n\n必殺技は、腕のクリスタルを剣のように変形させ斬撃とともに傷を焼き付かせる『バーンリッパー』と、同じく腕のクリスタルをハンマー状に変形させ強烈な打撃を打ち込む『レッドスマッシュ』。そして、クリスタルの熱を収束し火球として撃ち出す『ブレイジングボウライド』。"
+  },
+  {
+    "id": "liskmon",
+    "name": "Liskmon",
+    "nameJp": "リスクモン",
+    "level": "Champion",
+    "type": "Bird Dragon",
+    "attribute": "Vaccine",
+    "moves": [
+      [
+        "Cobra Head Hammer",
+        "コブラヘッドハンマー"
+      ],
+      [
+        "Rubilizing Ray",
+        "ルビライズレイ"
+      ]
+    ],
+    "profileEn": "A Bird Dragon Digimon distinct for its red fur and crest, which shines with the luster of gemstones. Owing to its avian body and snake-headed tail, it's thought to have Digivolved by incorporating the data of the mythological basilisk. Although it possesses wings, it is incapable of flight and much more proficient at using its powerful legs to rapidly traverse the lands. There have been sightings of it running around while carrying another Digimon on its back as an act of goodwill. Its snake-headed tail has a mind of its own, giving Liskmon the unusual characteristic of having two minds sharing one body. Both personalities are mild-mannered, though the tail is typically sleepy and rarely useful.\n\nUpon finding itself in a combat situation, it will disorient its enemy using its speedy legs before unleashing a flurry of deadly attacks with its sharp beak and claws. Despite its mild-mannered nature, it is not a Digimon to be taken lightly. Its special moves are Cobra Head Hammer, in which it strikes with its muscular snake tail, and Rubilizing Ray, wherein the mouth of the main head blasts a heat ray that crystallizes any foes it hits.",
+    "profileJp": "赤い体毛と宝石のように輝く鶏冠が特徴的な鳥竜型デジモン。鳥の身体に蛇頭の尻尾を持つその姿から、幻想上の生物「バジリスク」のデータを取り込み進化したものと思われる。翼はあるが空を飛ぶことはできず、強靭な脚力を利用して高速で走り回ることを得意としている。背に誰かを乗せることにも好意的であるため、時折他のデジモンなどを乗せて走っている姿が目撃されている。尻尾となっている蛇の頭にも意識があり、一つの身体で2つの意識を共有しているという珍しい性質を持っているが、どちらも性格は温厚で大人しく、特に尻尾側はいつも眠たそうにしており、役に立つことは少ない。\n\n戦闘となった場合にはその強靭な脚力で敵を撹乱したり、鋭いくちばしや爪を利用して強力な攻撃を繰り出してくるため、温厚とはいえ決して侮れないデジモンだ。必殺技は、太く強靭な蛇の尻尾を叩きつける『コブラヘッドハンマー』と、本体側の口から熱線を発射し、命中した敵を結晶化させてしまう『ルビライズレイ』。"
   }
 ]

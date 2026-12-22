@@ -7,6 +7,7 @@ const SITE = "https://www.digimondb.com";
 const MERGED: Record<string, string> = {
   "minotaurmon-adult": "minotaurmon",
   "atlur-kabuterimon-red": "atlurkabuterimon",
+  gaagamon: "cawcamon",
 };
 
 function absolute(path: string, locale: Locale) {
