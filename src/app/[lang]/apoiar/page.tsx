@@ -8,12 +8,11 @@ import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 
 const REPO = "https://github.com/MRGztheFirst/digimon-wiki";
-const SPONSORS = "https://github.com/sponsors/MRGztheFirst";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   await localeFromParams(params);
-  const { t } = await getI18n();
-  return { title: t("Apoiar o Digimon DB"), description: t("O Digimon DB é gratuito e sem anúncios. Doe por Pix ou pelo GitHub Sponsors para ajudar a pagar o domínio e o servidor.") };
+  const { t, locale } = await getI18n();
+  return { title: t("Apoiar o Digimon DB"), description: locale === "pt" ? t("O Digimon DB é gratuito e sem anúncios. Doe por Pix para ajudar a pagar o domínio e o servidor.") : t("O Digimon DB é gratuito e sem anúncios. Veja como ajudar: relate erros, divulgue o site e dê uma estrela no GitHub.") };
 }
 
 export default async function SupportPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -62,44 +61,22 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
     </div>
   );
 
-  const sponsorsCard = (
-    <div className="card rise-in overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
-          <PX.support size={20} />
-        </span>
-        <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold leading-tight">{t("Doe pelo GitHub Sponsors")}</h2>
-          <p className="text-sm text-muted">{brazil ? t("Para quem está fora do Brasil.") : t("Qualquer valor ajuda.")}</p>
-        </div>
-      </div>
-      <div className="space-y-4 p-5">
-        <p className="text-sm leading-relaxed text-muted">{t("Doação única ou mensal, em dólar, com cartão de qualquer país. É preciso ter uma conta no GitHub.")}</p>
-        <a href={SPONSORS} target="_blank" rel="noreferrer" className={cn("btn w-full", brazil ? "btn-ghost" : "btn-primary")}>
-          {t("Apoiar no GitHub Sponsors")}
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      </div>
-    </div>
-  );
-
   return (
     <div>
       <PageHeader
         crumbs={[[null, t("Apoiar")]]}
         eyebrow={t("Apoiar")}
         title={t("Ajude a manter o Digimon DB no ar")}
-        subtitle={t("O site é gratuito, não tem anúncios e é feito por uma pessoa só. As doações ajudam a pagar o domínio e o servidor, cobrado todo mês.")}
+        subtitle={brazil ? t("O site é gratuito, não tem anúncios e é feito por uma pessoa só. As doações ajudam a pagar o domínio e o servidor, cobrado todo mês.") : t("O site é gratuito, não tem anúncios e é feito por uma pessoa só. Relatar erros e divulgar o site ajuda o projeto a continuar.")}
       />
       <Container className="py-10">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14">
-          <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:order-last lg:self-start" aria-label={t("Formas de doar")}>
+        <div className={cn(brazil && "grid gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-14")}>
+          {pixCard && <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:order-last lg:self-start" aria-label={t("Formas de doar")}>
             {pixCard}
-            {sponsorsCard}
-          </aside>
+          </aside>}
 
           <div className="space-y-12">
-            <section className="reveal space-y-4" aria-labelledby="costs-title">
+            {brazil && <section className="reveal space-y-4" aria-labelledby="costs-title">
               <h2 id="costs-title" className="font-display text-2xl font-semibold tracking-tight">{t("Para onde vai o dinheiro")}</h2>
               <ul className="divide-y divide-line overflow-hidden rounded-[8px] border border-line">
                 {costs.map(([Icon, title, desc]) => (
@@ -114,11 +91,11 @@ export default async function SupportPage({ params }: { params: Promise<{ lang: 
                   </li>
                 ))}
               </ul>
-            </section>
+            </section>}
 
             <section className="reveal space-y-4" aria-labelledby="help-title">
-              <h2 id="help-title" className="font-display text-2xl font-semibold tracking-tight">{t("Outras formas de ajudar")}</h2>
-              <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+              <h2 id="help-title" className="font-display text-2xl font-semibold tracking-tight">{brazil ? t("Outras formas de ajudar") : t("Como ajudar")}</h2>
+              <div className={cn("grid gap-4 sm:grid-cols-3", brazil && "lg:grid-cols-1 xl:grid-cols-3")}>
                 {helps.map(([Icon, title, desc, href]) => {
                   const body = (
                     <>
