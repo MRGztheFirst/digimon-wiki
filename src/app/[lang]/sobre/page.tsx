@@ -11,6 +11,7 @@ import { getI18n, localeFromParams } from "@/i18n/server";
 const REPO = "https://github.com/MRGztheFirst/digimon-wiki";
 const GITHUB = "https://github.com/MRGztheFirst";
 const REDDIT = "https://www.reddit.com/user/yArt__/";
+const PORTFOLIO = "https://mrgz.arthuroliveira.workers.dev/";
 const PHOTO = "https://avatars.githubusercontent.com/u/285446569?v=4&s=160";
 const FAVORITE = "gaioumon";
 
@@ -30,12 +31,12 @@ function Ext({ href, children, className }: { href: string; children: React.Reac
 
 export default async function AboutPage({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
-  const { t, num } = await getI18n();
+  const { t, dn, num } = await getI18n();
   const [nDigimon, nEvo, nMedia, fav] = await Promise.all([
     db.digimon.count(),
     db.evolution.count(),
     db.media.count(),
-    db.digimon.findUnique({ where: { slug: FAVORITE }, select: { slug: true, name: true, imageUrl: true, stage: { select: { name: true, color: true } }, attribute: { select: { name: true } } } }),
+    db.digimon.findUnique({ where: { slug: FAVORITE }, select: { slug: true, name: true, nameJp: true, imageUrl: true, stage: { select: { name: true, color: true } }, attribute: { select: { name: true } } } }),
   ]);
 
   const stats: [React.ComponentType<{ size?: number }>, string, string][] = [
@@ -52,6 +53,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   ];
 
   const contacts: [React.ComponentType<{ size?: number }>, string, string, string][] = [
+    [PX.user, t("Portfólio"), "mrgz.arthuroliveira.workers.dev", PORTFOLIO],
     [MessageCircle, "Reddit", "u/yArt__", REDDIT],
     [PX.code, "GitHub", "MRGztheFirst", GITHUB],
     [PX.lines, t("Código do site"), "digimon-wiki", REPO],
@@ -142,13 +144,13 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
                     style={{ "--c": fav.stage?.color ?? "var(--primary)", borderColor: "color-mix(in oklab, var(--c) 45%, var(--line))", background: "color-mix(in oklab, var(--c) 8%, var(--surface))" } as React.CSSProperties}
                   >
                     <div className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-40 blur-2xl transition-opacity group-hover:opacity-80" style={{ background: "var(--c)" }} />
-                    <DigimonAvatar name={fav.name} imageUrl={fav.imageUrl} color={fav.stage?.color} sizes="56px" className="h-14 w-14 shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
+                    <DigimonAvatar name={dn(fav)} imageUrl={fav.imageUrl} color={fav.stage?.color} sizes="56px" className="h-14 w-14 shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
                     <div className="relative min-w-0 flex-1">
                       <div className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "color-mix(in oklab, var(--c) 70%, var(--fg))" }}>
                         <PX.support size={11} className="fill-current transition-transform group-hover:scale-125" />
                         {t("Digimon favorito")}
                       </div>
-                      <div className="truncate font-display text-lg font-semibold leading-tight">{fav.name}</div>
+                      <div className="truncate font-display text-lg font-semibold leading-tight">{dn(fav)}</div>
                       <div className="text-xs text-muted">{[fav.stage && t(fav.stage.name), fav.attribute && t(fav.attribute.name).split(" (")[0]].filter(Boolean).join(" · ")}</div>
                     </div>
                   </Link>

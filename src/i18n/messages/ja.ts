@@ -654,6 +654,7 @@ const ja: Record<string, string> = {
   "Mais horas para adicionar obras, traduzir perfis e corrigir os erros que vocês relatam.": "作品の追加、プロフィールの翻訳、報告された間違いの修正にもっと時間を使えます。",
   "Divulgue o site": "サイトを広める",
   "Mande o link para quem joga ou assiste Digimon. Cada pessoa nova ajuda o projeto a continuar.": "デジモンのゲームやアニメが好きな人にリンクを送ってください。新しい訪問者が増えるほど、プロジェクトを続けやすくなります。",
+  "Portfólio": "ポートフォリオ",
   "Dê uma estrela no GitHub": "GitHubでスターを付ける",
   "O código do site é aberto. Uma estrela no repositório ajuda mais gente a encontrar o projeto.": "サイトのコードは公開されています。リポジトリにスターを付けると、より多くの人がプロジェクトを見つけやすくなります。",
   "Qualquer valor ajuda.": "金額はいくらでも大丈夫です。",

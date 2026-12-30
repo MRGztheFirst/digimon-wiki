@@ -654,6 +654,7 @@ const en: Record<string, string> = {
   "Mais horas para adicionar obras, traduzir perfis e corrigir os erros que vocês relatam.": "More hours to add titles, translate profiles and fix the mistakes you report.",
   "Divulgue o site": "Spread the word",
   "Mande o link para quem joga ou assiste Digimon. Cada pessoa nova ajuda o projeto a continuar.": "Send the link to anyone who plays or watches Digimon. Every new visitor helps keep the project going.",
+  "Portfólio": "Portfolio",
   "Dê uma estrela no GitHub": "Star it on GitHub",
   "O código do site é aberto. Uma estrela no repositório ajuda mais gente a encontrar o projeto.": "The site's code is open source. A star on the repository helps more people find the project.",
   "Qualquer valor ajuda.": "Any amount helps.",
