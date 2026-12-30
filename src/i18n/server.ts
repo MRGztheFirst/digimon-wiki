@@ -45,8 +45,9 @@ export function i18nFor(locale: Locale) {
     return (attack !== v ? attack : translateImported(v, locale)) as T;
   };
   const ln = (e: Named) => (locale === "ja" && e.nameJp ? e.nameJp : t(e.name));
+  const dn = (e: Named) => (locale === "ja" && e.nameJp ? e.nameJp : e.name);
   const num = (n: number) => n.toLocaleString(locale === "pt" ? "pt-BR" : locale);
-  return { locale, t, td, ln, num };
+  return { locale, t, td, ln, dn, num };
 }
 
 export const getI18n = cache(async () => i18nFor(await getLocale()));

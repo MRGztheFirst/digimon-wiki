@@ -33,16 +33,30 @@ async function readRoute({ params, searchParams }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   await localeFromParams(props.params);
-  const { t, locale } = await getI18n();
-  const base = { title: t("Rota de evolução"), description: t("Escolha dois Digimon e veja o caminho mais curto entre eles nos jogos Digimon Story.") };
+  const { t, ln, dn, locale } = await getI18n();
   const { game, from, to } = await readRoute(props);
-  const pair = [from, to];
-  if (!pair[0] || !pair[1]) return base;
-  const found = await db.digimon.findMany({ where: { slug: { in: pair as string[] } }, select: { slug: true, name: true } });
-  const [a, b] = pair.map((s) => found.find((d) => d.slug === s));
-  if (!a || !b) return base;
-  const title = t("{a} até {b} em {game}", { a: a.name, b: b.name, game: game.short });
-  const description = t("Rota de evolução de {a} até {b} em {game}, passo a passo.", { a: a.name, b: b.name, game: game.name });
+  if (!(await props.params).p?.length) return { title: t("Rota de evolução"), description: t("Escolha dois Digimon e veja o caminho mais curto entre eles nos jogos Digimon Story.") };
+  const [media, found] = await Promise.all([
+    db.media.findUnique({ where: { slug: game.media }, select: { name: true, nameJp: true } }),
+    db.digimon.findMany({ where: { slug: { in: [from, to].filter((s): s is string => !!s) } }, select: { slug: true, name: true, nameJp: true } }),
+  ]);
+  const long = media ? ln(media) : game.name;
+  const short = locale === "ja" ? long : game.short;
+  const [a, b] = [from, to].map((s) => found.find((d) => d.slug === s));
+  if (!a && b) return {
+    title: t("Como chegar em {name} em {game}", { name: dn(b), game: short }),
+    description: t("Veja de quais Digimon partir e o caminho mais curto até {name} em {game}.", { name: dn(b), game: long }),
+  };
+  if (a && !b) return {
+    title: t("Rotas de evolução de {name} em {game}", { name: dn(a), game: short }),
+    description: t("Escolha aonde quer chegar com {name} e veja o caminho mais curto em {game}.", { name: dn(a), game: long }),
+  };
+  if (!a || !b) return {
+    title: t("Rota de evolução em {game}", { game: short }),
+    description: t("Escolha dois Digimon e veja o caminho mais curto entre eles em {game}.", { game: long }),
+  };
+  const title = t("Como evoluir {a} até {b} em {game}", { a: dn(a), b: dn(b), game: short });
+  const description = t("Rota de evolução de {a} até {b} em {game}, passo a passo.", { a: dn(a), b: dn(b), game: long });
   const image = { url: `/og/rota/${locale}/${gameCode(game.key)}/${a.slug}/${b.slug}.png`, width: 1200, height: 630, alt: title };
   return {
     title,

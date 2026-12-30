@@ -17,6 +17,8 @@ import { ROUTE_GAMES } from "@/lib/evolution-route";
 import { encodeTeam } from "@/lib/team-code";
 import { DigimonStats } from "@/components/digimon-stats";
 import { editorEnabled } from "@/lib/editor";
+import { LOCALE_INFO } from "@/i18n/config";
+import { evolutionNames, evolutionSentences, joinSentences } from "@/lib/seo";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { translatedProfile } from "@/i18n/profiles";
 import { AppearanceList, type AppearanceItem } from "@/components/appearance-list";
@@ -60,10 +62,38 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   await localeFromParams(params);
-  const { t, td } = await getI18n();
-  const d = await db.digimon.findUnique({ where: { slug }, select: { name: true, summary: true, nameJp: true } });
+  const i18n = await getI18n();
+  const { t, td, ln, dn, locale } = i18n;
+  const d = await db.digimon.findUnique({
+    where: { slug },
+    select: {
+      name: true,
+      nameJp: true,
+      summary: true,
+      stage: { select: { name: true, nameJp: true } },
+      attacks: { select: { name: true }, orderBy: { order: "asc" }, take: 3 },
+      appearances: { where: { media: { kind: "game" } }, select: { id: true }, take: 1 },
+      ...evolutionNames,
+    },
+  });
   if (!d) return { title: t("Digimon não encontrado") };
-  return { title: d.name, description: td(d.summary) ?? t("{name} ({jp}) na Digimon Database.", { name: d.name, jp: d.nameJp ?? "" }) };
+  const name = dn(d);
+  const topics = [
+    d.evolutionsFrom.length + d.evolutionsTo.length > 0 && t("evoluções"),
+    d.attacks.length > 0 && t("golpes"),
+    d.appearances.length > 0 && t("jogos"),
+  ].filter((v): v is string => !!v);
+  const other = locale === "ja" ? d.name : d.nameJp;
+  const full = other && other !== name ? t("{name} ({other})", { name, other }) : name;
+  const intro = d.stage ? t("{name}, Digimon de estágio {stage}.", { name: full, stage: ln(d.stage) }) : t("{name} na Digimon Database.", { name: full });
+  return {
+    title: topics.length ? t("{name}: {list}", { name, list: new Intl.ListFormat(LOCALE_INFO[locale].htmlLang).format(topics) }) : name,
+    description: joinSentences([
+      td(d.summary) ?? intro,
+      ...evolutionSentences(i18n, d, 3),
+      locale !== "ja" && d.attacks.length ? t("Golpes: {list}.", { list: d.attacks.map((a) => a.name).join(", ") }) : null,
+    ], locale),
+  };
 }
 
 function splitCamel(name: string) {
