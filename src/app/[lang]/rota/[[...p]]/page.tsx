@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ArrowLeftRight, ArrowRight, ChevronRight, RotateCcw, X } from "lucide-react";
 import { PX } from "@/components/pixel-icons";
 import Link from "@/components/link";
@@ -75,14 +76,14 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?
 
 export default async function RoutePage(props: Props) {
   await localeFromParams(props.params);
-  const { t, ln, td } = await getI18n();
+  const { t, ln, dn, td } = await getI18n();
   const { game, from: fromSlug, to: toSlug, r: pick } = await readRoute(props);
 
   const [edges, ends, stages] = await Promise.all([
     loadRouteEdges(game.media),
     db.digimon.findMany({
       where: { slug: { in: [fromSlug, toSlug, ...(fromSlug && toSlug ? [] : ROUTE_PRESETS.flat())].filter((s): s is string => !!s) } },
-      select: { id: true, number: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true } } },
+      select: { id: true, number: true, slug: true, name: true, nameJp: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true } } },
     }),
     db.stage.findMany({ select: { name: true, nameEn: true, nameJp: true, order: true, isSpecial: true }, orderBy: [{ order: "asc" }, { isSpecial: "asc" }] }),
   ]);
@@ -95,6 +96,7 @@ export default async function RoutePage(props: Props) {
   const bySlug = (s?: string) => ends.find((d) => d.slug === s);
   const from = bySlug(fromSlug);
   const to = bySlug(toSlug);
+  if ((fromSlug && !from) || (toSlug && !to)) notFound();
   const routes = from && to ? findRoutes(edges, from.id, to.id) : [];
   const route = routes[Math.min(pick, routes.length - 1)] ?? null;
 
@@ -107,7 +109,7 @@ export default async function RoutePage(props: Props) {
 
   const near = to && !from ? findStarts(edges, to.id) : new Map<number, number>();
   const nearMons = near.size
-    ? await db.digimon.findMany({ where: { id: { in: [...near.keys()] } }, select: { id: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true, order: true } } } })
+    ? await db.digimon.findMany({ where: { id: { in: [...near.keys()] } }, select: { id: true, slug: true, name: true, nameJp: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true, order: true } } } })
     : [];
   const rookieOrder = nearMons.some((m) => m.stage?.order === 30) ? 30 : Math.min(...nearMons.map((m) => m.stage?.order ?? 99));
   const starts = nearMons
@@ -117,7 +119,7 @@ export default async function RoutePage(props: Props) {
 
   const ids = [...new Set(routes.flatMap((r) => r.flatMap((s) => [s.from, s.to, ...s.partners])))];
   const mons = ids.length
-    ? await db.digimon.findMany({ where: { id: { in: ids } }, select: { id: true, slug: true, name: true, imageUrl: true, stage: { select: { name: true, color: true, order: true } } } })
+    ? await db.digimon.findMany({ where: { id: { in: ids } }, select: { id: true, slug: true, name: true, nameJp: true, imageUrl: true, stage: { select: { name: true, color: true, order: true } } } })
     : [];
   const mon = (id: number) => mons.find((m) => m.id === id)!;
 
@@ -140,16 +142,16 @@ export default async function RoutePage(props: Props) {
         <span className="label mb-2">{side === "from" ? t("Sai de") : t("Chega em")}</span>
         {d ? (
           <div className="flex items-center gap-3">
-            <DigimonAvatar name={d.name} imageUrl={d.imageUrl} sizes="56px" className="h-14 w-14 shrink-0" />
+            <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} sizes="56px" className="h-14 w-14 shrink-0" />
             <div className="min-w-0">
-              <Link href={`/digimon/${d.slug}`} className="block truncate font-display text-lg font-bold tracking-tight hover:text-primary">{d.name}</Link>
+              <Link href={`/digimon/${d.slug}`} className="block truncate font-display text-lg font-bold tracking-tight hover:text-primary">{dn(d)}</Link>
               <span className="mt-1 flex"><StageBadge stage={d.stage} link={false} /></span>
             </div>
             <Link
               href={routeHref({ game: game.key, from: side === "from" ? undefined : fromSlug, to: side === "to" ? undefined : toSlug })}
               scroll={false}
-              aria-label={t("Trocar {name}", { name: d.name })}
-              title={t("Trocar {name}", { name: d.name })}
+              aria-label={t("Trocar {name}", { name: dn(d) })}
+              title={t("Trocar {name}", { name: dn(d) })}
               className="ml-auto self-start rounded-md p-1 text-muted transition-colors hover:bg-surface-2 hover:text-fg"
             >
               <X size={15} aria-hidden="true" />
@@ -235,11 +237,11 @@ export default async function RoutePage(props: Props) {
       <Container className="space-y-14 py-10">
         {to && !from ? (
           !inGame.has(to.id) ? (
-            <EmptyState>{t("{names} não aparece em {game}.", { names: to.name, game: game.short })}</EmptyState>
+            <EmptyState>{t("{names} não aparece em {game}.", { names: dn(to), game: game.short })}</EmptyState>
           ) : !starts.length ? (
-            <EmptyState>{t("Nenhum Digimon digivolve para {name} em {game}. Ele já é um começo de linha.", { name: to.name, game: game.short })}</EmptyState>
+            <EmptyState>{t("Nenhum Digimon digivolve para {name} em {game}. Ele já é um começo de linha.", { name: dn(to), game: game.short })}</EmptyState>
           ) : (
-            <Section title={t("Por onde começar")} description={t("Quem chega em {name} com menos passos em {game}. Escolha um para ver a rota.", { name: to.name, game: game.short })}>
+            <Section title={t("Por onde começar")} description={t("Quem chega em {name} com menos passos em {game}. Escolha um para ver a rota.", { name: dn(to), game: game.short })}>
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {starts.map((m, i) => (
                   <Link
@@ -248,9 +250,9 @@ export default async function RoutePage(props: Props) {
                     className="card rise-in group flex items-center gap-3 p-3 transition-colors hover:border-primary/70"
                     style={{ animationDelay: `${i * 50}ms` }}
                   >
-                    <DigimonAvatar name={m.name} imageUrl={m.imageUrl} className="h-12 w-12 shrink-0" />
+                    <DigimonAvatar name={dn(m)} imageUrl={m.imageUrl} className="h-12 w-12 shrink-0" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold group-hover:text-primary">{m.name}</span>
+                      <span className="block truncate text-sm font-semibold group-hover:text-primary">{dn(m)}</span>
                       <span className="mt-0.5 block font-mono text-[10.5px] uppercase tracking-wider text-muted">{near.get(m.id) === 1 ? t("1 passo") : t("{n} passos", { n: near.get(m.id)! })}</span>
                     </span>
                     <ArrowRight size={15} aria-hidden="true" className="shrink-0 text-muted transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none" />
@@ -265,7 +267,7 @@ export default async function RoutePage(props: Props) {
               {presets.map(({ x, y, steps }, i) => (
                 <Link key={`${x.slug}-${y.slug}`} href={routeHref({ game: game.key, from: x.slug, to: y.slug })} className="card rise-in group flex flex-col gap-2.5 p-3 transition-colors hover:border-primary/70" style={{ animationDelay: `${i * 60}ms` }}>
                   <span className="flex items-center gap-3">
-                    <DigimonAvatar name={x.name} imageUrl={x.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 motion-reduce:transition-none" />
+                    <DigimonAvatar name={dn(x)} imageUrl={x.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 motion-reduce:transition-none" />
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span className="h-px flex-1 border-t border-dashed border-line transition-colors group-hover:border-primary/70" aria-hidden="true" />
                       <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-wider text-muted">{t("{n} passos", { n: steps })}</span>
@@ -274,7 +276,7 @@ export default async function RoutePage(props: Props) {
                     <DigimonAvatar name={y.name} imageUrl={y.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:-translate-x-1.5 motion-reduce:transition-none" />
                   </span>
                   <span className="flex items-baseline justify-between gap-3 text-sm font-semibold">
-                    <span className="truncate group-hover:text-primary">{x.name}</span>
+                    <span className="truncate group-hover:text-primary">{dn(x)}</span>
                     <span className="truncate text-right group-hover:text-primary">{y.name}</span>
                   </span>
                 </Link>
@@ -286,8 +288,8 @@ export default async function RoutePage(props: Props) {
         ) : !route ? (
           <EmptyState>
             {missing.length
-              ? t("{names} não aparece em {game}.", { names: missing.map((d) => d.name).join(", "), game: game.short })
-              : t("Não existe rota entre {a} e {b} em {game}.", { a: from.name, b: to.name, game: game.short })}
+              ? t("{names} não aparece em {game}.", { names: missing.map((d) => dn(d)).join(", "), game: game.short })
+              : t("Não existe rota entre {a} e {b} em {game}.", { a: dn(from), b: dn(to), game: game.short })}
           </EmptyState>
         ) : (
           <>
@@ -341,13 +343,13 @@ export default async function RoutePage(props: Props) {
                           style={i === nodes.length - 1 ? ({ "--glow": "color-mix(in oklab, var(--primary) 55%, transparent)", animationDelay: `${nodes.length * STEP}ms` } as React.CSSProperties) : undefined}
                         >
                           <DigimonAvatar
-                            name={n.name}
+                            name={dn(n)}
                             imageUrl={n.imageUrl}
                             sizes="64px"
                             className={cn("h-16 w-16 ring-4 ring-surface", edge && "outline-2 outline-offset-4 outline-primary")}
                           />
                         </span>
-                        <span className={cn("mt-2 w-full truncate text-xs group-hover:text-primary", edge ? "font-bold" : "font-medium")}>{n.name}</span>
+                        <span className={cn("mt-2 w-full truncate text-xs group-hover:text-primary", edge ? "font-bold" : "font-medium")}>{dn(n)}</span>
                       </Link>
                     );
                   })}
@@ -368,9 +370,9 @@ export default async function RoutePage(props: Props) {
                           {s.dir === "up" ? t("Digivolve") : t("Regride")}
                         </span>
                         <span className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-                          <Link href={`/digimon/${a.slug}`} className="truncate hover:text-primary">{a.name}</Link>
+                          <Link href={`/digimon/${a.slug}`} className="truncate hover:text-primary">{dn(a)}</Link>
                           <ArrowRight size={14} aria-hidden="true" className="shrink-0 text-muted" />
-                          <Link href={`/digimon/${b.slug}`} className="truncate font-semibold hover:text-primary">{b.name}</Link>
+                          <Link href={`/digimon/${b.slug}`} className="truncate font-semibold hover:text-primary">{dn(b)}</Link>
                         </span>
                         {kindPill(s)}
                         {s.partners.length > 0 && (
@@ -378,8 +380,8 @@ export default async function RoutePage(props: Props) {
                             {t("com")}
                             {s.partners.map(mon).map((p) => (
                               <Link key={p.id} href={`/digimon/${p.slug}`} className="flex items-center gap-1.5 font-medium text-fg hover:text-primary">
-                                <DigimonAvatar name={p.name} imageUrl={p.imageUrl} sizes="24px" className="h-6 w-6" />
-                                {p.name}
+                                <DigimonAvatar name={dn(p)} imageUrl={p.imageUrl} sizes="24px" className="h-6 w-6" />
+                                {dn(p)}
                               </Link>
                             ))}
                           </span>
@@ -443,10 +445,10 @@ export default async function RoutePage(props: Props) {
                             {chain.map((m, j) => (
                               <span key={`${m.id}-${j}`} className="flex shrink-0 items-center gap-1">
                                 {j > 0 && <ChevronRight size={12} aria-hidden="true" className={r[j - 1].dir === "up" ? "text-primary" : "text-muted"} />}
-                                <DigimonAvatar name={m.name} imageUrl={m.imageUrl} sizes="32px" className="h-8 w-8" />
+                                <DigimonAvatar name={dn(m)} imageUrl={m.imageUrl} sizes="32px" className="h-8 w-8" />
                               </span>
                             ))}
-                            <span className="sr-only">{chain.map((m) => m.name).join(" → ")}</span>
+                            <span className="sr-only">{chain.map((m) => dn(m)).join(" → ")}</span>
                           </Link>
                         </li>
                       );

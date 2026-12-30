@@ -30,7 +30,7 @@ const MATCHUPS: [string, string[]][] = [
 const highlight ="border-primary/60 bg-primary/10 text-fg";
 const pillHit = "border-primary/60! bg-primary/10!";
 
-type Mon = { slug: string; name: string; imageUrl: string | null; stage: { color: string } | null };
+type Mon = { slug: string; name: string; nameJp: string | null; imageUrl: string | null; stage: { color: string } | null };
 
 const sharedBy = <T,>(sets: Set<T>[]) => (sets.length > 1 ? new Set([...sets[0]].filter((x) => sets.every((s) => s.has(x)))) : new Set<T>());
 const uniqBy = <T,>(items: T[], key: (x: T) => string) => [...new Map(items.map((x) => [key(x), x])).values()];
@@ -75,11 +75,12 @@ function Tag({ same, children }: { same: boolean; children: React.ReactNode }) {
   return <span className={cn("rounded-[4px] px-1.5 py-px font-mono text-[10px] uppercase tracking-wider", same ? "bg-surface-2 text-muted" : "bg-primary/12 text-primary")}>{children}</span>;
 }
 
-function MonChip({ m, hit, extra }: { m: Mon; hit?: boolean; extra?: React.ReactNode }) {
+async function MonChip({ m, hit, extra }: { m: Mon; hit?: boolean; extra?: React.ReactNode }) {
+  const { dn } = await getI18n();
   return (
     <Link href={`/digimon/${m.slug}`} className={cn("flex min-w-0 items-center gap-2 rounded-[6px] border py-1 pl-1 pr-2 text-[13px] transition-colors hover:border-primary/70", hit ? highlight : "border-line bg-surface")}>
-      <DigimonAvatar name={m.name} imageUrl={m.imageUrl} color={m.stage?.color} stripe className="h-8 w-8 shrink-0" />
-      <span className="min-w-0 flex-1 truncate">{m.name}</span>
+      <DigimonAvatar name={dn(m)} imageUrl={m.imageUrl} color={m.stage?.color} stripe className="h-8 w-8 shrink-0" />
+      <span className="min-w-0 flex-1 truncate">{dn(m)}</span>
       {extra}
     </Link>
   );
@@ -104,13 +105,13 @@ function Folded({ items, more, less, inner = "flex flex-col gap-1.5", preview = 
 export default async function ComparePage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await localeFromParams(params);
   const sp = await searchParams;
-  const { t, td, ln } = await getI18n();
+  const { t, td, ln, dn, dnAlt } = await getI18n();
   const raw = [...new Set(paramList(sp.d))];
   const mode: Mode = sp.modo === "1x1" || sp.modo === "2x2" ? sp.modo : raw.length > 2 ? "2x2" : "1x1";
   const cap = MODES[mode];
   const wide = mode === "1x1";
   const slugs = raw.slice(0, cap);
-  const monSelect = { name: true, slug: true, imageUrl: true, stage: { select: { color: true } } } as const;
+  const monSelect = { name: true, nameJp: true, slug: true, imageUrl: true, stage: { select: { color: true } } } as const;
   const [found, examples, allStats] = await Promise.all([
     db.digimon.findMany({
       where: { slug: { in: slugs } },
@@ -148,7 +149,7 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
   const ids = (xs: number[]) => [...xs].sort((a, b) => a - b).join();
   const games = (d: D) => {
     const m = new Map<string, string[]>();
-    d.evolutionsFrom.forEach((e) => e.contexts.filter((c) => c.media.kind === "game").forEach((c) => m.set(ln(c.media), [...new Set([...(m.get(ln(c.media)) ?? []), e.to.name])])));
+    d.evolutionsFrom.forEach((e) => e.contexts.filter((c) => c.media.kind === "game").forEach((c) => m.set(ln(c.media), [...new Set([...(m.get(ln(c.media)) ?? []), dn(e.to)])])));
     return [...m];
   };
 
@@ -216,8 +217,8 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
   const duelHead = (d: D | undefined, left: boolean) =>
     d ? (
       <div className={cn("flex min-w-0 items-center gap-2", !left && "flex-row-reverse text-right")}>
-        <DigimonAvatar name={d.name} imageUrl={d.imageUrl} className="h-8 w-8 shrink-0" />
-        <span className="truncate text-sm font-semibold">{d.name}</span>
+        <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} className="h-8 w-8 shrink-0" />
+        <span className="truncate text-sm font-semibold">{dn(d)}</span>
       </div>
     ) : (
       <span className={cn("text-sm text-muted", !left && "text-right")}>{t("Vaga livre")}</span>
@@ -227,7 +228,7 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
     const elsewhere = STAT_GAMES.find((g) => g.key !== game.key && d.gameStats.some((s) => s.game === g.key));
     return (
       <>
-        <span className="text-sm font-medium">{general ? t("{name} ainda não tem status registrados.", { name: d.name }) : t("Sem status de {name} em {game}.", { name: d.name, game: game.short })}</span>
+        <span className="text-sm font-medium">{general ? t("{name} ainda não tem status registrados.", { name: dn(d) }) : t("Sem status de {name} em {game}.", { name: dn(d), game: game.short })}</span>
         {elsewhere ? (
           <Link href={`${href(listSlugs, mode)}&jogo=${elsewhere.key}#status`} className="nav-link text-[13px]">
             {t("Ver em {game}", { game: elsewhere.short })}
@@ -255,8 +256,8 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
 
   const heads = list.map((d) => (
     <div key={d.id} className="flex min-w-0 items-center gap-2">
-      <DigimonAvatar name={d.name} imageUrl={d.imageUrl} className="h-7 w-7 shrink-0" />
-      <span className="truncate text-sm font-semibold">{d.name}</span>
+      <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} className="h-7 w-7 shrink-0" />
+      <span className="truncate text-sm font-semibold">{dn(d)}</span>
     </div>
   ));
   const more = (count: number) => t("Ver mais {n}", { n: count });
@@ -269,17 +270,17 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
       <span className="absolute inset-x-0 top-0 h-[3px]" style={{ background: d.stage?.color ?? "var(--line)" }} />
       <Link
         href={href(listSlugs.filter((s) => s !== d.slug), mode)}
-        aria-label={t("Remover {name}", { name: d.name })}
+        aria-label={t("Remover {name}", { name: dn(d) })}
         className="absolute right-2 top-2.5 z-10 rounded-md bg-surface/80 p-1 text-muted backdrop-blur transition-colors hover:bg-surface-2 hover:text-fg"
       >
         <X size={15} />
       </Link>
       {wide ? (
         <Link href={`/digimon/${d.slug}`} className="flex flex-1 items-center gap-4 p-4 sm:gap-5 sm:p-5">
-          <DigimonAvatar name={d.name} imageUrl={d.imageUrl} color={d.stage?.color} sizes="144px" className="aspect-square w-28 shrink-0 sm:w-36" />
+          <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} color={d.stage?.color} sizes="144px" className="aspect-square w-28 shrink-0 sm:w-36" />
           <div className="min-w-0 flex-1 pr-5">
-            <div className="truncate font-display text-xl font-bold tracking-tight group-hover:text-primary">{d.name}</div>
-            {d.nameJp && <div className="truncate font-jp text-xs text-muted">{d.nameJp}</div>}
+            <div className="truncate font-display text-xl font-bold tracking-tight group-hover:text-primary">{dn(d)}</div>
+            {dnAlt(d) && <div className="truncate font-jp text-xs text-muted">{dnAlt(d)}</div>}
             <div className="mt-3 flex flex-wrap gap-1.5">
               <StageBadge stage={d.stage} link={false} />
               <AttributeBadge attribute={d.attribute} link={false} />
@@ -289,9 +290,9 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
         </Link>
       ) : (
         <Link href={`/digimon/${d.slug}`} className="flex flex-1 flex-col items-center p-3 pt-4 text-center">
-          <DigimonAvatar name={d.name} imageUrl={d.imageUrl} color={d.stage?.color} sizes="128px" className="aspect-square w-full max-w-32" />
-          <div className="mt-2.5 w-full truncate font-display text-[15px] font-bold tracking-tight group-hover:text-primary">{d.name}</div>
-          {d.nameJp && <div className="w-full truncate font-jp text-[11px] text-muted">{d.nameJp}</div>}
+          <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} color={d.stage?.color} sizes="128px" className="aspect-square w-full max-w-32" />
+          <div className="mt-2.5 w-full truncate font-display text-[15px] font-bold tracking-tight group-hover:text-primary">{dn(d)}</div>
+          {dnAlt(d) && <div className="w-full truncate font-jp text-[11px] text-muted">{dnAlt(d)}</div>}
           <div className="mt-2.5 flex flex-wrap justify-center gap-1.5">
             <StageBadge stage={d.stage} link={false} />
             <AttributeBadge attribute={d.attribute} link={false} />
@@ -409,13 +410,13 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
                     <span className="flex items-center pl-1">
                       {mons.map((m, i) => (
                         <span key={m.slug} className="relative -ml-5 transition-[margin] duration-500 ease-out first:ml-0 group-hover:-ml-2 group-hover:first:ml-0 motion-reduce:transition-none" style={{ zIndex: mons.length - i }}>
-                          <DigimonAvatar name={m.name} imageUrl={m.imageUrl} className="h-16 w-16 ring-2 ring-surface" />
+                          <DigimonAvatar name={dn(m)} imageUrl={m.imageUrl} className="h-16 w-16 ring-2 ring-surface" />
                         </span>
                       ))}
                     </span>
                     <span>
                       <span className="block font-brand text-lg font-semibold leading-tight group-hover:text-primary">{t(title)}</span>
-                      <span className="mt-1 block truncate font-mono text-[10.5px] uppercase tracking-wider text-muted">{mons.map((m) => m.name).join(" × ")}</span>
+                      <span className="mt-1 block truncate font-mono text-[10.5px] uppercase tracking-wider text-muted">{mons.map((m) => dn(m)).join(" × ")}</span>
                     </span>
                   </Link>
                 );
@@ -482,9 +483,9 @@ export default async function ComparePage({ params, searchParams }: { params: Pr
                         const w = wins.get(d.id) ?? 0;
                         return (
                           <div key={d.id} className={cn("flex items-center gap-2.5 rounded-[8px] border py-1.5 pl-1.5 pr-3.5", has && w === bestWins && w > 0 ? highlight : "border-line bg-surface")}>
-                            <DigimonAvatar name={d.name} imageUrl={d.imageUrl} className="h-9 w-9 shrink-0" />
+                            <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} className="h-9 w-9 shrink-0" />
                             <div className="leading-tight">
-                              <div className="text-sm font-semibold">{d.name}</div>
+                              <div className="text-sm font-semibold">{dn(d)}</div>
                               <div className="text-xs text-muted">{has ? t("Lidera em {n} de {m} status", { n: w, m: game.stats.length }) : t("Sem dados neste jogo")}</div>
                             </div>
                           </div>

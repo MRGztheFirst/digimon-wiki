@@ -406,7 +406,7 @@ function ScopeNote({ current, onAll }: { current: Current; onAll: () => void }) 
 }
 
 function TreeNode({ n, x, y, root, selected, dim, onHover }: { n: GNode; x: number; y: number; root: boolean; selected: boolean; dim: boolean; onHover: (h: boolean) => void }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <div
       className="group/node absolute"
@@ -426,7 +426,7 @@ function TreeNode({ n, x, y, root, selected, dim, onHover }: { n: GNode; x: numb
       >
         <DigimonAvatar name={n.name} imageUrl={n.imageUrl} className="h-[50px] w-[50px] shrink-0" />
         <span className="min-w-0">
-          <span className="block truncate font-display text-[14px] font-semibold leading-tight group-hover/node:text-primary">{n.name}</span>
+          <span className={cn("font-display font-semibold leading-tight group-hover/node:text-primary", locale === "ja" ? "line-clamp-2 text-balance text-[12.5px] [line-break:strict]" : "block truncate text-[14px]")}>{n.name}</span>
           <span className="mt-0.5 flex items-center gap-1 text-[10px] text-muted">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: n.stageColor }} />
             <span className="truncate">{n.stageName}</span>
@@ -567,7 +567,7 @@ function EdgeGroup({ title, edges, byId, pick, onEdge }: { title: string; edges:
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const needle = fold(q.trim());
-  const filtered = needle ? edges.filter((e) => pick(e).some((id) => fold(byId.get(id)?.name ?? "").includes(needle))) : edges;
+  const filtered = needle ? edges.filter((e) => pick(e).some((id) => fold(`${byId.get(id)?.name ?? ""} ${byId.get(id)?.nameJp ?? ""}`).includes(needle))) : edges;
   const shown = open || needle ? filtered : filtered.slice(0, EDGE_LIMIT);
   const hidden = filtered.length - shown.length;
 

@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { slug } = await params;
   await localeFromParams(params);
   const i18n = await getI18n();
-  const { t, td, ln, dn, locale } = i18n;
+  const { t, td, ln, dn, dnAlt, locale } = i18n;
   const d = await db.digimon.findUnique({
     where: { slug },
     select: {
@@ -83,8 +83,8 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     d.attacks.length > 0 && t("golpes"),
     d.appearances.length > 0 && t("jogos"),
   ].filter((v): v is string => !!v);
-  const other = locale === "ja" ? d.name : d.nameJp;
-  const full = other && other !== name ? t("{name} ({other})", { name, other }) : name;
+  const other = dnAlt(d);
+  const full = other ? t("{name} ({other})", { name, other }) : name;
   const intro = d.stage ? t("{name}, Digimon de estágio {stage}.", { name: full, stage: ln(d.stage) }) : t("{name} na Digimon Database.", { name: full });
   return {
     title: topics.length ? t("{name}: {list}", { name, list: new Intl.ListFormat(LOCALE_INFO[locale].htmlLang).format(topics) }) : name,
@@ -103,7 +103,7 @@ function splitCamel(name: string) {
 export default async function DigimonPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { slug } = await params;
   await localeFromParams(params);
-  const { locale, t, td, ln } = await getI18n();
+  const { locale, t, td, ln, dn, dnAlt } = await getI18n();
   const d = await load(slug);
   if (!d) notFound();
   if (!process.env.VERCEL && process.env.NODE_ENV === "production") db.$executeRaw`UPDATE "Digimon" SET "viewCount" = "viewCount" + 1 WHERE "id" = ${d.id}`.catch(() => {});
@@ -165,7 +165,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
     const media = ROUTE_GAMES.find((r) => r.key === g.key)?.media ?? null;
     const info = gameMedia.find((m) => m.slug === media);
     const evos = media ? [...d.evolutionsFrom, ...d.evolutionsTo].filter((e) => e.contexts.some((c) => c.media.slug === media)).length : 0;
-    const reqs = media ? d.evolutionsTo.flatMap((e) => e.contexts.filter((c) => c.media.slug === media && c.requirements).map((c) => ({ from: e.from.name, req: c.requirements! }))) : [];
+    const reqs = media ? d.evolutionsTo.flatMap((e) => e.contexts.filter((c) => c.media.slug === media && c.requirements).map((c) => ({ from: dn(e.from), req: c.requirements! }))) : [];
     const req = reqs[0]?.req ?? null;
     const reqFrom = new Set(reqs.map((r) => r.req)).size > 1 ? reqs[0].from : null;
     const tg = TEAM_GAMES.find((x) => x.key === g.key);
@@ -216,16 +216,16 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
     <div>
       <div className="border-b border-line">
         <Container className="pb-10 pt-8">
-          <Breadcrumbs items={[["/digimon", t("Enciclopédia")], [null, d.name]]} />
+          <Breadcrumbs items={[["/digimon", t("Enciclopédia")], [null, dn(d)]]} />
           <div className="grid gap-8 md:grid-cols-[minmax(0,22rem)_1fr] md:items-end">
             <div>
-              <ImageZoom src={d.imageUrl} alt={d.name}><DigimonAvatar name={d.name} imageUrl={d.imageUrl} color={d.stage?.color} stripe sizes="352px" priority className="aspect-square w-full max-w-[22rem]" /></ImageZoom>
+              <ImageZoom src={d.imageUrl} alt={dn(d)}><DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} color={d.stage?.color} stripe sizes="352px" priority className="aspect-square w-full max-w-[22rem]" /></ImageZoom>
             </div>
             <div className="min-w-0">
               <div className="label">{t("Nº")} {padNumber(d.number).slice(1)}{d.stage ? ` · ${ln(d.stage)}` : ""}</div>
-              <h1 className="mt-2 font-display text-5xl font-semibold leading-none tracking-tight md:text-6xl">{d.name}</h1>
+              <h1 className="mt-2 font-display text-5xl font-semibold leading-none tracking-tight md:text-6xl">{dn(d)}</h1>
               <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                {d.nameJp && <span className="font-jp text-xl">{d.nameJp}</span>}
+                {dnAlt(d) && <span className="font-jp text-xl">{dnAlt(d)}</span>}
                 {d.romaji && <span className="font-mono text-sm text-muted">{d.romaji}</span>}
               </div>
               {d.otherNames && <div className="mt-2 text-sm text-muted">{t("Em localizações:")} {td(d.otherNames)}</div>}
@@ -233,7 +233,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
                 <StageBadge stage={d.stage} />
                 <AttributeBadge attribute={d.attribute} />
                 {d.types.map((ty) => <Pill key={ty.typeId} color="var(--muted)" href={`/tipos/${ty.type.slug}`}>{ln(ty.type)}</Pill>)}
-                {d.base && <Pill color="var(--primary)" href={`/digimon/${d.base.slug}`}>{t("{kind} de {name}", { kind: td(d.variantKind) ?? t("Variante"), name: d.base.name })}</Pill>}
+                {d.base && <Pill color="var(--primary)" href={`/digimon/${d.base.slug}`}>{t("{kind} de {name}", { kind: td(d.variantKind) ?? t("Variante"), name: dn(d.base) })}</Pill>}
               </div>
               <div className="mt-6 flex flex-wrap gap-2">
                 <Link href={`/linhas/${d.slug}`} className="btn btn-primary"><PX.lines size={15} /> {t("Linha evolutiva")}</Link>
@@ -372,7 +372,7 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
           </Section>}
 
           {inGames.length > 0 && (
-            <Section id="jogos" title={t("Nos jogos")} icon={<PX.game size={18} />} description={t("Veja como chegar em {name} ou monte um time com ele.", { name: d.name })}>
+            <Section id="jogos" title={t("Nos jogos")} icon={<PX.game size={18} />} description={t("Veja como chegar em {name} ou monte um time com ele.", { name: dn(d) })}>
               <GameList items={gameItems} />
             </Section>
           )}
@@ -389,8 +389,8 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
           <Section id="evolucoes" title={t("Evoluções")} icon={<PX.lines size={18} />} action={<Link href={`/linhas/${d.slug}`} className="nav-link">{t("Árvore completa")}</Link>}
 >
             <div className="space-y-4">
-              <EvoColumn title={t("Evolui a partir de")} icon={<ArrowLeft size={16} />} items={prev} self={d.name} direction="prev" />
-              <EvoColumn title={t("Pode evoluir para")} icon={<ArrowRight size={16} />} items={next} self={d.name} direction="next" />
+              <EvoColumn title={t("Evolui a partir de")} icon={<ArrowLeft size={16} />} items={prev} self={dn(d)} direction="prev" />
+              <EvoColumn title={t("Pode evoluir para")} icon={<ArrowRight size={16} />} items={next} self={dn(d)} direction="next" />
             </div>
             {(d.variants.length > 0 || d.base) && (
               <div className="card mt-4 p-5">
@@ -442,7 +442,7 @@ async function EvoColumn({ title, icon, items, self, direction }: {
   title: string; icon: React.ReactNode; self: string; direction: "prev" | "next";
   items: { id: number; kind: string; status: string; notes: string | null; requirements: string | null; imported: boolean; target: Parameters<typeof DigimonChip>[0]["d"] & { id: number }; others: (Parameters<typeof DigimonChip>[0]["d"] & { id: number })[]; contexts: { media: { slug: string; name: string; nameJp: string | null; kind: string }; requirements: string | null; status: string }[] }[];
 }) {
-  const { t, td, ln } = await getI18n();
+  const { t, td, ln, dn } = await getI18n();
   const curated = items.filter((e) => !e.imported);
   const listed = items.filter((e) => e.imported).sort((a, b) => b.contexts.length - a.contexts.length || a.target.name.localeCompare(b.target.name));
   const plain = listed.filter((e) => e.kind === "normal" && !e.requirements);
@@ -501,7 +501,7 @@ async function EvoColumn({ title, icon, items, self, direction }: {
                   {e.kind !== "normal" && <EvoKindBadge kind={e.kind} />}
                   {e.others.length > 0 && (
                     <span className="text-xs text-muted">
-                      {direction === "next" ? t("junto com {names}", { names: e.others.map((o) => o.name).join(", ") }) : `+ ${e.others.map((o) => o.name).join(" + ")} → ${self}`}
+                      {direction === "next" ? t("junto com {names}", { names: e.others.map((o) => dn(o)).join(", ") }) : `+ ${e.others.map((o) => dn(o)).join(" + ")} → ${self}`}
                     </span>
                   )}
                 </div>

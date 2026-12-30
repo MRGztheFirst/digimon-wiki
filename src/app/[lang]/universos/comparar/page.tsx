@@ -25,14 +25,14 @@ const EXAMPLES = ["agumon", "gabumon", "guilmon", "gaioumon"];
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 type Cell = { requirements: string | null; notes: string | null; status: string };
-type Target = { slug: string; name: string; imageUrl: string | null; stage: { color: string } | null; attribute: { color: string } | null };
+type Target = { slug: string; name: string; nameJp: string | null; imageUrl: string | null; stage: { color: string } | null; attribute: { color: string } | null };
 type Row = { key: string; target: Target; label: string; requirements: string | null; kind: string; status: string; cells: Map<number, Cell> };
 type Column = { id: number; slug: string; name: string; kind: string; year: number | null; color: string; count: number; empty: boolean };
 
 export default async function CompareUniverses({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: SP }) {
   await localeFromParams(params);
   const sp = await searchParams;
-  const { t, td, ln } = await getI18n();
+  const { t, td, ln, dn } = await getI18n();
   const slug = param(sp.digimon);
   const wanted = paramList(sp.m);
   const allMedia = await db.media.findMany({ orderBy: [{ year: "asc" }], include: { features: { where: { category: "evolution-system" }, take: 1 }, stages: { include: { stage: true } } } });
@@ -44,9 +44,9 @@ export default async function CompareUniverses({ params, searchParams }: { param
           stage: true,
           attribute: true,
           appearances: { include: { media: true } },
-          evolutionsFrom: { include: { to: { select: cardSelect }, partners: { include: { digimon: { select: { name: true } } } }, contexts: { include: { media: true } } } },
-          evolutionsTo: { include: { from: { select: cardSelect }, partners: { include: { digimon: { select: { name: true } } } }, contexts: { include: { media: true } } } },
-          partnerIn: { include: { evolution: { include: { to: { select: cardSelect }, from: { select: { name: true } }, contexts: { include: { media: true } } } } } },
+          evolutionsFrom: { include: { to: { select: cardSelect }, partners: { include: { digimon: { select: { name: true, nameJp: true } } } }, contexts: { include: { media: true } } } },
+          evolutionsTo: { include: { from: { select: cardSelect }, partners: { include: { digimon: { select: { name: true, nameJp: true } } } }, contexts: { include: { media: true } } } },
+          partnerIn: { include: { evolution: { include: { to: { select: cardSelect }, from: { select: { name: true, nameJp: true } }, contexts: { include: { media: true } } } } } },
         },
       })
     : null;
@@ -83,11 +83,11 @@ export default async function CompareUniverses({ params, searchParams }: { param
 
   const nextRows = d
     ? toRows([
-        ...d.evolutionsFrom.map((e) => ({ ...e, target: e.to, label: e.partners.length ? t("com {names}", { names: e.partners.map((p) => p.digimon.name).join(", ") }) : "" })),
-        ...d.partnerIn.map(({ evolution: e }) => ({ ...e, target: e.to, label: t("com {names}", { names: e.from.name }) })),
+        ...d.evolutionsFrom.map((e) => ({ ...e, target: e.to, label: e.partners.length ? t("com {names}", { names: e.partners.map((p) => dn(p.digimon)).join(", ") }) : "" })),
+        ...d.partnerIn.map(({ evolution: e }) => ({ ...e, target: e.to, label: t("com {names}", { names: dn(e.from) }) })),
       ])
     : [];
-  const prevRows = d ? toRows(d.evolutionsTo.map((e) => ({ ...e, target: e.from, label: e.partners.length ? `+ ${e.partners.map((p) => p.digimon.name).join(", ")}` : "" }))) : [];
+  const prevRows = d ? toRows(d.evolutionsTo.map((e) => ({ ...e, target: e.from, label: e.partners.length ? `+ ${e.partners.map((p) => dn(p.digimon)).join(", ")}` : "" }))) : [];
   const totalWorks = new Set([...counts.keys(), ...appears]).size;
 
   return (
@@ -99,7 +99,7 @@ export default async function CompareUniverses({ params, searchParams }: { param
         subtitle={t("Escolha um Digimon e as obras para comparar. Cada jogo tem seu próprio sistema — células vazias significam que a evolução não está registrada naquela obra, não que ela seja impossível.")}
       >
         <div className="max-w-md">
-          <DigimonPickerNav basePath="/universos/comparar" param="digimon" keep={{ m: wanted.join(",") }} placeholder={d ? t("Trocar Digimon (atual: {name})", { name: d.name }) : t("Escolha um Digimon...")} />
+          <DigimonPickerNav basePath="/universos/comparar" param="digimon" keep={{ m: wanted.join(",") }} placeholder={d ? t("Trocar Digimon (atual: {name})", { name: dn(d) }) : t("Escolha um Digimon...")} />
         </div>
       </PageHeader>
 
@@ -119,9 +119,9 @@ export default async function CompareUniverses({ params, searchParams }: { param
                   className="rise-in group flex items-center gap-3 rounded-lg border border-line bg-surface p-3 transition-[transform,border-color,box-shadow] hover:-translate-y-0.5 hover:shadow-lg"
                   style={{ "--c": e.stage?.color ?? "var(--primary)", animationDelay: `${i * 60}ms` } as React.CSSProperties}
                 >
-                  <DigimonAvatar name={e.name} imageUrl={e.imageUrl} color={e.stage?.color} accent={e.attribute?.color} className="h-12 w-12 shrink-0 transition-transform group-hover:scale-110" />
+                  <DigimonAvatar name={dn(e)} imageUrl={e.imageUrl} color={e.stage?.color} accent={e.attribute?.color} className="h-12 w-12 shrink-0 transition-transform group-hover:scale-110" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold group-hover:text-primary">{e.name}</span>
+                    <span className="block truncate font-semibold group-hover:text-primary">{dn(e)}</span>
                     <span className="block text-xs text-muted">{e.stage && ln(e.stage)}</span>
                   </span>
                   <ArrowRight size={16} className="text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
@@ -132,9 +132,9 @@ export default async function CompareUniverses({ params, searchParams }: { param
         ) : (
           <>
             <div className="card flex flex-wrap items-center gap-4 p-4 sm:p-5" style={{ "--c": d.stage?.color ?? "var(--primary)" } as React.CSSProperties}>
-              <DigimonAvatar name={d.name} imageUrl={d.imageUrl} color={d.stage?.color} accent={d.attribute?.color} className="h-16 w-16 shrink-0" priority />
+              <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} color={d.stage?.color} accent={d.attribute?.color} className="h-16 w-16 shrink-0" priority />
               <div className="min-w-0 flex-1">
-                <Link href={`/digimon/${d.slug}`} className="font-display text-2xl font-semibold tracking-tight hover:text-primary">{d.name}</Link>
+                <Link href={`/digimon/${d.slug}`} className="font-display text-2xl font-semibold tracking-tight hover:text-primary">{dn(d)}</Link>
                 <div className="mt-0.5 text-sm text-muted">{[d.stage && ln(d.stage), d.attribute && t(d.attribute.name).split(" (")[0]].filter(Boolean).join(" · ")}</div>
               </div>
               {totalWorks > 0 && (
@@ -149,10 +149,10 @@ export default async function CompareUniverses({ params, searchParams }: { param
             {totalWorks === 0 ? (
               <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
                 <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-surface-2 text-muted"><PX.games size={22} /></span>
-                <h2 className="font-display text-xl font-semibold">{t("Ainda não há dados de {name} por obra", { name: d.name })}</h2>
+                <h2 className="font-display text-xl font-semibold">{t("Ainda não há dados de {name} por obra", { name: dn(d) })}</h2>
                 <p className="max-w-lg text-sm text-muted">{t("Nenhuma evolução ou aparição dele está registrada em jogos, animes ou outras obras. Veja a página dele ou escolha outro Digimon na busca acima.")}</p>
                 <div className="mt-2 flex flex-wrap justify-center gap-2">
-                  <Link href={`/digimon/${d.slug}`} className="btn btn-primary">{t("Abrir página de {name}", { name: d.name })}</Link>
+                  <Link href={`/digimon/${d.slug}`} className="btn btn-primary">{t("Abrir página de {name}", { name: dn(d) })}</Link>
                   <Link href="/universos/comparar" className="btn btn-ghost">{t("Escolher outro Digimon")}</Link>
                 </div>
               </div>
@@ -291,7 +291,7 @@ function GroupRow({ title, span, icon, count }: { title: string; span: number; i
 }
 
 async function EvoSection({ icon, title, rows, columns }: { icon: React.ReactNode; title: string; rows: Row[]; columns: Column[] }) {
-  const { t } = await getI18n();
+  const { t, dn } = await getI18n();
   const hits = (r: Row) => columns.filter((c) => r.cells.has(c.id)).length;
   const shown = rows.filter((r) => hits(r) > 0).sort((a, b) => hits(b) - hits(a) || a.target.name.localeCompare(b.target.name));
   const hidden = rows.filter((r) => hits(r) === 0).sort((a, b) => a.target.name.localeCompare(b.target.name));
@@ -318,8 +318,8 @@ async function EvoSection({ icon, title, rows, columns }: { icon: React.ReactNod
               <div className="sticky left-0 flex max-w-[calc(100vw-4rem)] flex-wrap gap-1.5 px-4 pb-4">
                 {hidden.map((r) => (
                   <Link key={r.key} href={`/universos/comparar?digimon=${r.target.slug}`} className="inline-flex items-center gap-1.5 rounded-full border border-line py-0.5 pl-0.5 pr-2.5 text-xs hover:border-primary/50 hover:text-primary">
-                    <DigimonAvatar name={r.target.name} imageUrl={r.target.imageUrl} color={r.target.stage?.color} className="h-5 w-5 rounded-full" sizes="20px" />
-                    {r.target.name}
+                    <DigimonAvatar name={dn(r.target)} imageUrl={r.target.imageUrl} color={r.target.stage?.color} className="h-5 w-5 rounded-full" sizes="20px" />
+                    {dn(r.target)}
                   </Link>
                 ))}
               </div>
@@ -332,15 +332,15 @@ async function EvoSection({ icon, title, rows, columns }: { icon: React.ReactNod
 }
 
 async function EvoRow({ row: r, columns }: { row: Row; columns: Column[] }) {
-  const { t } = await getI18n();
+  const { t, dn } = await getI18n();
   return (
     <tr className="group/row">
       <th className="sticky left-0 z-10 border-b border-line bg-surface px-3 py-2 text-left align-middle font-normal transition-colors group-hover/row:z-30 group-hover/row:bg-surface-2">
         <div className="flex items-center gap-2.5">
-          <DigimonAvatar name={r.target.name} imageUrl={r.target.imageUrl} color={r.target.stage?.color} accent={r.target.attribute?.color} className="h-8 w-8 shrink-0" />
+          <DigimonAvatar name={dn(r.target)} imageUrl={r.target.imageUrl} color={r.target.stage?.color} accent={r.target.attribute?.color} className="h-8 w-8 shrink-0" />
           <div className="min-w-0 flex-1">
-            <Link href={`/universos/comparar?digimon=${r.target.slug}`} className="block truncate font-semibold hover:text-primary" title={t("Comparar {name}", { name: r.target.name })}>
-              {r.target.name}
+            <Link href={`/universos/comparar?digimon=${r.target.slug}`} className="block truncate font-semibold hover:text-primary" title={t("Comparar {name}", { name: dn(r.target) })}>
+              {dn(r.target)}
             </Link>
             {(r.kind !== "normal" || r.label || r.requirements) && (
               <div className="flex min-w-0 items-center gap-1.5">

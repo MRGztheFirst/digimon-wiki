@@ -67,7 +67,7 @@ const IMPORTED_NODE_BUDGET = 40;
 
 export async function buildEvolutionGraph(rootId: number, { mediaId = null, maxDepth = 12 }: { mediaId?: number | null; maxDepth?: number } = {}): Promise<GraphData> {
   const i18n = await getI18n();
-  const { locale, t, ln } = i18n;
+  const { locale, t, ln, dn, dnAlt } = i18n;
   const edges = new Map<number, GEdge>();
   const nodeIds = new Set<number>([rootId]);
 
@@ -120,8 +120,8 @@ export async function buildEvolutionGraph(rootId: number, { mediaId = null, maxD
   const nodes: GNode[] = rows.map((d) => ({
     id: d.id,
     slug: d.slug,
-    name: d.name,
-    nameJp: d.nameJp,
+    name: dn(d),
+    nameJp: dnAlt(d),
     imageUrl: d.imageUrl,
     stageName: d.stage ? ln(d.stage) : t("Sem estágio"),
     stageNameEn: locale === "en" ? null : d.stage?.nameEn ?? null,

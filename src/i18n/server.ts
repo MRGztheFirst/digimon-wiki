@@ -32,6 +32,7 @@ export const getLocale = cache(async (): Promise<Locale> => {
 });
 
 type Named = { name: string; nameJp?: string | null };
+type DigimonNamed = { name: string; nameJp: string | null };
 
 export function i18nFor(locale: Locale) {
   const t = makeTranslate(uiMessages[locale], contentMessages[locale]);
@@ -45,9 +46,10 @@ export function i18nFor(locale: Locale) {
     return (attack !== v ? attack : translateImported(v, locale)) as T;
   };
   const ln = (e: Named) => (locale === "ja" && e.nameJp ? e.nameJp : t(e.name));
-  const dn = (e: Named) => (locale === "ja" && e.nameJp ? e.nameJp : e.name);
+  const dn = (d: DigimonNamed) => (locale === "ja" && d.nameJp ? d.nameJp : d.name);
+  const dnAlt = (d: DigimonNamed) => (locale !== "ja" ? d.nameJp : d.nameJp && d.nameJp !== d.name ? d.name : null);
   const num = (n: number) => n.toLocaleString(locale === "pt" ? "pt-BR" : locale);
-  return { locale, t, td, ln, dn, num };
+  return { locale, t, td, ln, dn, dnAlt, num };
 }
 
 export const getI18n = cache(async () => i18nFor(await getLocale()));

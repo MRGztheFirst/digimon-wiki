@@ -31,15 +31,15 @@ async function readTeam({ params, searchParams }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   await localeFromParams(props.params);
-  const { t, locale } = await getI18n();
+  const { t, dn, locale } = await getI18n();
   const base = { title: t("Montar time"), description: t("Monte um time de até 6 Digimon e veja status, atributos e fraquezas do grupo em cada jogo.") };
   const { game, numbers } = await readTeam(props);
   if (!numbers.length) return base;
-  const found = await db.digimon.findMany({ where: { number: { in: numbers } }, select: { number: true, name: true } });
+  const found = await db.digimon.findMany({ where: { number: { in: numbers } }, select: { number: true, name: true, nameJp: true } });
   const team = numbers.map((n) => found.find((d) => d.number === n)).filter((d): d is NonNullable<typeof d> => !!d);
   if (!team.length) return base;
   const title = t("Time em {game}", { game: game.short });
-  const description = team.map((d) => d.name).join(", ");
+  const description = team.map((d) => dn(d)).join(", ");
   const image = { url: `/og/time/${locale}/${gameCode(game.key)}/${encodeTeam(team.map((d) => d.number))}.png`, width: 1200, height: 630, alt: `${title}: ${description}` };
   return {
     title: `${title}: ${description}`,
@@ -66,7 +66,7 @@ type Mark = "good" | "bad" | null;
 
 export default async function TeamPage(props: Props) {
   await localeFromParams(props.params);
-  const { t, ln } = await getI18n();
+  const { t, ln, dn, dnAlt } = await getI18n();
   const { game, numbers, legacy } = await readTeam(props);
   if (legacy.length) {
     const old = await db.digimon.findMany({ where: { slug: { in: legacy } }, select: { slug: true, number: true } });
@@ -88,7 +88,7 @@ export default async function TeamPage(props: Props) {
       : Promise.resolve([]),
     numbers.length ? db.gameStats.findMany({ where: { game: statsKey(game) }, select: { game: true, hp: true, mp: true, atk: true, def: true, spi: true, spd: true, apt: true } }) : Promise.resolve([]),
     db.attribute.findMany({ select: { slug: true, name: true, nameJp: true, color: true } }),
-    numbers.length ? Promise.resolve([]) : db.digimon.findMany({ where: { slug: { in: PRESETS.flatMap(([, s]) => s) } }, select: { number: true, slug: true, name: true, imageUrl: true } }),
+    numbers.length ? Promise.resolve([]) : db.digimon.findMany({ where: { slug: { in: PRESETS.flatMap(([, s]) => s) } }, select: { number: true, slug: true, name: true, nameJp: true, imageUrl: true } }),
   ]);
 
   const team = numbers.map((n) => found.find((d) => d.number === n)).filter((d): d is NonNullable<typeof d> => !!d);
@@ -141,7 +141,7 @@ export default async function TeamPage(props: Props) {
 
   const memberHead = (d: Member) => (
     <th key={d.id} scope="col" className="px-2 py-2 text-center text-xs font-semibold">
-      <span title={d.name} className="mx-auto block max-w-24 truncate">{d.name}</span>
+      <span title={dn(d)} className="mx-auto block max-w-24 truncate">{dn(d)}</span>
     </th>
   );
 
@@ -164,16 +164,16 @@ export default async function TeamPage(props: Props) {
       <Link
         href={teamHref(teamNumbers.filter((n) => n !== d.number), game.key)}
         scroll={false}
-        aria-label={t("Remover {name}", { name: d.name })}
-        title={t("Remover {name}", { name: d.name })}
+        aria-label={t("Remover {name}", { name: dn(d) })}
+        title={t("Remover {name}", { name: dn(d) })}
         className="absolute right-1.5 top-2.5 z-10 rounded-md p-1 text-muted transition-colors hover:bg-surface-2 hover:text-fg"
       >
         <X size={14} aria-hidden="true" />
       </Link>
       <Link href={`/digimon/${d.slug}`} className="flex w-full flex-col items-center">
-        <DigimonAvatar name={d.name} imageUrl={d.imageUrl} sizes="96px" className="h-20 w-20" />
-        <span className="mt-2.5 w-full truncate font-display text-[15px] font-bold tracking-tight group-hover:text-primary">{d.name}</span>
-        {d.nameJp && <span className="w-full truncate font-jp text-[11px] text-muted">{d.nameJp}</span>}
+        <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} sizes="96px" className="h-20 w-20" />
+        <span className="mt-2.5 w-full truncate font-display text-[15px] font-bold tracking-tight group-hover:text-primary">{dn(d)}</span>
+        {dnAlt(d) && <span className="w-full truncate font-jp text-[11px] text-muted">{dnAlt(d)}</span>}
       </Link>
       <span className="mt-2 flex flex-wrap justify-center gap-1">
         <StageBadge stage={d.stage} link={false} />
@@ -279,7 +279,7 @@ export default async function TeamPage(props: Props) {
                     <span className="flex items-center pl-1">
                       {mons.map((m, i) => (
                         <span key={m.slug} className="relative -ml-5 transition-[margin] duration-500 ease-out first:ml-0 group-hover:-ml-3 group-hover:first:ml-0 motion-reduce:transition-none" style={{ zIndex: mons.length - i }}>
-                          <DigimonAvatar name={m.name} imageUrl={m.imageUrl} className="h-14 w-14 ring-2 ring-surface" />
+                          <DigimonAvatar name={dn(m)} imageUrl={m.imageUrl} className="h-14 w-14 ring-2 ring-surface" />
                         </span>
                       ))}
                     </span>

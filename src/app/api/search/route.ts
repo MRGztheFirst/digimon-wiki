@@ -10,10 +10,12 @@ export async function GET(req: Request) {
   const limit = Math.max(1, Math.min(Number(searchParams.get("limit") ?? 8) || 8, 25));
   const lang = searchParams.get("lang");
   const i18n = isLocale(lang) ? i18nFor(lang) : await getI18n();
-  const { t } = i18n;
+  const { t, dn, dnAlt } = i18n;
   const [rows, terms] = await Promise.all([quickSearch(q, limit), searchParams.get("all") === "1" ? termSearch(q, i18n) : []]);
   const results = rows.map((r) => ({
     ...r,
+    name: dn(r),
+    nameJp: dnAlt(r),
     stage: r.stage && { ...r.stage, name: t(r.stage.name) },
     attribute: r.attribute && { ...r.attribute, name: t(r.attribute.name) },
   }));

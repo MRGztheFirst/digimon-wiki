@@ -24,21 +24,22 @@ const SPECIAL_KINDS = ["armor", "spirit", "burst", "x-antibody", "mode-change", 
 const VARIANT_PREVIEW = 12;
 const LEGENDARY = "#facc15";
 
-function Face({ d, size, ring, glow, className }: { d: CardDigimon; size: string; ring?: string; glow?: string; className?: string }) {
+async function Face({ d, size, ring, glow, className }: { d: CardDigimon; size: string; ring?: string; glow?: string; className?: string }) {
+  const { dn } = await getI18n();
   return (
-    <Link href={`/digimon/${d.slug}`} title={d.name} className={cn("group/face flex min-w-0 flex-col items-center gap-1.5", className)}>
+    <Link href={`/digimon/${d.slug}`} title={dn(d)} className={cn("group/face flex min-w-0 flex-col items-center gap-1.5", className)}>
       <span className={cn("block shrink-0 overflow-hidden rounded-full ring-2 transition-transform duration-300 group-hover/face:-translate-y-1 group-hover/face:scale-105", glow && "glow-pulse", size)}
         style={{ ["--tw-ring-color" as string]: ring ?? "var(--surface)", ["--glow" as string]: glow }}>
-        <DigimonAvatar name={d.name} imageUrl={d.imageUrl} rounded="rounded-none" className="h-full w-full" />
+        <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} rounded="rounded-none" className="h-full w-full" />
       </span>
-      <span className="w-full truncate text-center text-xs font-medium transition-colors group-hover/face:text-primary">{d.name}</span>
+      <span className="w-full truncate text-center text-xs font-medium transition-colors group-hover/face:text-primary">{dn(d)}</span>
     </Link>
   );
 }
 
 export default async function Curiosities({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
-  const { t, td, ln, num } = await getI18n();
+  const { t, td, ln, dn, num } = await getI18n();
   const [trivia, fusions, specials, variants, groups, media, firsts, faces] = await Promise.all([
     db.trivia.findMany({ include: { digimon: { select: cardSelect } }, orderBy: { digimon: { number: "asc" } } }),
     db.evolution.findMany({ where: { kind: { in: ["dna", "biomerge"] }, imported: false }, include: { from: { select: cardSelect }, to: { select: cardSelect }, partners: { include: { digimon: { select: cardSelect } } } } }),
@@ -89,11 +90,11 @@ export default async function Curiosities({ params }: { params: Promise<{ lang: 
                   <div className="flex items-start gap-3">
                     <Link href={`/digimon/${tr.digimon.slug}`} className="block h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 transition-transform duration-200 hover:scale-105"
                       style={{ ["--tw-ring-color" as string]: tr.digimon.stage?.color ?? "var(--line)" }}>
-                      <DigimonAvatar name={tr.digimon.name} imageUrl={tr.digimon.imageUrl} rounded="rounded-none" className="h-full w-full" />
+                      <DigimonAvatar name={dn(tr.digimon)} imageUrl={tr.digimon.imageUrl} rounded="rounded-none" className="h-full w-full" />
                     </Link>
                     <div className="min-w-0">
                       <figcaption className="flex flex-wrap items-center gap-2">
-                        <Link href={`/digimon/${tr.digimon.slug}`} className="font-semibold hover:text-primary">{tr.digimon.name}</Link>
+                        <Link href={`/digimon/${tr.digimon.slug}`} className="font-semibold hover:text-primary">{dn(tr.digimon)}</Link>
                         <StatusBadge status={tr.status} />
                       </figcaption>
                       <blockquote className="mt-1.5 text-sm leading-relaxed text-fg/85">{td(tr.text)}</blockquote>
@@ -122,7 +123,7 @@ export default async function Curiosities({ params }: { params: Promise<{ lang: 
                   {g.description && <p className="mt-2 line-clamp-3 text-sm text-muted">{td(g.description)}</p>}
                   <div className="mt-5 grid grid-cols-[repeat(auto-fill,minmax(4.5rem,1fr))] gap-x-1 gap-y-4">
                     {g.members.map((m) => (
-                      <div key={m.digimonId} className="min-w-0" title={m.role ? `${m.digimon.name} · ${td(m.role)}` : m.digimon.name}>
+                      <div key={m.digimonId} className="min-w-0" title={m.role ? `${dn(m.digimon)} · ${td(m.role)}` : dn(m.digimon)}>
                         <Face d={m.digimon} size="h-12 w-12" ring={g.legendary ? `color-mix(in oklab, ${LEGENDARY} 55%, var(--surface))` : undefined} />
                       </div>
                     ))}
@@ -183,9 +184,9 @@ export default async function Curiosities({ params }: { params: Promise<{ lang: 
                       <li key={e.id}>
                         <Link href={`/linhas/${e.to.slug}`} title={e.requirements ? td(e.requirements) : undefined}
                           className="group flex items-center gap-2 rounded-[6px] px-2 py-1.5 text-sm transition-colors hover:bg-surface-2">
-                          <span className="min-w-0 truncate text-muted">{e.from.name}</span>
+                          <span className="min-w-0 truncate text-muted">{dn(e.from)}</span>
                           <ArrowRight size={13} className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" style={{ color: info.color }} />
-                          <span className="min-w-0 truncate font-medium group-hover:text-primary">{e.to.name}</span>
+                          <span className="min-w-0 truncate font-medium group-hover:text-primary">{dn(e.to)}</span>
                         </Link>
                       </li>
                     ))}
@@ -203,9 +204,9 @@ export default async function Curiosities({ params }: { params: Promise<{ lang: 
               {variants.map((v, i) => (
                 <li key={v.id} className={variants.length > VARIANT_PREVIEW + 2 && i >= VARIANT_PREVIEW ? "hidden group-has-checked:block" : undefined}>
                   <Link href={`/digimon/${v.slug}`} className="group/row flex items-center gap-2 border-b border-line/70 px-1.5 py-2.5 text-sm transition-colors hover:bg-surface-2/60">
-                    {v.base && <span className="min-w-0 truncate text-muted">{v.base.name}</span>}
+                    {v.base && <span className="min-w-0 truncate text-muted">{dn(v.base)}</span>}
                     <ArrowRight size={13} className="shrink-0 text-muted transition-transform duration-200 group-hover/row:translate-x-0.5 group-hover/row:text-primary" aria-hidden="true" />
-                    <span className="min-w-0 truncate font-medium group-hover/row:text-primary">{v.name}</span>
+                    <span className="min-w-0 truncate font-medium group-hover/row:text-primary">{dn(v)}</span>
                     {v.variantKind && <span className="ml-auto shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted">{td(v.variantKind)}</span>}
                   </Link>
                 </li>

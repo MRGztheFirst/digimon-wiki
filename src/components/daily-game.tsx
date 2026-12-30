@@ -418,7 +418,7 @@ export function DailyGame() {
                             onMouseEnter={() => setActive(i)}
                             className={cn("flex w-full items-center gap-3 px-3 py-2 text-left text-sm", i === active && "bg-surface-2")}
                           >
-                            <DigimonAvatar name={m.name} imageUrl={m.image} className="h-9 w-9 shrink-0" sizes="36px" />
+                            <DigimonAvatar name={display(m)} imageUrl={m.image} className="h-9 w-9 shrink-0" sizes="36px" />
                             <span className="min-w-0 flex-1 truncate font-medium">{display(m)}</span>
                             {locale !== "ja" && m.nameJp && <span className="truncate text-xs text-muted">{m.nameJp}</span>}
                             {best !== null && (closeness(m) > best ? (
@@ -501,7 +501,7 @@ export function DailyGame() {
                 <div key={m.slug} className={GRID}>
                   <div className={cn("rise-in flex min-w-0 items-center gap-2.5 rounded-[8px] border bg-surface px-2 py-1.5", right ? "border-emerald-500/60" : "border-line")}>
                     <span className="w-4 shrink-0 text-center font-mono text-[11px] text-muted">{r + 1}</span>
-                    <DigimonAvatar name={m.name} imageUrl={m.image} className="h-10 w-10 shrink-0" sizes="40px" />
+                    <DigimonAvatar name={display(m)} imageUrl={m.image} className="h-10 w-10 shrink-0" sizes="40px" />
                     <span className="truncate text-sm font-medium">{display(m)}</span>
                   </div>
                   {cells.map((c, i) => (

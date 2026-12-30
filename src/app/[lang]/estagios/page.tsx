@@ -21,15 +21,16 @@ const ICONIC = [
 const EXAMPLES = 5;
 const STEP = 1.75;
 
-type Face = { slug: string; name: string; imageUrl: string | null };
+type Face = { slug: string; name: string; nameJp: string | null; imageUrl: string | null };
 
-function Faces({ list }: { list: Face[] }) {
+async function Faces({ list }: { list: Face[] }) {
+  const { dn } = await getI18n();
   if (!list.length) return null;
   return (
     <span className="flex items-center">
       {list.map((f, i) => (
-        <span key={f.slug} title={f.name} className={`block h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-surface ${i > 0 ? "-ml-2.5" : ""}`}>
-          <DigimonAvatar name={f.name} imageUrl={f.imageUrl} rounded="rounded-none" className="h-full w-full" />
+        <span key={f.slug} title={dn(f)} className={`block h-10 w-10 shrink-0 overflow-hidden rounded-full ring-2 ring-surface ${i > 0 ? "-ml-2.5" : ""}`}>
+          <DigimonAvatar name={dn(f)} imageUrl={f.imageUrl} rounded="rounded-none" className="h-full w-full" />
         </span>
       ))}
     </span>
@@ -41,11 +42,11 @@ export default async function StagesPage({ params }: { params: Promise<{ lang: s
   const { locale, t, td, ln, num } = await getI18n();
   const stages = await db.stage.findMany({ orderBy: [{ order: "asc" }, { isSpecial: "asc" }], include: { _count: { select: { digimon: true } } } });
   const [iconic, fill] = await Promise.all([
-    db.digimon.findMany({ where: { slug: { in: ICONIC }, imageUrl: { not: null } }, select: { slug: true, name: true, imageUrl: true, stageId: true } }),
+    db.digimon.findMany({ where: { slug: { in: ICONIC }, imageUrl: { not: null } }, select: { slug: true, name: true, nameJp: true, imageUrl: true, stageId: true } }),
     Promise.all(stages.map((s) => db.digimon.findMany({
       where: { stageId: s.id, imageUrl: { not: null } },
       orderBy: [{ viewCount: "desc" }, { number: "asc" }],
-      select: { slug: true, name: true, imageUrl: true },
+      select: { slug: true, name: true, nameJp: true, imageUrl: true },
       take: EXAMPLES,
     }))),
   ]);

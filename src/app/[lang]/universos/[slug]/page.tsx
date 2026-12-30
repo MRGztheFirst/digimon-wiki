@@ -76,7 +76,7 @@ function FeatureBody({ text }: { text: string }) {
 export default async function MediaPage({ params }: { params: Promise<{ lang: string; slug: string }> }) {
   const { slug } = await params;
   await localeFromParams(params);
-  const { locale, t, td, ln, num } = await getI18n();
+  const { locale, t, td, ln, dn, num } = await getI18n();
   const [m, stageOrder] = await Promise.all([
     db.media.findUnique({
       where: { slug },
@@ -90,7 +90,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
               include: {
                 from: { select: cardSelect },
                 to: { select: cardSelect },
-                partners: { include: { digimon: { select: { name: true } } } },
+                partners: { include: { digimon: { select: { name: true, nameJp: true } } } },
                 _count: { select: { contexts: true } },
               },
             },
@@ -186,8 +186,8 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
               <ul className="grid w-full max-w-[20rem] grid-cols-4 grid-rows-2 gap-2" aria-label={t("Digimon de destaque")}>
                 {faces.map((d, i) => (
                   <li key={d.id} style={delay(180 + i * 80)} className={cn("pop-in", i === 0 && "col-span-2 row-span-2")}>
-                    <Link href={`/digimon/${d.slug}`} title={d.name} className="group block transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none">
-                      <DigimonAvatar name={d.name} imageUrl={d.imageUrl} color={d.stage?.color} stripe sizes={i === 0 ? "160px" : "80px"} priority={i === 0}
+                    <Link href={`/digimon/${d.slug}`} title={dn(d)} className="group block transition-transform duration-200 hover:-translate-y-1 motion-reduce:transform-none">
+                      <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} color={d.stage?.color} stripe sizes={i === 0 ? "160px" : "80px"} priority={i === 0}
                         className="aspect-square w-full transition-[filter] duration-200 group-hover:brightness-[0.94]" />
                     </Link>
                   </li>
@@ -275,7 +275,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                   const guide = m.slug === DW1_MEDIA
                     ? g.items.flatMap((c) => {
                         const b = dw1Breakdown(c.evolution.from.name, c.evolution.to.name, c.requirements, locale);
-                        return b ? [{ id: c.id, name: c.evolution.to.name, b }] : [];
+                        return b ? [{ id: c.id, name: dn(c.evolution.to), b }] : [];
                       })
                     : [];
                   const inTable = new Set(guide.map((r) => r.id));
@@ -283,9 +283,9 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                   return (
                     <li key={g.from.id} className={cn("reveal gap-x-4 gap-y-2.5 py-3.5 sm:grid-cols-[13rem_1rem_minmax(0,1fr)] sm:items-start", more && i >= GROUP_PREVIEW ? "hidden group-has-checked/evo:grid" : "grid")}>
                       <Link href={`/linhas/${g.from.slug}?midia=${m.slug}`} title={t("Ver a linha evolutiva nesta obra")} className="group/from flex min-w-0 items-center gap-3">
-                        <DigimonAvatar name={g.from.name} imageUrl={g.from.imageUrl} color={g.from.stage?.color} stripe sizes="44px" className="h-11 w-11 shrink-0 transition-transform duration-200 group-hover/from:scale-105 motion-reduce:transform-none" />
+                        <DigimonAvatar name={dn(g.from)} imageUrl={g.from.imageUrl} color={g.from.stage?.color} stripe sizes="44px" className="h-11 w-11 shrink-0 transition-transform duration-200 group-hover/from:scale-105 motion-reduce:transform-none" />
                         <span className="min-w-0">
-                          <span className="block truncate font-semibold group-hover/from:text-primary">{g.from.name}</span>
+                          <span className="block truncate font-semibold group-hover/from:text-primary">{dn(g.from)}</span>
                           {g.from.stage && <span className="block truncate text-xs text-muted">{t(g.from.stage.name)}</span>}
                         </span>
                       </Link>
@@ -300,7 +300,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                               <li key={c.id}>
                                 <DigimonChip d={ev.to} size="sm" suffix={
                                   <>
-                                    {ev.partners.length > 0 && <span className="text-xs text-muted">+ {ev.partners.map((p) => p.digimon.name).join(", ")}</span>}
+                                    {ev.partners.length > 0 && <span className="text-xs text-muted">+ {ev.partners.map((p) => dn(p.digimon)).join(", ")}</span>}
                                     {k !== "normal" && <span className="font-mono text-[10px] uppercase tracking-wider text-muted" title={t(EVOLUTION_KINDS[k].label)}>{t(EVOLUTION_KINDS[k].short)}</span>}
                                     {only && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" title={t("Só nesta obra")}><span className="sr-only">{t("Só nesta obra")}</span></span>}
                                   </>
@@ -312,7 +312,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                         {guide.length > 0 && <Dw1Table rows={guide} />}
                         {notes.map((c) => (
                           <p key={c.id} className="mt-2 text-xs text-muted">
-                            <span className="font-medium text-fg/80">{c.evolution.to.name}:</span> {[!inTable.has(c.id) && td(c.requirements), td(c.notes)].filter(Boolean).join(" · ")}
+                            <span className="font-medium text-fg/80">{dn(c.evolution.to)}:</span> {[!inTable.has(c.id) && td(c.requirements), td(c.notes)].filter(Boolean).join(" · ")}
                           </p>
                         ))}
                       </div>

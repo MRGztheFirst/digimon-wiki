@@ -59,7 +59,7 @@ function TaxonRow({ href, color, share, count, icon, title, sub }: {
 
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
-  const { locale, t, td, ln, num: fmt } = await getI18n();
+  const { locale, t, td, ln, dn, dnAlt, num: fmt } = await getI18n();
   const [counts, featured, popular, recent, random, stages, attributes, types, families, media, lineRoots, quick, showcase, newest] = await Promise.all([
     Promise.all([db.digimon.count(), db.evolution.count(), db.media.count(), db.digimonType.count()]),
     db.digimon.findMany({ where: { featured: true, imageUrl: { not: null } }, select: { ...cardSelect, summary: true, romaji: true } }),
@@ -72,8 +72,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     db.family.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { digimon: true } } } }),
     db.media.findMany({ where: { kind: { in: ["anime", "game"] }, imported: false }, orderBy: { year: "asc" } }),
     db.digimon.findMany({ where: { slug: { in: POPULAR_LINES } }, select: { ...cardSelect, _count: { select: { evolutionsFrom: true, evolutionsTo: true } } } }),
-    db.digimon.findMany({ where: { slug: { in: QUICK } }, select: { slug: true, name: true } }),
-    db.digimon.findMany({ where: { slug: { in: SHOWCASE }, imageUrl: { not: null } }, select: { slug: true, name: true, imageUrl: true, stage: { select: { name: true, color: true } } } }),
+    db.digimon.findMany({ where: { slug: { in: QUICK } }, select: { slug: true, name: true, nameJp: true } }),
+    db.digimon.findMany({ where: { slug: { in: SHOWCASE }, imageUrl: { not: null } }, select: { slug: true, name: true, nameJp: true, imageUrl: true, stage: { select: { name: true, color: true } } } }),
     db.digimon.findMany({ where: { drbYear: { not: null } }, select: cardSelect, take: 12, orderBy: [{ drbYear: "desc" }, { viewCount: "desc" }, { number: "asc" }] }),
   ]);
   const [nDigimon, nEvo, nMedia, nTypes] = counts;
@@ -84,7 +84,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const maxAttr = Math.max(1, ...attributes.map((a) => a._count.digimon));
   const maxFamily = Math.max(1, ...families.map((f) => f._count.digimon));
   const maxType = Math.max(1, ...types.map((ty) => ty._count.digimon));
-  const pick = (slug: string) => showcase.find((m) => m.slug === slug);
+  const shown = showcase.map((m) => ({ ...m, name: dn(m) }));
+  const pick = (slug: string) => shown.find((m) => m.slug === slug);
   const picks = (slugs: string[]) => slugs.map(pick).filter((m): m is NonNullable<typeof m> => !!m);
   const explore: ExploreData = {
     encyclopedia: { href: "/digimon", title: t("Enciclopédia"), stat: `${fmt(nDigimon)} Digimon` },
@@ -125,7 +126,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               <span className="text-muted">{t("Populares:")}</span>
               {quickLinks.map((q, i) => (
                 <span key={q.slug}>
-                  <Link href={`/digimon/${q.slug}`} className="link">{q.name}</Link>
+                  <Link href={`/digimon/${q.slug}`} className="link">{dn(q)}</Link>
                   {i < quickLinks.length - 1 && <span className="text-muted">,</span>}
                 </span>
               ))}
@@ -135,11 +136,11 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
           {spot && (
             <Link href={`/digimon/${spot.slug}`} className="group flex max-w-xl gap-4 rounded-[10px] border border-line bg-bg p-4 transition-colors hover:border-primary/60 sm:gap-5 lg:max-w-none">
-              <DigimonAvatar name={spot.name} imageUrl={spot.imageUrl} color={spot.stage?.color} sizes="176px" priority className="aspect-square w-28 shrink-0 min-[360px]:w-36 sm:w-44" />
+              <DigimonAvatar name={dn(spot)} imageUrl={spot.imageUrl} color={spot.stage?.color} sizes="176px" priority className="aspect-square w-28 shrink-0 min-[360px]:w-36 sm:w-44" />
               <div className="min-w-0 self-center">
                 <div className="label">{t("Digimon em destaque")}</div>
-                <h2 className="mt-1 break-words text-2xl font-bold tracking-tight group-hover:text-primary">{spot.name}</h2>
-                {spot.nameJp && <div className="font-jp text-sm text-muted">{spot.nameJp}</div>}
+                <h2 className="mt-1 break-words text-2xl font-bold tracking-tight group-hover:text-primary">{dn(spot)}</h2>
+                {dnAlt(spot) && <div className="font-jp text-sm text-muted">{dnAlt(spot)}</div>}
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {spot.stage && <span className="rounded-[5px] bg-surface-2 px-2 py-0.5 text-xs font-medium">{t(spot.stage.name)}</span>}
                   {spot.attribute && (
@@ -165,8 +166,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <div className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">
             {lines.map((d) => (
               <Link key={d.id} href={`/linhas/${d.slug}`} className="group">
-                <DigimonAvatar name={d.name} imageUrl={d.imageUrl} color={d.stage?.color} stripe sizes="(min-width: 640px) 120px, 33vw" className="aspect-square w-full" />
-                <div className="mt-2 truncate text-sm font-medium group-hover:text-primary">{d.name}</div>
+                <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} color={d.stage?.color} stripe sizes="(min-width: 640px) 120px, 33vw" className="aspect-square w-full" />
+                <div className="mt-2 truncate text-sm font-medium group-hover:text-primary">{dn(d)}</div>
                 <div className="font-mono text-[10.5px] text-muted">{t("{n} conexões", { n: d._count.evolutionsFrom + d._count.evolutionsTo })}</div>
               </Link>
             ))}

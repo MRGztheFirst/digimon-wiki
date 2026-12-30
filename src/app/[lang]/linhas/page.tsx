@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 export default async function LinesIndex({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
-  const { t, td, num } = await getI18n();
+  const { t, td, dn, num } = await getI18n();
   const [roots, kindCounts, specials] = await Promise.all([
     db.digimon.findMany({
       where: { stage: { slug: { in: ["novato", "hibrido"] } }, evolutionsFrom: { some: { imported: false } } },
@@ -52,9 +52,9 @@ export default async function LinesIndex({ params }: { params: Promise<{ lang: s
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {roots.map((d) => (
               <Link key={d.id} href={`/linhas/${d.slug}`} className="card group flex items-center gap-3 p-3 transition hover:border-fg/40">
-                <DigimonAvatar name={d.name} imageUrl={d.imageUrl} color={d.stage?.color} accent={d.attribute?.color} className="h-12 w-12 shrink-0" />
+                <DigimonAvatar name={dn(d)} imageUrl={d.imageUrl} color={d.stage?.color} accent={d.attribute?.color} className="h-12 w-12 shrink-0" />
                 <div className="min-w-0">
-                  <div className="truncate font-semibold group-hover:text-primary">{d.name}</div>
+                  <div className="truncate font-semibold group-hover:text-primary">{dn(d)}</div>
                   <div className="text-xs text-muted">{t("{n} evoluções diretas", { n: d._count.evolutionsFrom })}</div>
                 </div>
               </Link>
@@ -146,11 +146,12 @@ export default async function LinesIndex({ params }: { params: Promise<{ lang: s
   );
 }
 
-function SpecialMon({ m, big }: { m: { name: string; imageUrl: string | null; stage: { color: string } | null }; big?: boolean }) {
+async function SpecialMon({ m, big }: { m: { name: string; nameJp: string | null; imageUrl: string | null; stage: { color: string } | null }; big?: boolean }) {
+  const { dn } = await getI18n();
   return (
     <span className={cn("flex shrink-0 flex-col items-center gap-1 transition-transform duration-300 ease-out motion-reduce:transition-none", big ? "w-[4.75rem] group-hover:-translate-y-0.5 group-hover:scale-110" : "w-16 group-hover:translate-x-1")}>
-      <DigimonAvatar name={m.name} imageUrl={m.imageUrl} color={m.stage?.color} stripe className={big ? "h-[4.75rem] w-[4.75rem]" : "h-14 w-14"} />
-      <span className={cn("w-full truncate text-center text-[11px] leading-tight", big ? "font-semibold text-fg group-hover:text-primary" : "text-muted")}>{m.name}</span>
+      <DigimonAvatar name={dn(m)} imageUrl={m.imageUrl} color={m.stage?.color} stripe className={big ? "h-[4.75rem] w-[4.75rem]" : "h-14 w-14"} />
+      <span className={cn("w-full truncate text-center text-[11px] leading-tight", big ? "font-semibold text-fg group-hover:text-primary" : "text-muted")}>{dn(m)}</span>
     </span>
   );
 }
