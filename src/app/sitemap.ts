@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
-import { ROUTE_GAMES, ROUTE_PRESETS, findRoutes, loadRouteEdges } from "@/lib/evolution-route";
+import { ROUTE_GAMES, ROUTE_PRESETS, ROUTE_TARGETS, findRoutes, loadRouteEdges } from "@/lib/evolution-route";
 import { gameCode } from "@/lib/game-stats";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, localizePath, type Locale } from "@/i18n/config";
 
@@ -33,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     db.digimon.groupBy({ by: ["firstYear"], where: { firstYear: { not: null } } }),
   ]);
 
-  const presetMons = await db.digimon.findMany({ where: { slug: { in: ROUTE_PRESETS.flat() } }, select: { id: true, slug: true } });
+  const presetMons = await db.digimon.findMany({ where: { slug: { in: [...ROUTE_PRESETS.flat(), ...Object.values(ROUTE_TARGETS).flat()] } }, select: { id: true, slug: true } });
   const idOf = (slug: string) => presetMons.find((d) => d.slug === slug)?.id;
   const routes = (
     await Promise.all(
@@ -44,7 +44,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           const y = idOf(b);
           return x && y && findRoutes(edges, x, y, 1).length > 0;
         }).slice(0, 6);
-        return [`/rota/${gameCode(g.key)}`, ...found.map(([a, b]) => `/rota/${gameCode(g.key)}/${a}/${b}`)];
+        const targets = (ROUTE_TARGETS[g.key] ?? []).filter((slug) => edges.some((e) => e.to === idOf(slug)));
+        return [`/rota/${gameCode(g.key)}`, ...found.map(([a, b]) => `/rota/${gameCode(g.key)}/${a}/${b}`), ...targets.map((slug) => `/rota/${gameCode(g.key)}/-/${slug}`)];
       }),
     )
   ).flat();

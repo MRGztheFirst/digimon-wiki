@@ -14,6 +14,16 @@ export const ROUTE_GAMES = [
   { key: "digimon-world-3", media: "digimon-world-3-the-door-of-a-new-adventure", short: "Digimon World 3", name: "Digimon World 3" },
 ];
 
+export const ROUTE_TARGETS: Record<string, string[]> = {
+  "time-stranger": [
+    "mojyamon", "tailmon", "angemon", "devimon", "garurumon", "numemon",
+    "magnamon", "metalgreymon", "andromon", "angewomon", "omegamon", "venusmon",
+    "lilithmon", "jesmon", "mastemon", "valdurmon", "wargreymon", "gankoomon",
+    "cherubimon-vice", "dukemon", "metalgarurumon", "beelzebumon", "apollomon", "plutomon",
+    "alphamon", "ouryumon", "pinocchimon", "examon", "barbamon", "agnimon",
+  ],
+};
+
 export const ROUTE_PRESETS: [string, string][] = [
   ["agumon", "omegamon"], ["guilmon", "dukemon"], ["patamon", "seraphimon"], ["tailmon", "ophanimon"],
   ["renamon", "sakuyamon"], ["impmon", "beelzebumon"], ["v-mon", "imperialdramon-fighter-mode"], ["gabumon", "metalgarurumon"],
