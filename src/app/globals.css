@@ -598,6 +598,9 @@ h1, h2, h3 { text-wrap: balance; }
   }
   .px-edge { padding: 3px; background: var(--c); }
   .px-fill { background: color-mix(in oklab, var(--c) 13%, var(--surface)); }
+  /* A arte tem fundo branco: com multiply ela se mistura com a cor do Digimon. */
+  .px-tint { isolation: isolate; background: color-mix(in oklab, var(--c) 42%, white); }
+  .px-tint img { mix-blend-mode: multiply; }
   .px-tail { position: absolute; width: 15px; height: 18px; color: var(--c); }
   .px-room {
     background:

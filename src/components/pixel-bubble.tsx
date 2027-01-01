@@ -18,10 +18,10 @@ export function Bubble({ children, side = "left", solid, className, inner, tail 
   );
 }
 
-export function Portrait({ slug, name = "", className, sizes = "56px" }: { slug: string; name?: string; className?: string; sizes?: string }) {
+export function Portrait({ slug, name = "", className, sizes = "56px", tint }: { slug: string; name?: string; className?: string; sizes?: string; tint?: boolean }) {
   return (
     <span className={cn("px-cut px-edge block shrink-0", className)}>
-      <span className="px-cut plate block h-full w-full">
+      <span className={cn("px-cut block h-full w-full", tint ? "px-tint" : "plate")}>
         <img src={`/art/s/${slug}.avif`} srcSet={`/art/s/${slug}.avif 240w, /art/${slug}.avif 800w`} sizes={sizes} alt={name} title={name || undefined} loading="lazy" decoding="async" className="h-full w-full object-contain p-[4%]" />
       </span>
     </span>
