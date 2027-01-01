@@ -14,3 +14,7 @@ next-env.d.ts
 prisma/.cache
 .claude/
 src/generated
+
+/data/
+*.db-wal
+*.db-shm

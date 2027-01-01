@@ -23,7 +23,7 @@ export function SiteFooter() {
         </div>
         <FooterCol title={t("Explorar")} links={[["/digimon", t("Enciclopédia")], ["/linhas", t("Linhas evolutivas")], ["/universos", t("Digimon por Universo")], ["/vantagens", t("Vantagens em batalha")], ["/time", t("Montar time")], ["/rota", t("Rota de evolução")], ["/curiosidades", t("Curiosidades")], ["/desafio", t("Digimon do Dia")]]} />
         <FooterCol title={t("Classificações")} links={[["/estagios", t("Estágios")], ["/atributos", t("Atributos")], ["/tipos", t("Tipos")], ["/familias", t("Famílias")], ["/grupos", t("Grupos")], ["/anos", t("Por ano")]]} />
-        <FooterCol title={t("Referência")} links={[["/sobre", t("Sobre o projeto")], ["/fontes", t("Fontes")],["/comparar", t("Comparador")], ["/universos/comparar", t("Comparar entre jogos")], ["/apoiar", t("Apoiar o site")]]} />
+        <FooterCol title={t("Referência")} links={[["/sobre", t("Sobre o projeto")], ["/fontes", t("Fontes")],["/comparar", t("Comparador")], ["/universos/comparar", t("Comparar entre jogos")], ["/chat", t("Chat da comunidade")], ["/apoiar", t("Apoiar o site")], ["/privacidade", t("Política de privacidade")]]} />
       </div>
       <div className="border-t border-line">
         <p className="mx-auto max-w-[90rem] px-4 py-5 text-xs leading-relaxed text-muted md:px-6">

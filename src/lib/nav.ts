@@ -2,7 +2,7 @@ import { PX, type PixelIcon } from "@/components/pixel-icons";
 
 export type NavLink = { href: string; label: string; description: string; icon: PixelIcon };
 export type NavSection = { title?: string; layout?: "list" | "grid" | "chips"; links: NavLink[] };
-export type NavItem = { label: string; href?: string; icon?: PixelIcon; highlight?: boolean; sections?: NavSection[]; footer?: NavLink[] };
+export type NavItem = { label: string; href?: string; icon?: PixelIcon; highlight?: "solid" | "ghost"; sections?: NavSection[]; footer?: NavLink[] };
 
 const L = {
   all: { href: "/digimon", label: "Todos os Digimon", description: "Busca avançada com filtros combinados", icon: PX.all },
@@ -37,7 +37,8 @@ export const NAV: NavItem[] = [
   },
   { label: "Linhas evolutivas", href: "/linhas", icon: PX.lines },
   { label: "Jogos", sections: [{ links: [L.daily, L.route, L.team, L.matchups, L.games] }] },
-  { label: "Apoiar", href: "/apoiar", icon: PX.support, highlight: true },
+  { label: "Chat", href: "/chat", icon: PX.chat, highlight: "solid" },
+  { label: "Apoiar", href: "/apoiar", icon: PX.support, highlight: "ghost" },
 ];
 
 export const FEATURED: NavLink[] = [L.daily, L.route, L.team, L.lines];

@@ -12,6 +12,7 @@ import { yearRange } from "@/lib/utils";
 import { AttributeIcon, FamilyIcon } from "@/components/icons";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { ExploreGrid, type ExploreData } from "@/components/explore-grid";
+import { ChatTeaser } from "@/components/chat-teaser";
 import { DailyTeaser } from "@/components/daily-teaser";
 
 export const revalidate = 3600;
@@ -156,6 +157,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           )}
         </Container>
       </section>
+
+      <ChatTeaser />
 
       <Container className="space-y-16 py-12">
         <Section title={t("Explore o Mundo Digital")}>

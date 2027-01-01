@@ -31,7 +31,7 @@ const NAMES = [
   "tv", "movie", "manga", "game", "egg", "card", "sparkles", "warning", "bookmark", "star",
   "crown", "trophy", "flame", "droplet", "leaf", "wind", "snowflake", "mountain", "zap", "cog",
   "circle", "circleSlash", "dna", "server", "network", "shapes", "target", "timer", "hourglass", "award",
-  "flag", "code", "languages", "user", "report", "share", "help",
+  "flag", "code", "languages", "user", "report", "share", "help", "chat",
 ] as const;
 
 export const PX = Object.fromEntries(NAMES.map((n) => [n, pixelIcon(n)])) as Record<(typeof NAMES)[number], PixelIcon>;

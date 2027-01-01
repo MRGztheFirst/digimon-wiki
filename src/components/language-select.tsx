@@ -5,45 +5,25 @@ import { Check, ChevronDown } from "lucide-react";
 import { LOCALES, LOCALE_COOKIE, LOCALE_INFO, localizePath, type Locale } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-
-const STRIPE = 14 / 13;
-
-function Flag({ locale, className }: { locale: Locale; className?: string }) {
-  return (
-    <svg viewBox="0 0 20 14" aria-hidden="true" className={cn("shrink-0 overflow-hidden rounded-[2px] ring-1 ring-black/15", className)}>
-      {locale === "pt" && (
-        <>
-          <rect width="20" height="14" fill="#009c3b" />
-          <polygon points="10,1.6 18.4,7 10,12.4 1.6,7" fill="#ffdf00" />
-          <circle cx="10" cy="7" r="3.3" fill="#002776" />
-          <path d="M6.8 6.4 Q10 5.4 13.2 7.6" stroke="#fff" strokeWidth="0.6" fill="none" />
-        </>
-      )}
-      {locale === "en" && (
-        <>
-          <rect width="20" height="14" fill="#fff" />
-          {Array.from({ length: 7 }, (_, i) => (
-            <rect key={i} y={i * 2 * STRIPE} width="20" height={STRIPE} fill="#b22234" />
-          ))}
-          <rect width="8.5" height={STRIPE * 7} fill="#3c3b6e" />
-          {Array.from({ length: 12 }, (_, i) => (
-            <circle key={i} cx={1.2 + (i % 4) * 2} cy={1.3 + Math.floor(i / 4) * 2.4} r="0.4" fill="#fff" />
-          ))}
-        </>
-      )}
-      {locale === "ja" && (
-        <>
-          <rect width="20" height="14" fill="#fff" />
-          <circle cx="10" cy="7" r="4.2" fill="#bc002d" />
-        </>
-      )}
-    </svg>
-  );
-}
+import { Flag } from "./flag";
 
 export function LanguageSelect({ onBar = false, className }: { onBar?: boolean; className?: string }) {
   const { locale, t } = useI18n();
   const [pending, startTransition] = useTransition();
+
+  function change(next: Locale) {
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    document.documentElement.lang = LOCALE_INFO[next].htmlLang;
+    const { pathname, search, hash } = window.location;
+    startTransition(() => window.location.assign(localizePath(pathname, next) + search + hash));
+  }
+
+  return <LocaleMenu value={locale} title={t("Idioma do site")} onPick={change} disabled={pending} onBar={onBar} className={className} />;
+}
+
+type Props = { value: Locale; title: string; onPick: (next: Locale) => void; up?: boolean; full?: boolean; disabled?: boolean; onBar?: boolean; className?: string };
+
+export function LocaleMenu({ value, title, onPick, up, full, disabled, onBar, className }: Props) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -52,13 +32,13 @@ export function LanguageSelect({ onBar = false, className }: { onBar?: boolean; 
 
   useEffect(() => {
     if (!open) return;
-    items.current[LOCALES.indexOf(locale)]?.focus();
+    items.current[LOCALES.indexOf(value)]?.focus();
     function away(e: PointerEvent) {
       if (!root.current?.contains(e.target as Node)) setOpen(false);
     }
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
-  }, [open, locale]);
+  }, [open, value]);
 
   function close(refocus = true) {
     setOpen(false);
@@ -67,11 +47,7 @@ export function LanguageSelect({ onBar = false, className }: { onBar?: boolean; 
 
   function change(next: Locale) {
     close();
-    if (next === locale) return;
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
-    document.documentElement.lang = LOCALE_INFO[next].htmlLang;
-    const { pathname, search, hash } = window.location;
-    startTransition(() => window.location.assign(localizePath(pathname, next) + search + hash));
+    if (next !== value) onPick(next);
   }
 
   function onMenuKey(e: React.KeyboardEvent) {
@@ -100,37 +76,37 @@ export function LanguageSelect({ onBar = false, className }: { onBar?: boolean; 
             setOpen(true);
           }
         }}
-        disabled={pending}
+        disabled={disabled}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        aria-label={`${t("Idioma do site")}: ${LOCALE_INFO[locale].label}`}
-        title={t("Idioma do site")}
+        aria-label={`${title}: ${LOCALE_INFO[value].label}`}
+        title={title}
         className={cn(
           "btn h-9 gap-2 px-2.5",
           onBar ? "border-white/25 text-white hover:border-white/60" : "btn-ghost",
           open && (onBar ? "border-white/60" : "border-fg"),
-          pending && "opacity-70",
+          disabled && "opacity-70",
         )}
       >
-        <Flag locale={locale} className="h-3.5 w-5" />
-        <span className="hidden font-mono text-xs font-medium sm:inline">{LOCALE_INFO[locale].short}</span>
-        <ChevronDown size={14} aria-hidden="true" className={cn("-ml-0.5 hidden opacity-70 transition-transform min-[400px]:block motion-reduce:transition-none", open && "rotate-180")} />
+        <Flag locale={value} className="h-3.5 w-5" />
+        <span className={full ? "text-sm" : "hidden font-mono text-xs font-medium sm:inline"}>{full ? LOCALE_INFO[value].label : LOCALE_INFO[value].short}</span>
+        <ChevronDown size={14} aria-hidden="true" className={cn("-ml-0.5 hidden opacity-70 transition-transform min-[400px]:block motion-reduce:transition-none", open !== !!up && "rotate-180")} />
       </button>
 
       {open && (
         <div
           id={menuId}
           role="menu"
-          aria-label={t("Idioma do site")}
+          aria-label={title}
           onKeyDown={onMenuKey}
-          className="card fade-in absolute right-0 top-full z-50 mt-2 w-48 rounded-[10px] p-1.5 text-fg shadow-xl shadow-black/25 [--wire-hi:none] [--wire:none]"
+          className={cn("card fade-in absolute z-50 w-48 rounded-[10px] p-1.5 text-fg shadow-xl shadow-black/25 [--wire-hi:none] [--wire:none]", up ? "bottom-full left-0 mb-2" : "right-0 top-full mt-2")}
         >
           <p className="px-2.5 pb-1.5 pt-1.5 font-mono text-[10.5px] uppercase tracking-wider text-muted" aria-hidden="true">
-            {t("Idioma do site")}
+            {title}
           </p>
           {LOCALES.map((l, i) => {
-            const current = l === locale;
+            const current = l === value;
             return (
               <button
                 key={l}

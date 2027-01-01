@@ -587,6 +587,24 @@ h1, h2, h3 { text-wrap: balance; }
     .holo-panel:hover::after, .holo-panel:focus-visible::after, .holo-led, .holo-in { animation: none; }
   }
 
+  .px-cut {
+    --s: 3px;
+    clip-path: polygon(
+      0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) 0,
+      calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2),
+      100% calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s) * 2) calc(100% - var(--s)), calc(100% - var(--s) * 2) 100%,
+      calc(var(--s) * 2) 100%, calc(var(--s) * 2) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--s) * 2), 0 calc(100% - var(--s) * 2)
+    );
+  }
+  .px-edge { padding: 3px; background: var(--c); }
+  .px-fill { background: color-mix(in oklab, var(--c) 13%, var(--surface)); }
+  .px-tail { position: absolute; width: 15px; height: 18px; color: var(--c); }
+  .px-room {
+    background:
+      radial-gradient(color-mix(in oklab, var(--holo) 16%, transparent) 1px, transparent 1px) 0 0 / 12px 12px,
+      color-mix(in oklab, var(--bg) 55%, var(--surface));
+  }
+
   .scroll-slim::-webkit-scrollbar { width: 8px; height: 8px; }
   .scroll-slim::-webkit-scrollbar-thumb { border-width: 2px; }
 

@@ -70,7 +70,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 md:px-6 lg:gap-5">
         <Link href="/" className="flex shrink-0 items-center gap-2 sm:gap-2.5" aria-label={t("Digimon Database — início")}>
           <Logo />
-          <Wordmark className="text-[15px] min-[400px]:text-[17px] sm:text-[19px] lg:max-xl:[&>span]:hidden" short />
+          <Wordmark className="text-[15px] min-[400px]:text-[17px] sm:text-[19px] max-[479px]:[&>span]:hidden lg:max-xl:[&>span]:hidden" short />
         </Link>
 
         <nav ref={nav} className="hidden h-full items-stretch lg:flex" aria-label={t("Principal")}>
@@ -84,10 +84,10 @@ export function SiteHeader() {
                     aria-label={t(item.label)}
                     title={t(item.label)}
                     aria-current={active ? "page" : undefined}
-                    className={cn("btn btn-ghost h-8 rounded-full px-2.5 xl:px-3", active && "border-[var(--holo)]")}
+                    className={cn("btn h-8 rounded-full px-2.5 xl:px-3", item.highlight === "solid" ? "btn-primary" : "btn-ghost", active && "border-[var(--holo)]")}
                   >
                     {item.icon && <item.icon />}
-                    <span className="hidden xl:inline">{t(item.label)}</span>
+                    <span className={cn(item.highlight === "ghost" && "hidden xl:inline")}>{t(item.label)}</span>
                   </Link>
                 </div>
               );
@@ -133,11 +133,14 @@ export function SiteHeader() {
               <SearchBox compact placeholder={t("Buscar Digimon, golpes...")} menuClassName="right-0 w-[min(26rem,calc(100vw-2rem))]" />
             </div>
           )}
+          <Link href="/chat" aria-label={t("Chat da comunidade")} title={t("Chat da comunidade")} className="btn btn-primary h-9 w-9 rounded-[8px] p-0 lg:hidden">
+            <PX.chat />
+          </Link>
           <Link
             href="/apoiar"
             aria-label={t("Apoiar o site")}
             title={t("Apoiar o site")}
-            className={cn(ICON_BTN, "max-[429px]:hidden lg:hidden")}
+            className={cn(ICON_BTN, "max-[539px]:hidden lg:hidden")}
           >
             <PX.support />
           </Link>
@@ -262,10 +265,16 @@ function MobileMenu({ pathname }: { pathname: string }) {
             </ul>
           </div>
         ))}
-        <Link href="/apoiar" className="btn btn-ghost mt-6 h-11 w-full rounded-full">
-          <PX.support />
-          {t("Apoiar o site")}
-        </Link>
+        <div className="mt-6 grid grid-cols-2 gap-2">
+          <Link href="/chat" aria-current={isActive(pathname, "/chat") ? "page" : undefined} className="btn btn-ghost h-11 rounded-full">
+            <PX.chat />
+            {t("Chat")}
+          </Link>
+          <Link href="/apoiar" className="btn btn-ghost h-11 rounded-full">
+            <PX.support />
+            {t("Apoiar o site")}
+          </Link>
+        </div>
       </nav>
     </div>
   );
