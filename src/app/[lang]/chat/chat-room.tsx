@@ -366,7 +366,7 @@ function Composer({ user, partners, filter, onRefresh, onSent }: EntryProps & { 
         <div className="mt-2.5 flex items-center gap-3">
           <LocaleMenu value={lang} title={t("Idioma da mensagem")} onPick={setLang} up full className="shrink-0" />
           <span id="chat-help" className="min-w-0 flex-1 text-right text-xs text-muted">
-            {size > 0 ? <span className={size > MAX ? "font-semibold text-red-600 dark:text-red-400" : undefined}>{size}/{MAX}</span> : <span className="hidden sm:inline">{t("Uma mensagem a cada 90 segundos.")}</span>}
+            {size > 0 ? <span className={size > MAX ? "font-semibold text-red-600 dark:text-red-400" : undefined}>{size}/{MAX}</span> : !user.owner && <span className="hidden sm:inline">{t("Uma mensagem a cada 90 segundos.")}</span>}
           </span>
           <button
             className="relative h-11 min-w-32 shrink-0 cursor-pointer overflow-hidden rounded-[6px] bg-primary px-5 font-brand font-semibold tabular-nums text-primary-fg transition-opacity disabled:cursor-not-allowed data-[off=true]:opacity-50 data-[wait=true]:bg-surface-2 data-[wait=true]:text-fg"

@@ -128,7 +128,9 @@ export function register(subject: string, nick: string, key: string, partner: st
 export const setPartner = (userId: number, partner: string) =>
   atomic(() => void (run("UPDATE users SET partner = ? WHERE id = ? AND partner <> ?", partner, userId, partner).changes && bump()));
 
+// O dono do site escreve sem esperar.
 export function waitFor(subject: string) {
+  if (isOwner(subject)) return 0;
   const row = get<{ at: number }>("SELECT last_post_at AS at FROM throttle WHERE subject = ?", subject);
   return row ? Math.max(0, row.at + COOLDOWN_MS - Date.now()) : 0;
 }

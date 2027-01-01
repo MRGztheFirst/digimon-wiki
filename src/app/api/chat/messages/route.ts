@@ -2,8 +2,8 @@ import type { NextRequest } from "next/server";
 import { isLocale } from "@/i18n/config";
 import { chatEnabled } from "@/lib/chat/config";
 import { fail, json, member, readWrite, toId } from "@/lib/chat/http";
-import { COOLDOWN_MS, checkBody } from "@/lib/chat/rules";
-import { listMessages, post, removeMessage, revision } from "@/lib/chat/store";
+import { checkBody } from "@/lib/chat/rules";
+import { listMessages, post, removeMessage, revision, waitFor } from "@/lib/chat/store";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
   if (!isLocale(data.lang)) return fail("invalid", 400);
   const r = post(m.user, checked.body, data.lang);
   if ("error" in r) return fail(r.error, r.error === "banned" ? 403 : r.error === "wait" ? 429 : 409, { wait: r.wait });
-  return json({ id: r.id, wait: COOLDOWN_MS }, 201);
+  return json({ id: r.id, wait: waitFor(m.user.subject) }, 201);
 }
 
 export async function DELETE(req: NextRequest) {
