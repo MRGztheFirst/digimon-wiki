@@ -80,8 +80,17 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
-          scp app.tgz "deploy@$VPS_HOST:/srv/digimondb/incoming/$GITHUB_SHA.tgz"
-          ssh "deploy@$VPS_HOST" "/usr/local/bin/digimondb-deploy $GITHUB_SHA"
+          # A rede até a VPS às vezes falha. Só a conexão é repetida, nunca o deploy em si.
+          link=(-o ControlPath="$HOME/.ssh/vps" -o ConnectTimeout=15 -o ServerAliveInterval=15)
+          for i in $(seq 1 10); do
+            ssh "${link[@]}" -MNf "deploy@$VPS_HOST" > /dev/null && break
+            [ "$i" = 10 ] && exit 1
+            echo "Sem conexão com a VPS, tentativa $i de 10"
+            sleep 5
+          done
+          trap 'ssh "${link[@]}" -O exit "deploy@$VPS_HOST" || true' EXIT
+          scp "${link[@]}" app.tgz "deploy@$VPS_HOST:/srv/digimondb/incoming/$GITHUB_SHA.tgz"
+          ssh "${link[@]}" "deploy@$VPS_HOST" "/usr/local/bin/digimondb-deploy $GITHUB_SHA"
 
       - name: Limpar o cache da Cloudflare
         env:
