@@ -9,6 +9,7 @@ import { LOCALES, LOCALE_INFO, isLocale, type Locale } from "@/i18n/config";
 import type { Partner } from "@/lib/chat/partners";
 import { cn } from "@/lib/utils";
 import { Account } from "./account";
+import { Crown } from "./crown";
 import { call, errorText, type Me, type Message } from "./api";
 import { Bubble, Portrait } from "@/components/pixel-bubble";
 import { ConfirmButton } from "./confirm-button";
@@ -214,9 +215,9 @@ export function ChatRoom({ partners }: { partners: Partner[] }) {
                   <Portrait slug={partner.slug} name={partner.name} className="h-12 w-12 sm:h-14 sm:w-14" />
                   <div className={cn("flex min-w-0 max-w-[min(34rem,calc(100%-3.5rem))] flex-col", mine && "items-end")}>
                     <Bubble side={mine ? "right" : "left"} tail="top-4! translate-y-0!">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-brand font-bold" style={{ color: "color-mix(in oklab, var(--c) 55%, var(--fg))" }}>{m.nick}</span>
-                        {m.owner && <span className="rounded-[3px] bg-primary px-1.5 font-brand text-xs font-semibold text-primary-fg">{t("criador do site")}</span>}
+                        {m.owner && <Crown label={t("criador do site")} />}
                       </div>
                       <p lang={LOCALE_INFO[m.lang].htmlLang} className="mt-0.5 whitespace-pre-wrap text-[15px] leading-relaxed [overflow-wrap:anywhere]">{m.body}</p>
                     </Bubble>

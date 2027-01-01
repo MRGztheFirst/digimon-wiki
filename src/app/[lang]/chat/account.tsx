@@ -8,6 +8,7 @@ import type { Partner } from "@/lib/chat/partners";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "../apoiar/copy-button";
 import { call, type Me } from "./api";
+import { Crown } from "./crown";
 import { PartnerPicker } from "./partner-picker";
 
 const FOOT = "btn h-10 gap-2 px-2 text-muted hover:text-fg";
@@ -53,7 +54,7 @@ export function Account({ user, partners, onRefresh, onDeleted }: Props) {
               <div aria-hidden="true" className="absolute inset-0 -z-10 [background:radial-gradient(circle_at_7rem_60%,rgb(255_255_255/0.6),transparent_9rem)]" />
               <img src={`/art/${partner.slug}.avif`} alt={partner.name} className="h-32 w-32 shrink-0 object-contain mix-blend-multiply sm:h-44 sm:w-44" />
               <div className="min-w-0 flex-1">
-                {user.owner && <p className="mb-2 w-fit bg-[#15110d] px-2 py-0.5 font-brand text-xs font-semibold text-white">{t("criador do site")}</p>}
+                {user.owner && <Crown label={t("criador do site")} className="mb-2 h-[27px] w-[39px]" />}
                 <h2 id={title} className={cn("font-brand font-bold leading-none [overflow-wrap:anywhere]", user.nick.length > 11 ? "text-xl sm:text-[1.7rem]" : "text-2xl sm:text-4xl")}>{user.nick}</h2>
                 <p className="mt-2 text-sm font-medium sm:text-base">{t("Parceiro: {name}", { name: partner.name })}</p>
               </div>
