@@ -1,14 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, isLocale, localizePath, type Locale } from "@/i18n/config";
-import { gameCode } from "@/lib/game-stats";
+import { ROUTE_GAMES } from "@/lib/evolution-route";
+import { gameByCode, gameCode } from "@/lib/game-stats";
+import { MOVED_DIGIMON, MOVED_TYPES } from "@/lib/moved";
+import { pageExists } from "@/lib/page-exists";
 
 const SITE = "https://www.digimondb.com";
-
-const MERGED: Record<string, string> = {
-  "minotaurmon-adult": "minotaurmon",
-  "atlur-kabuterimon-red": "atlurkabuterimon",
-  gaagamon: "cawcamon",
-};
 
 function absolute(path: string, locale: Locale) {
   const local = localizePath(path, locale);
@@ -20,6 +17,45 @@ function linkHeader(path: string, locale: Locale) {
   return [`<${absolute(path, locale)}>; rel="canonical"`, ...alternates, `<${absolute(path, DEFAULT_LOCALE)}>; rel="alternate"; hreflang="x-default"`].join(", ");
 }
 
+function splitPath(path: string) {
+  try {
+    return path.split("/").filter(Boolean).map(decodeURIComponent);
+  } catch {
+    return null;
+  }
+}
+
+const own = (map: Record<string, string>, slug: string) => (Object.hasOwn(map, slug) ? map[slug] : undefined);
+
+function movedPath([section, ...rest]: string[]) {
+  const clean = rest.map((s) => s.replace(/\{(slug|code)\}/g, ""));
+  if (section === "rota" && clean.some((s, i) => s !== rest[i])) {
+    const [game, from, to] = clean;
+    return ["/rota", game, from || (to ? "-" : ""), to].filter(Boolean).join("/");
+  }
+  if (section === "time" && clean.some((s, i) => s !== rest[i])) return ["/time", ...clean].filter(Boolean).join("/");
+  if (rest.length !== 1) return null;
+  const target = section === "digimon" || section === "linhas" ? own(MOVED_DIGIMON, rest[0]) : section === "tipos" ? own(MOVED_TYPES, rest[0]) : undefined;
+  return target ? `/${section}/${target}` : null;
+}
+
+function canonicalPath(path: string, [section, slug, from, to]: string[]) {
+  if (section === "time") return "/time";
+  const game = section === "rota" && slug ? gameByCode(ROUTE_GAMES, slug) : undefined;
+  if (!game) return path;
+  const base = `/rota/${gameCode(game.key)}`;
+  return to && to !== "-" ? `${base}/${encodeURIComponent(from)}/${encodeURIComponent(to)}` : base;
+}
+
+async function isMissing(parts: string[], q: URLSearchParams) {
+  try {
+    return !(await pageExists(parts, q));
+  } catch (e) {
+    console.error("[proxy] falha ao conferir a página", e);
+    return false;
+  }
+}
+
 function legacyShareLink(path: string, q: URLSearchParams) {
   const seg = (s: string) => `/${encodeURIComponent(s)}`;
   if (path === "/rota" && (q.has("jogo") || q.has("de") || q.has("para"))) {
@@ -28,12 +64,10 @@ function legacyShareLink(path: string, q: URLSearchParams) {
     const r = Number(q.get("r")) || 0;
     return `/rota/${gameCode(q.get("jogo") ?? "time-stranger")}${from || to ? seg(from ?? "-") : ""}${to ? seg(to) : ""}${r ? `?r=${r}` : ""}`;
   }
-  const merged = path.match(/^\/(digimon|linhas)\/([^/]+)$/);
-  if (merged && MERGED[merged[2]]) return `/${merged[1]}/${MERGED[merged[2]]}`;
   return null;
 }
 
-export function proxy(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const url = req.nextUrl.clone();
   const first = url.pathname.split("/")[1] ?? "";
 
@@ -46,8 +80,16 @@ export function proxy(req: NextRequest) {
   const locale: Locale = prefixed ? first : DEFAULT_LOCALE;
   const path = prefixed ? url.pathname.slice(first.length + 1) || "/" : url.pathname;
 
-  const moved = legacyShareLink(path, url.searchParams);
+  const parts = splitPath(path);
+  if (!parts) return new NextResponse(null, { status: 400 });
+
+  const moved = legacyShareLink(path, url.searchParams) ?? movedPath(parts);
   if (moved) return NextResponse.redirect(new URL(localizePath(moved, locale), req.url), 308);
+
+  if (await isMissing(parts, url.searchParams)) {
+    url.pathname = `/${locale}/nao-encontrada/pagina`;
+    return NextResponse.rewrite(url);
+  }
 
   let res: NextResponse;
   if (prefixed) {
@@ -56,7 +98,7 @@ export function proxy(req: NextRequest) {
     url.pathname = `/${DEFAULT_LOCALE}${path === "/" ? "" : path}`;
     res = NextResponse.rewrite(url);
   }
-  res.headers.set("Link", linkHeader(path, locale));
+  res.headers.set("Link", linkHeader(canonicalPath(path, parts), locale));
   return res;
 }
 

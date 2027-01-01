@@ -160,7 +160,7 @@ export default async function RoutePage(props: Props) {
 
   const slot = (side: "from" | "to") => {
     const d = side === "from" ? from : to;
-    const template = side === "from" ? routeHref({ game: game.key, from: "{slug}", to: toSlug }) : routeHref({ game: game.key, from: fromSlug, to: "{slug}" });
+    const path = ["rota", gameCode(game.key), ...(side === "from" ? ["*", ...(toSlug ? [toSlug] : [])] : [fromSlug ?? EMPTY, "*"])];
     return (
       <div className="card relative flex min-h-24 flex-col justify-center p-3">
         <span className="label mb-2">{side === "from" ? t("Sai de") : t("Chega em")}</span>
@@ -182,7 +182,7 @@ export default async function RoutePage(props: Props) {
             </Link>
           </div>
         ) : (
-          <DigimonPickerNav template={template} placeholder={t("Buscar Digimon...")} />
+          <DigimonPickerNav path={path} placeholder={t("Buscar Digimon...")} />
         )}
       </div>
     );

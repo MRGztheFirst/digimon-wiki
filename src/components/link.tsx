@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { useI18n, useLocaleRouter } from "@/i18n/client";
 import { localizePath } from "@/i18n/config";
 
-export default function Link({ href, prefetch = false, onMouseEnter, onTouchStart, ...props }: ComponentProps<typeof NextLink>) {
+export default function Link({ href, prefetch = false, rel, onMouseEnter, onTouchStart, ...props }: ComponentProps<typeof NextLink>) {
   const router = useLocaleRouter();
   const { locale } = useI18n();
   const target =
@@ -14,6 +14,7 @@ export default function Link({ href, prefetch = false, onMouseEnter, onTouchStar
       : href.pathname
         ? { ...href, pathname: localizePath(href.pathname, locale) }
         : href;
+  const filtered = typeof target === "string" && target.includes("?");
   const warm = () => {
     if (prefetch === false && typeof target === "string") router.prefetch(target);
   };
@@ -21,6 +22,7 @@ export default function Link({ href, prefetch = false, onMouseEnter, onTouchStar
     <NextLink
       {...props}
       href={target}
+      rel={filtered ? [rel, "nofollow"].filter(Boolean).join(" ") : rel}
       prefetch={prefetch}
       onMouseEnter={(e) => {
         onMouseEnter?.(e);

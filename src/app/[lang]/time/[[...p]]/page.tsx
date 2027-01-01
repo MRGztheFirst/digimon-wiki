@@ -198,7 +198,7 @@ export default async function TeamPage(props: Props) {
         </span>
         {next ? (
           <div className="w-full max-w-60">
-            <DigimonPickerNav template={`/time/${gameCode(game.key)}/${encodeTeam(teamNumbers)}{code}`} placeholder={t("Buscar Digimon...")} />
+            <DigimonPickerNav code path={["time", gameCode(game.key), `${encodeTeam(teamNumbers)}*`]} placeholder={t("Buscar Digimon...")} />
           </div>
         ) : (
           <span className="label opacity-60">{t("Vaga livre")}</span>
