@@ -576,6 +576,7 @@ const en: Record<string, string> = {
   "Perfis oficiais da Bandai.": "Official profiles from Bandai.",
   "Evoluções, golpes, aparições e artes oficiais.": "Evolutions, attacks, appearances and official art.",
   "Dados base e requisitos de evolução.": "Base data and evolution requirements.",
+  "E-mail": "Email",
   "Código do site": "Site source code",
   "Sobre": "About",
   "O que é o Digimon DB": "What is Digimon DB",

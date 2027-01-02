@@ -576,6 +576,7 @@ const ja: Record<string, string> = {
   "Perfis oficiais da Bandai.": "バンダイの公式プロフィール。",
   "Evoluções, golpes, aparições e artes oficiais.": "進化、技、登場作品、公式イラスト。",
   "Dados base e requisitos de evolução.": "基本データと進化条件。",
+  "E-mail": "メール",
   "Código do site": "サイトのソースコード",
   "Sobre": "概要",
   "O que é o Digimon DB": "Digimon DBとは",

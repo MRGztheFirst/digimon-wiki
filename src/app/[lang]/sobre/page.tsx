@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { Container, PageHeader } from "@/components/ui";
 import { DigimonAvatar } from "@/components/digimon-avatar";
 import { OwnerLinks } from "@/components/owner-links";
+import { CONTACT_EMAIL } from "@/lib/constants";
 import { getI18n, localeFromParams } from "@/i18n/server";
 
 const REPO = "https://github.com/MRGztheFirst/digimon-wiki";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 function Ext({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={className}>
+    <a href={href} {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noreferrer" })} className={className}>
       {children}
     </a>
   );
@@ -53,6 +54,7 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   ];
 
   const contacts: [React.ComponentType<{ size?: number }>, string, string, string][] = [
+    [PX.mail, t("E-mail"), CONTACT_EMAIL, `mailto:${CONTACT_EMAIL}`],
     [PX.user, t("Portfólio"), "mrgz.arthuroliveira.workers.dev", PORTFOLIO],
     [MessageCircle, "Reddit", "u/yArt__", REDDIT],
     [PX.code, "GitHub", "MRGztheFirst", GITHUB],

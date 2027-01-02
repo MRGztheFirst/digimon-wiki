@@ -1,3 +1,5 @@
+export const CONTACT_EMAIL = "digimondb.contato@gmail.com";
+
 export const STATUSES = {
   official: {
     label: "Oficial",

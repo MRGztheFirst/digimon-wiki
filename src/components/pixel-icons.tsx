@@ -27,7 +27,7 @@ function pixelIcon(name: string): PixelIcon {
 
 const NAMES = [
   "all", "compare", "random", "universes", "trivia", "stages", "attributes", "types", "families", "groups",
-  "years", "lines", "route", "team", "matchups", "games", "daily", "sources", "about", "support",
+  "years", "lines", "route", "team", "matchups", "games", "daily", "sources", "about", "support", "mail",
   "tv", "movie", "manga", "game", "egg", "card", "sparkles", "warning", "bookmark", "star",
   "crown", "trophy", "flame", "droplet", "leaf", "wind", "snowflake", "mountain", "zap", "cog",
   "circle", "circleSlash", "dna", "server", "network", "shapes", "target", "timer", "hourglass", "award",

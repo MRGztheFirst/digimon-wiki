@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Container, PageHeader } from "@/components/ui";
 import { LOCALE_INFO } from "@/i18n/config";
+import { CONTACT_EMAIL } from "@/lib/constants";
 import { getI18n, localeFromParams } from "@/i18n/server";
 
-const CONTACT = "digimondb.contato@gmail.com";
 const UPDATED = new Date("2027-01-02T12:00:00Z");
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -62,7 +62,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
             <h2 className="font-display text-2xl font-semibold tracking-tight">{t("Fale comigo")}</h2>
             <p className="mt-3 leading-relaxed text-fg/85">
               {t("Dúvidas ou pedidos sobre seus dados:")}{" "}
-              <a href={`mailto:${CONTACT}`} className="font-medium text-primary underline-offset-2 [overflow-wrap:anywhere] hover:underline">{CONTACT}</a>
+              <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-primary underline-offset-2 [overflow-wrap:anywhere] hover:underline">{CONTACT_EMAIL}</a>
             </p>
           </section>
           <p className="text-sm text-muted">{t("Atualizada em {date}", { date })}</p>
