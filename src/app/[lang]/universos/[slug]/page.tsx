@@ -15,6 +15,8 @@ import { titleName } from "@/lib/seo";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { DW1_MEDIA, dw1Breakdown } from "@/lib/dw1";
 import { Dw1Table } from "@/components/dw1-requirements";
+import { RequirementChips } from "@/components/requirement-chips";
+import { vpetText } from "@/lib/vpet-terms";
 
 export function generateStaticParams() {
   return [];
@@ -103,6 +105,13 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
     db.stage.findMany({ select: { slug: true, order: true } }),
   ]);
   if (!m) notFound();
+  const ours = (c: { requirementsBasis: string | null }) => m.kind === "vpet" || c.requirementsBasis === "Wikimon";
+  const vpet = m.evolutionContexts.some((c) => c.requirements && ours(c)) ? await vpetText() : null;
+  const bases = vpet ? [...new Set(m.evolutionContexts.flatMap((c) => (c.requirements && ours(c) && c.requirementsBasis?.split(" · ")) || []))] : [];
+  // Regra igual para quase toda a obra aparece uma vez só, no topo.
+  const uses = new Map<string, number>();
+  if (vpet) for (const c of m.evolutionContexts) if (c.requirements && ours(c)) uses.set(c.requirements, (uses.get(c.requirements) ?? 0) + 1);
+  const [common] = [...uses].filter(([, n]) => n > 4 && n >= m.evolutionContexts.length * 0.6).map(([req]) => req);
 
   const order = new Map(stageOrder.map((s) => [s.slug, s.order]));
   const rank = (d: CardDigimon) => order.get(d.stage?.slug ?? "") ?? 999;
@@ -271,6 +280,12 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
             : t("Agrupadas pelo Digimon de origem.")}>
           {groups.length ? (
             <div className="group/evo">
+              {common && vpet && (
+                <div className="card mb-3 grid gap-2 px-4 py-3.5 sm:px-5 md:grid-cols-[13rem_minmax(0,1fr)] md:items-center md:gap-4">
+                  <span className="text-sm font-semibold">{uses.get(common) === m.evolutionContexts.length ? t("Requisito de todas as evoluções") : t("Requisito da maioria das evoluções")}</span>
+                  <RequirementChips text={vpet(common)} />
+                </div>
+              )}
               {more && <input type="checkbox" id="evo-more" className="peer sr-only" />}
               <ol className="card divide-y divide-line/70 px-4 sm:px-5">
                 {shownGroups.map((g, i) => {
@@ -281,7 +296,7 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                       })
                     : [];
                   const inTable = new Set(guide.map((r) => r.id));
-                  const notes = g.items.filter((c) => (c.requirements && !inTable.has(c.id)) || c.notes);
+                  const notes = g.items.filter((c) => (c.requirements && c.requirements !== common && !inTable.has(c.id)) || c.notes);
                   return (
                     <li key={g.from.id} className={cn("reveal gap-x-4 gap-y-2.5 py-3.5 sm:grid-cols-[13rem_1rem_minmax(0,1fr)] sm:items-start", more && i >= GROUP_PREVIEW ? "hidden group-has-checked/evo:grid" : "grid")}>
                       <Link href={`/linhas/${g.from.slug}?midia=${m.slug}`} title={t("Ver a linha evolutiva nesta obra")} className="group/from flex min-w-0 items-center gap-3">
@@ -313,8 +328,13 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                         </ul>
                         {guide.length > 0 && <Dw1Table rows={guide} />}
                         {notes.map((c) => (
-                          <p key={c.id} className="mt-2 text-xs text-muted">
-                            <span className="font-medium text-fg/80">{dn(c.evolution.to)}:</span> {[!inTable.has(c.id) && td(c.requirements), td(c.notes)].filter(Boolean).join(" · ")}
+                          vpet && c.requirements && c.requirements !== common && ours(c) ? (
+                            <div key={c.id} className="mt-2.5 grid gap-1.5 md:grid-cols-[9.5rem_minmax(0,1fr)] md:gap-3">
+                              <span className="text-xs font-semibold text-fg/85 md:pt-[3px]">{dn(c.evolution.to)}</span>
+                              <RequirementChips text={vpet(c.requirements)} />
+                            </div>
+                          ) : <p key={c.id} className="mt-2 text-xs text-muted">
+                            <span className="font-medium text-fg/80">{dn(c.evolution.to)}:</span> {[!inTable.has(c.id) && c.requirements !== common && td(c.requirements), td(c.notes)].filter(Boolean).join(" · ")}
                           </p>
                         ))}
                       </div>
@@ -327,6 +347,12 @@ export default async function MediaPage({ params }: { params: Promise<{ lang: st
                   <label htmlFor="evo-more" className={`${expand} group-has-checked/evo:hidden`}>{t("Ver mais {n}", { n: num(shownGroups.length - GROUP_PREVIEW) })}<ChevronDown size={14} aria-hidden="true" /></label>
                   <label htmlFor="evo-more" className={`${expand} hidden group-has-checked/evo:flex`}>{t("Ver menos")}<ChevronUp size={14} aria-hidden="true" /></label>
                 </>
+              )}
+              {bases.length > 0 && (
+                <p className="mt-3 text-xs text-muted">
+                  {t("Requisitos:")} <Link href="/fontes/compilacao" className="underline-offset-2 hover:text-fg hover:underline">Digimon Database</Link> ({t("compilado de {fontes}", { fontes: bases.map((b) => td(b)).join(", ") })}
+                  {bases.includes("Wikimon") && <>, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-fg hover:underline">CC BY-SA 3.0</a></>}).
+                </p>
               )}
               {groups.length > shownGroups.length && (
                 <p className="mt-3 text-xs text-muted">{t("Mostrando {shown} de {n} Digimon de origem. Para ver o resto, abra a linha evolutiva de um Digimon e escolha esta obra.", { shown: num(shownGroups.length), n: num(groups.length) })}</p>

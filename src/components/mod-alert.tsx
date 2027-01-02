@@ -13,7 +13,7 @@ export function announceReports(n: number) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: n }));
 }
 
-const enabled = () => {
+export const isModerator = () => {
   try {
     return localStorage.getItem(FLAG) === "1";
   } catch {
@@ -26,7 +26,7 @@ export function useReports() {
 
   useEffect(() => {
     const check = async () => {
-      if (document.hidden || !enabled()) return;
+      if (document.hidden || !isModerator()) return;
       try {
         const res = await fetch("/api/chat/mod?count=1", { cache: "no-store" });
         if (res.ok) return setCount((await res.json()).count);

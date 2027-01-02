@@ -23,6 +23,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
       t("Seu navegador guarda algumas preferências, como o idioma, o tema e o progresso no Digimon do Dia. Elas servem só para o site funcionar do jeito que você deixou."),
       t("O site não tem anúncios e não vende nem compartilha seus dados para publicidade."),
       t("Como em qualquer site, o servidor e a Cloudflare, que protege o Digimon DB, recebem seu endereço IP para entregar as páginas e barrar ataques."),
+      t("O site conta quantas vezes cada página é vista, para saber o que melhorar. A contagem não guarda quem visitou nem usa cookies."),
     ]],
     [t("Login com Google no chat"), [
       t("O login com Google serve só para saber que é a mesma pessoa voltando ao chat."),

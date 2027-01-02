@@ -3,6 +3,7 @@ import { db } from "./db";
 import type { GraphData, GEdge, GNode } from "./graph-types";
 import { getI18n } from "@/i18n/server";
 import { DW1_MEDIA, dw1Breakdown } from "./dw1";
+import { isVpetText, vpetText } from "./vpet-terms";
 
 const nodeSelect = {
   id: true,
@@ -36,7 +37,7 @@ function fetchEdges(where: object) {
 
 type I18n = Awaited<ReturnType<typeof getI18n>>;
 
-function toEdge(e: RawEdge, { td, ln, locale }: I18n): GEdge {
+function toEdge(e: RawEdge, { td, ln, locale }: I18n, vpet: (req: string) => string): GEdge {
   return {
     id: e.id,
     from: e.fromId,
@@ -53,7 +54,7 @@ function toEdge(e: RawEdge, { td, ln, locale }: I18n): GEdge {
       mediaSlug: c.media.slug,
       mediaName: ln(c.media),
       mediaKind: c.media.kind,
-      requirements: td(c.requirements),
+      requirements: c.requirements && isVpetText(c) ? vpet(c.requirements) : td(c.requirements),
       notes: td(c.notes),
       status: c.status,
       source: (c.requirements && c.requirementsSource) || c.source,
@@ -66,7 +67,7 @@ function toEdge(e: RawEdge, { td, ln, locale }: I18n): GEdge {
 const IMPORTED_NODE_BUDGET = 40;
 
 export async function buildEvolutionGraph(rootId: number, { mediaId = null, maxDepth = 12 }: { mediaId?: number | null; maxDepth?: number } = {}): Promise<GraphData> {
-  const i18n = await getI18n();
+  const [i18n, vpet] = await Promise.all([getI18n(), vpetText()]);
   const { locale, t, ln, dn, dnAlt } = i18n;
   const edges = new Map<number, GEdge>();
   const nodeIds = new Set<number>([rootId]);
@@ -87,7 +88,7 @@ export async function buildEvolutionGraph(rootId: number, { mediaId = null, maxD
       }
       const next: number[] = [];
       for (const r of rows) {
-        edges.set(r.id, toEdge(r, i18n));
+        edges.set(r.id, toEdge(r, i18n, vpet));
         nodeIds.add(r.fromId);
         nodeIds.add(r.toId);
         r.partners.forEach((p) => nodeIds.add(p.digimonId));

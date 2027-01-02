@@ -14,6 +14,7 @@ import { REVIEW_STATUSES, mediaKindOf, reviewOf } from "@/lib/constants";
 import { padNumber, paragraphs } from "@/lib/utils";
 import { STAT_GAMES, TEAM_GAMES, gameCode, statsKey } from "@/lib/game-stats";
 import { ROUTE_GAMES } from "@/lib/evolution-route";
+import { isVpetText, vpetText } from "@/lib/vpet-terms";
 import { encodeTeam } from "@/lib/team-code";
 import { DigimonStats } from "@/components/digimon-stats";
 import { editorEnabled } from "@/lib/editor";
@@ -107,13 +108,12 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
   const { locale, t, td, ln, dn, dnAlt } = await getI18n();
   const d = await load(slug);
   if (!d) notFound();
-  if (!process.env.VERCEL && process.env.NODE_ENV === "production") db.$executeRaw`UPDATE "Digimon" SET "viewCount" = "viewCount" + 1 WHERE "id" = ${d.id}`.catch(() => {});
 
   type EvoItem = {
     id: number; kind: string; status: string; notes: string | null; requirements: string | null; imported: boolean;
     others: (typeof d.evolutionsFrom)[number]["to"][];
     target: (typeof d.evolutionsFrom)[number]["to"];
-    contexts: { media: { slug: string; name: string; nameJp: string | null; kind: string }; requirements: string | null; status: string }[];
+    contexts: { media: { slug: string; name: string; nameJp: string | null; kind: string }; requirements: string | null; requirementsBasis: string | null; status: string }[];
   };
   const next: EvoItem[] = [
     ...d.evolutionsFrom.map((e) => ({ ...e, target: e.to, others: e.partners.map((p) => p.digimon) })),
@@ -441,9 +441,9 @@ export default async function DigimonPage({ params }: { params: Promise<{ lang: 
 
 async function EvoColumn({ title, icon, items, self, direction }: {
   title: string; icon: React.ReactNode; self: string; direction: "prev" | "next";
-  items: { id: number; kind: string; status: string; notes: string | null; requirements: string | null; imported: boolean; target: Parameters<typeof DigimonChip>[0]["d"] & { id: number }; others: (Parameters<typeof DigimonChip>[0]["d"] & { id: number })[]; contexts: { media: { slug: string; name: string; nameJp: string | null; kind: string }; requirements: string | null; status: string }[] }[];
+  items: { id: number; kind: string; status: string; notes: string | null; requirements: string | null; imported: boolean; target: Parameters<typeof DigimonChip>[0]["d"] & { id: number }; others: (Parameters<typeof DigimonChip>[0]["d"] & { id: number })[]; contexts: { media: { slug: string; name: string; nameJp: string | null; kind: string }; requirements: string | null; requirementsBasis: string | null; status: string }[] }[];
 }) {
-  const { t, td, ln, dn } = await getI18n();
+  const [{ t, td, ln, dn }, vpet] = await Promise.all([getI18n(), vpetText()]);
   const curated = items.filter((e) => !e.imported);
   const listed = items.filter((e) => e.imported).sort((a, b) => b.contexts.length - a.contexts.length || a.target.name.localeCompare(b.target.name));
   const plain = listed.filter((e) => e.kind === "normal" && !e.requirements);
@@ -513,7 +513,7 @@ async function EvoColumn({ title, icon, items, self, direction }: {
                     {hidden > 0 && <input type="checkbox" id={key} className="peer sr-only" />}
                     {e.contexts.map((c, i) => (
                       <Link key={c.media.slug} href={`/universos/${c.media.slug}`}
-                        title={[ln(c.media), c.requirements && t("Requisitos: {req}", { req: td(c.requirements) })].filter(Boolean).join("\n")}
+                        title={[ln(c.media), c.requirements && t("Requisitos: {req}", { req: isVpetText(c) ? vpet(c.requirements) : td(c.requirements) })].filter(Boolean).join("\n")}
                         className={`max-w-56 truncate rounded-full bg-surface-2 px-2 py-0.5 text-[11px] text-muted transition-colors hover:text-fg ${hidden && i >= 3 ? "hidden group-has-checked:inline-block" : ""}`}>
                         {ln(c.media)}{c.status === "unconfirmed" ? " (?)" : ""}
                       </Link>

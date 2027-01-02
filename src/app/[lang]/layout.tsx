@@ -17,6 +17,7 @@ import { SiteHeader } from "@/components/site-header";
 import { DigitalRain } from "@/components/digital-rain";
 import { SiteFooter } from "@/components/site-footer";
 import { ReportButton } from "@/components/report-button";
+import { ViewCounter } from "@/components/view-counter";
 import { I18nProvider } from "@/i18n/client";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_COOKIE, LOCALE_INFO, isLocale } from "@/i18n/config";
 import { uiMessages } from "@/i18n/messages";
@@ -71,6 +72,7 @@ export default async function RootLayout({ children, params }: { children: React
           <main className="flex-1">{children}</main>
           <SiteFooter />
           <ReportButton />
+          <ViewCounter />
         </I18nProvider>
         {process.env.VERCEL && <Analytics />}
       </body>
