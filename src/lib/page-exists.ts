@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { editorEnabled } from "./editor";
 import { ROUTE_GAMES } from "./evolution-route";
 import { TEAM_GAMES, gameByCode } from "./game-stats";
 
@@ -20,6 +21,8 @@ const RESERVED = new Set(["/digimon/aleatorio", "/universos/comparar"]);
 
 export async function pageExists(parts: string[], q: URLSearchParams) {
   const [section, slug, ...rest] = parts;
+  // O layout do painel já recusa, mas a página era montada antes e ia junto na resposta.
+  if (section === "admin") return editorEnabled();
   if (!slug || RESERVED.has(`/${section}/${slug}`)) return true;
   if (section === "rota") {
     if (!gameByCode(ROUTE_GAMES, slug) || rest.length > 2) return false;
