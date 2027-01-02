@@ -32,8 +32,10 @@ async function readTeam({ params, searchParams }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   await localeFromParams(props.params);
   const { t, dn, locale } = await getI18n();
-  const base = { title: t("Montar time"), description: t("Monte um time de até 6 Digimon e veja status, atributos e fraquezas do grupo em cada jogo.") };
   const { game, numbers } = await readTeam(props);
+  const base = (await props.params).p?.length
+    ? { title: t("Montar time em {game}", { game: game.short }), description: t("Monte um time de até 6 Digimon de {game} e veja status, atributos e fraquezas do grupo.", { game: game.name }) }
+    : { title: t("Montar time"), description: t("Monte um time de até 6 Digimon e veja status, atributos e fraquezas do grupo em cada jogo.") };
   if (!numbers.length) return base;
   const found = await db.digimon.findMany({ where: { number: { in: numbers } }, select: { number: true, name: true, nameJp: true } });
   const team = numbers.map((n) => found.find((d) => d.number === n)).filter((d): d is NonNullable<typeof d> => !!d);
@@ -220,7 +222,7 @@ export default async function TeamPage(props: Props) {
           <Breadcrumbs items={[[null, t("Montar time")]]} />
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("Montar time")}</h1>
+              <h1 className="text-balance text-3xl font-bold tracking-tight [word-break:auto-phrase] sm:text-4xl">{(await props.params).p?.length ? t("Montar time em {game}", { game: game.short }) : t("Montar time")}</h1>
               <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t("Escolha um jogo e até 6 Digimon. O time fica salvo no link, então dá para compartilhar.")}</p>
             </div>
             <nav aria-label={t("Jogo")} className="inline-flex max-w-full flex-wrap rounded-[7px] border border-line bg-bg p-0.5">

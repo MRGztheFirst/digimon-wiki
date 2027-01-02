@@ -7,18 +7,20 @@ import { cn } from "@/lib/utils";
 import { getI18n } from "@/i18n/server";
 
 type Mon = { id: number; slug: string; name: string; nameJp: string | null; imageUrl: string | null; stage: { name: string; color: string } | null };
-type Group = { key: string; kind: string; req: string | null; fusion: boolean; mons: Mon[] };
+type Group = { key: string; kind: string; req: string | null; fusion: boolean; mons: Mon[]; partners: Mon[] };
 
 const PREVIEW = 8;
 const MEASURE = /^(.+?) ([≥≤]? ?\d[\d.,]*%?)$/;
 
-function groupSources(edges: RouteEdge[], mons: Map<number, Mon>) {
+function groupSources(edges: RouteEdge[], mons: Map<number, Mon>, into: boolean) {
   const groups = new Map<string, Group>();
   for (const e of edges) {
-    const fusion = e.partners.length > 0;
-    const key = [e.kind, e.req ?? "", ...(fusion ? [e.from, ...e.partners].sort((a, b) => a - b) : [])].join("|");
-    const group = groups.get(key) ?? { key, kind: e.kind, req: e.req, fusion, mons: [] };
-    for (const id of [e.from, ...e.partners]) {
+    const fusion = !into && e.partners.length > 0;
+    const team = into ? e.partners : fusion ? [e.from, ...e.partners] : [];
+    const key = [e.kind, e.req ?? "", ...[...team].sort((a, b) => a - b)].join("|");
+    const partners = into ? e.partners.map((id) => mons.get(id)).filter((m) => m !== undefined) : [];
+    const group = groups.get(key) ?? { key, kind: e.kind, req: e.req, fusion, mons: [], partners };
+    for (const id of into ? [e.to] : [e.from, ...e.partners]) {
       const m = mons.get(id);
       if (m && !group.mons.some((x) => x.id === id)) group.mons.push(m);
     }
@@ -38,9 +40,10 @@ function Requirement({ text }: { text: string }) {
   );
 }
 
-export async function EvolutionSources({ edges, mons }: { edges: RouteEdge[]; mons: Mon[] }) {
+// Com "into", mostra para quem o Digimon evolui em vez de quem evolui para ele.
+export async function EvolutionSources({ edges, mons, into = false }: { edges: RouteEdge[]; mons: Mon[]; into?: boolean }) {
   const { t, dn } = await getI18n();
-  const groups = groupSources(edges, new Map(mons.map((m) => [m.id, m])));
+  const groups = groupSources(edges, new Map(mons.map((m) => [m.id, m])), into);
   return (
     <div className="space-y-4">
       {groups.map((g, i) => {
@@ -48,14 +51,16 @@ export async function EvolutionSources({ edges, mons }: { edges: RouteEdge[]; mo
         const id = `sources-${i}`;
         const alts = g.req?.split(" / ").map((alt) => alt.split(" · ").filter((r) => !(g.fusion && r.includes(" + ")))) ?? [];
         return (
-          <article key={g.key} className="card rise-in overflow-hidden lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]" style={{ animationDelay: `${i * 70}ms` }}>
+          <article key={g.key} className={cn("card rise-in overflow-hidden", alts.length > 0 && "lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]")} style={{ animationDelay: `${i * 70}ms` }}>
             <div className="group p-4 sm:p-5">
               <h3 className="mb-3 flex flex-wrap items-center gap-2 text-sm font-semibold">
                 {g.fusion ? t("Todos estes juntos") : g.mons.length > 1 ? t("Qualquer um destes") : t("Este Digimon")}
                 {g.kind !== "normal" && <EvoKindBadge kind={g.kind} />}
+                {!alts.length && <span className="w-full text-xs font-normal text-muted sm:ml-auto sm:w-auto">{t("Requisitos ainda não estão no site.")}</span>}
+                {g.partners.length > 0 && <span className="font-normal text-muted">{t("Junto com {list}", { list: g.partners.map((m) => dn(m)).join(", ") })}</span>}
               </h3>
               {folds && <input type="checkbox" id={id} className="peer sr-only" />}
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <ul className={cn("grid gap-2 sm:grid-cols-2", !alts.length && "lg:grid-cols-4")}>
                 {g.mons.map((m, j) => (
                   <li key={m.id} className={cn("relative min-w-0", folds && j >= PREVIEW && "hidden group-has-checked:block")}>
                     <Link href={`/digimon/${m.slug}`} className="group/mon flex items-center gap-3 rounded-[8px] border border-line bg-surface p-2 transition-colors hover:border-primary/70">
@@ -76,18 +81,19 @@ export async function EvolutionSources({ edges, mons }: { edges: RouteEdge[]; mo
                 </>
               )}
             </div>
-            <div className="border-t border-line bg-surface-2/40 p-4 sm:p-5 lg:border-l lg:border-t-0">
-              <h3 className="mb-3 text-sm font-semibold">{t("Requisitos")}</h3>
-              {alts.length === 0 && <p className="text-sm text-muted">{t("Ainda não estão no site.")}</p>}
-              {alts.map((alt, j) => (
-                <div key={j}>
-                  {j > 0 && <div className="my-2.5 text-xs text-muted">{t("ou")}</div>}
-                  <ul className="flex flex-wrap gap-2" translate="no">
-                    {alt.map((r) => <Requirement key={r} text={r} />)}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            {alts.length > 0 && (
+              <div className="border-t border-line bg-surface-2/40 p-4 sm:p-5 lg:border-l lg:border-t-0">
+                <h3 className="mb-3 text-sm font-semibold">{t("Requisitos")}</h3>
+                {alts.map((alt, j) => (
+                  <div key={j}>
+                    {j > 0 && <div className="my-2.5 text-xs text-muted">{t("ou")}</div>}
+                    <ul className="flex flex-wrap gap-2" translate="no">
+                      {alt.map((r) => <Requirement key={r} text={r} />)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
           </article>
         );
       })}

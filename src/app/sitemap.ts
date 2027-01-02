@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { db } from "@/lib/db";
 import { ROUTE_GAMES, ROUTE_PRESETS, ROUTE_TARGETS, findRoutes, loadRouteEdges } from "@/lib/evolution-route";
-import { gameCode } from "@/lib/game-stats";
+import { TEAM_GAMES, gameCode } from "@/lib/game-stats";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, localizePath, type Locale } from "@/i18n/config";
 
 const SITE = "https://www.digimondb.com";
@@ -59,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     page("", 1),
     ...["/digimon", "/linhas", "/universos"].map((p) => page(p, 0.9)),
-    ...["/estagios", "/atributos", "/tipos", "/familias", "/grupos", "/anos", "/curiosidades", "/desafio", "/vantagens", "/time", "/rota", "/comparar", "/universos/comparar", "/fontes", "/sobre", "/chat", "/apoiar", "/privacidade"].map((p) => page(p, 0.6)),
+    ...["/estagios", "/atributos", "/tipos", "/familias", "/grupos", "/anos", "/curiosidades", "/desafio", "/vantagens", "/time", "/rota", "/comparar", "/universos/comparar", "/fontes", "/fontes/compilacao", "/sobre", "/chat", "/apoiar", "/privacidade"].map((p) => page(p, 0.6)),
     ...digimon.map((d) => page(`/digimon/${d.slug}`, 0.8, d.updatedAt)),
     ...digimon.filter((d) => d._count.evolutionsFrom + d._count.evolutionsTo > 0).map((d) => page(`/linhas/${d.slug}`, 0.7, d.updatedAt)),
     ...media.map((m) => page(`/universos/${m.slug}`, 0.7, m.updatedAt)),
@@ -70,6 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...groups.map((s) => page(`/grupos/${s.slug}`, 0.5)),
     ...years.map((y) => page(`/anos/${y.firstYear}`, 0.5)),
     ...routes.map((r) => page(r, 0.5)),
+    ...TEAM_GAMES.slice(1).map((g) => page(`/time/${gameCode(g.key)}`, 0.5)),
   ];
 
   return LOCALES.flatMap((locale) =>

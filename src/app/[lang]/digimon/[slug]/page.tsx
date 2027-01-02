@@ -18,7 +18,7 @@ import { encodeTeam } from "@/lib/team-code";
 import { DigimonStats } from "@/components/digimon-stats";
 import { editorEnabled } from "@/lib/editor";
 import { LOCALE_INFO } from "@/i18n/config";
-import { evolutionNames, evolutionSentences, joinSentences } from "@/lib/seo";
+import { evolutionNames, evolutionSentences, joinSentences, titleName } from "@/lib/seo";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { translatedProfile } from "@/i18n/profiles";
 import { AppearanceList, type AppearanceItem } from "@/components/appearance-list";
@@ -78,6 +78,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   });
   if (!d) return { title: t("Digimon não encontrado") };
   const name = dn(d);
+  const unique = await titleName(i18n, d);
   const topics = [
     d.evolutionsFrom.length + d.evolutionsTo.length > 0 && t("evoluções"),
     d.attacks.length > 0 && t("golpes"),
@@ -87,7 +88,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const full = other ? t("{name} ({other})", { name, other }) : name;
   const intro = d.stage ? t("{name}, Digimon de estágio {stage}.", { name: full, stage: ln(d.stage) }) : t("{name} na Digimon Database.", { name: full });
   return {
-    title: topics.length ? t("{name}: {list}", { name, list: new Intl.ListFormat(LOCALE_INFO[locale].htmlLang).format(topics) }) : name,
+    title: topics.length ? t("{name}: {list}", { name: unique, list: new Intl.ListFormat(LOCALE_INFO[locale].htmlLang).format(topics) }) : unique,
     description: joinSentences([
       td(d.summary) ?? intro,
       ...evolutionSentences(i18n, d, 3),

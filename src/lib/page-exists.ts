@@ -1,6 +1,6 @@
 import { db } from "./db";
 import { ROUTE_GAMES } from "./evolution-route";
-import { gameByCode } from "./game-stats";
+import { TEAM_GAMES, gameByCode } from "./game-stats";
 
 const find = (slug: string) => ({ where: { slug }, select: { id: true } });
 const digimon = (slug: string) => db.digimon.findUnique(find(slug));
@@ -26,6 +26,7 @@ export async function pageExists(parts: string[], q: URLSearchParams) {
     const mons = [...new Set(rest.filter((s) => s !== "-"))];
     return (await Promise.all(mons.map(digimon))).every(Boolean);
   }
+  if (section === "time") return !!gameByCode(TEAM_GAMES, slug);
   if (rest.length) return true;
   if (section === "anos") {
     const year = Number(slug);
@@ -34,4 +35,16 @@ export async function pageExists(parts: string[], q: URLSearchParams) {
     return !!(await db.digimon.findFirst({ where, select: { id: true } }));
   }
   return LOOKUP[section] ? !!(await LOOKUP[section](slug)) : true;
+}
+
+// Rotas com Digimon que não está no jogo não têm conteúdo próprio, então não valem como página principal.
+export async function linkedIn(slug: string, media: string, side: "from" | "to" | "any") {
+  const mon = { slug };
+  const where = side === "any" ? { OR: [{ from: mon }, { to: mon }] } : { [side]: mon };
+  return !!(await db.evolution.findFirst({ where: { ...where, contexts: { some: { media: { slug: media } } } }, select: { id: true } }));
+}
+
+// Digimon sem nenhuma evolução: a página de linha fica vazia, e a principal é a ficha dele.
+export async function hasLine(slug: string) {
+  return !!(await db.evolution.findFirst({ where: { OR: [{ from: { slug } }, { to: { slug } }] }, select: { id: true } }));
 }

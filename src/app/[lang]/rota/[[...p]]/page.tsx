@@ -12,9 +12,10 @@ import { EmptyState } from "@/components/digimon-card";
 import { EvolutionSources } from "@/components/evolution-sources";
 import { EVOLUTION_KINDS, type EvolutionKind } from "@/lib/constants";
 import { TEAM_GAMES, gameByCode, gameCode } from "@/lib/game-stats";
-import { ROUTE_GAMES, ROUTE_PRESETS, findRoutes, findStarts, loadRouteEdges, type RouteStep } from "@/lib/evolution-route";
+import { ROUTE_GAMES, ROUTE_PRESETS, findReach, findRoutes, findStarts, loadRouteEdges, type RouteStep } from "@/lib/evolution-route";
 import { cn } from "@/lib/utils";
 import { encodeTeam } from "@/lib/team-code";
+import { titleName } from "@/lib/seo";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { CopyLink } from "../../time/copy-link";
 
@@ -33,9 +34,18 @@ async function readRoute({ params, searchParams }: Props) {
   };
 }
 
+type T = Awaited<ReturnType<typeof getI18n>>["t"];
+function routeTitle(t: T, game: string, a?: string, b?: string) {
+  if (a && b) return t("Como evoluir {a} até {b} em {game}", { a, b, game });
+  if (b) return t("Como chegar em {name} em {game}", { name: b, game });
+  if (a) return t("Rotas de evolução de {name} em {game}", { name: a, game });
+  return t("Rota de evolução em {game}", { game });
+}
+
 export async function generateMetadata(props: Props): Promise<Metadata> {
   await localeFromParams(props.params);
-  const { t, ln, dn, locale } = await getI18n();
+  const i18n = await getI18n();
+  const { t, ln, dn, locale } = i18n;
   const { game, from, to } = await readRoute(props);
   if (!(await props.params).p?.length) return { title: t("Rota de evolução"), description: t("Escolha dois Digimon e veja o caminho mais curto entre eles nos jogos Digimon Story.") };
   const [media, found] = await Promise.all([
@@ -45,19 +55,29 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const long = media ? ln(media) : game.name;
   const short = locale === "ja" ? long : game.short;
   const [a, b] = [from, to].map((s) => found.find((d) => d.slug === s));
+  const title = routeTitle(t, short, a && (await titleName(i18n, a)), b && (await titleName(i18n, b)));
   if (!a && b) return {
-    title: t("Como chegar em {name} em {game}", { name: dn(b), game: short }),
+    title,
     description: t("Veja de quais Digimon partir e o caminho mais curto até {name} em {game}.", { name: dn(b), game: long }),
   };
-  if (a && !b) return {
-    title: t("Rotas de evolução de {name} em {game}", { name: dn(a), game: short }),
-    description: t("Escolha aonde quer chegar com {name} e veja o caminho mais curto em {game}.", { name: dn(a), game: long }),
-  };
+  if (a && !b) {
+    const into = await db.evolution.findMany({
+      where: { from: { slug: a.slug }, contexts: { some: { media: { slug: game.media } } } },
+      select: { to: { select: { name: true, nameJp: true } }, contexts: { where: { media: { slug: game.media } }, select: { requirements: true } } },
+      orderBy: { to: { number: "asc" } },
+    });
+    const names = [...new Set(into.map((e) => dn(e.to)))].slice(0, 4).join(locale === "ja" ? "、" : ", ");
+    return {
+      title,
+      description: names
+        ? t(into.some((e) => e.contexts.some((c) => c.requirements)) ? "{name} evolui para {list} em {game}. Veja os requisitos e o caminho mais curto até as formas finais." : "{name} evolui para {list} em {game}. Veja o caminho mais curto até as formas finais.", { name: dn(a), list: names, game: long })
+        : t("Escolha aonde quer chegar com {name} e veja o caminho mais curto em {game}.", { name: dn(a), game: long }),
+    };
+  }
   if (!a || !b) return {
-    title: t("Rota de evolução em {game}", { game: short }),
+    title,
     description: t("Escolha dois Digimon e veja o caminho mais curto entre eles em {game}.", { game: long }),
   };
-  const title = t("Como evoluir {a} até {b} em {game}", { a: dn(a), b: dn(b), game: short });
   const description = t("Rota de evolução de {a} até {b} em {game}, passo a passo.", { a: dn(a), b: dn(b), game: long });
   const image = { url: `/og/rota/${locale}/${gameCode(game.key)}/${a.slug}/${b.slug}.png`, width: 1200, height: 630, alt: title };
   return {
@@ -77,10 +97,11 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v)?
 
 export default async function RoutePage(props: Props) {
   await localeFromParams(props.params);
-  const { t, ln, dn, td } = await getI18n();
+  const { t, ln, dn, td, locale } = await getI18n();
   const { game, from: fromSlug, to: toSlug, r: pick } = await readRoute(props);
 
-  const [edges, ends, stages] = await Promise.all([
+  const [media, edges, ends, stages] = await Promise.all([
+    db.media.findUnique({ where: { slug: game.media }, select: { name: true, nameJp: true } }),
     loadRouteEdges(game.media),
     db.digimon.findMany({
       where: { slug: { in: [fromSlug, toSlug, ...(fromSlug && toSlug ? [] : ROUTE_PRESETS.flat())].filter((s): s is string => !!s) } },
@@ -98,6 +119,7 @@ export default async function RoutePage(props: Props) {
   const from = bySlug(fromSlug);
   const to = bySlug(toSlug);
   if ((fromSlug && !from) || (toSlug && !to)) notFound();
+  const heading = (await props.params).p?.length ? routeTitle(t, locale === "ja" && media ? ln(media) : game.short, from && dn(from), to && dn(to)) : t("Rota de evolução");
   const routes = from && to ? findRoutes(edges, from.id, to.id) : [];
   const route = routes[Math.min(pick, routes.length - 1)] ?? null;
 
@@ -108,8 +130,8 @@ export default async function RoutePage(props: Props) {
     return x && y && r ? { x, y, steps: r.length } : null;
   }).filter((p): p is NonNullable<typeof p> => !!p).slice(0, 6);
 
-  const near = to && !from ? findStarts(edges, to.id) : new Map<number, number>();
-  const direct = to && !from ? edges.filter((e) => e.to === to.id) : [];
+  const near = to && !from ? findStarts(edges, to.id) : from && !to ? findReach(edges, from.id) : new Map<number, number>();
+  const direct = to && !from ? edges.filter((e) => e.to === to.id) : from && !to ? edges.filter((e) => e.from === from.id) : [];
   const nearMons = near.size
     ? await db.digimon.findMany({ where: { id: { in: [...near.keys(), ...direct.flatMap((e) => e.partners)] } }, select: { id: true, slug: true, name: true, nameJp: true, imageUrl: true, stage: { select: { name: true, slug: true, color: true, order: true } } } })
     : [];
@@ -119,6 +141,11 @@ export default async function RoutePage(props: Props) {
     .filter((m) => (m.stage?.order ?? 99) === rookieOrder)
     .sort((a, b) => near.get(a.id)! - near.get(b.id)! || a.name.localeCompare(b.name))
     .slice(0, 8);
+  const top = Math.max(...reach.map((m) => m.stage?.order ?? 0));
+  const goals = reach
+    .filter((m) => (m.stage?.order ?? 0) === top)
+    .sort((a, b) => near.get(a.id)! - near.get(b.id)! || a.name.localeCompare(b.name))
+    .slice(0, 12);
 
   const ids = [...new Set(routes.flatMap((r) => r.flatMap((s) => [s.from, s.to, ...s.partners])))];
   const mons = ids.length
@@ -136,6 +163,21 @@ export default async function RoutePage(props: Props) {
   const ups = route?.filter((s) => s.dir === "up").length ?? 0;
   const downs = route ? route.length - ups : 0;
   const teamGame = TEAM_GAMES.find((g) => g.key === game.key);
+
+  const stepCards = (list: typeof reach, href: (m: (typeof reach)[number]) => string) => (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {list.map((m, i) => (
+        <Link key={m.id} href={href(m)} className="card rise-in group flex items-center gap-3 p-3 transition-colors hover:border-primary/70" style={{ animationDelay: `${i * 50}ms` }}>
+          <DigimonAvatar name={dn(m)} imageUrl={m.imageUrl} className="h-12 w-12 shrink-0" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold group-hover:text-primary">{dn(m)}</span>
+            <span className="mt-0.5 block font-mono text-[10.5px] uppercase tracking-wider text-muted">{near.get(m.id) === 1 ? t("1 passo") : t("{n} passos", { n: near.get(m.id)! })}</span>
+          </span>
+          <ArrowRight size={15} aria-hidden="true" className="shrink-0 text-muted transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none" />
+        </Link>
+      ))}
+    </div>
+  );
 
   const credits = reqSources.length > 0 && (
     <p className="mt-2 text-xs text-muted">
@@ -202,7 +244,7 @@ export default async function RoutePage(props: Props) {
           <Breadcrumbs items={[[null, t("Rota de evolução")]]} />
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("Rota de evolução")}</h1>
+              <h1 className="text-balance text-3xl font-bold tracking-tight [word-break:auto-phrase] sm:text-4xl">{heading}</h1>
               <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t("Diga qual Digimon você tem e qual quer ter. A rota mostra o caminho mais curto, contando digivoluções e regressões.")}</p>
             </div>
             <nav aria-label={t("Jogo")} className="inline-flex max-w-full flex-wrap rounded-[7px] border border-line bg-bg p-0.5">
@@ -271,48 +313,54 @@ export default async function RoutePage(props: Props) {
                 {credits && <div className="mt-4">{credits}</div>}
               </Section>
               <Section title={t("Por onde começar")} description={t("Quem chega em {name} com menos passos em {game}. Escolha um para ver a rota.", { name: dn(to), game: game.short })}>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {starts.map((m, i) => (
-                    <Link
-                      key={m.id}
-                      href={routeHref({ game: game.key, from: m.slug, to: to.slug })}
-                      className="card rise-in group flex items-center gap-3 p-3 transition-colors hover:border-primary/70"
-                      style={{ animationDelay: `${i * 50}ms` }}
-                    >
-                      <DigimonAvatar name={dn(m)} imageUrl={m.imageUrl} className="h-12 w-12 shrink-0" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold group-hover:text-primary">{dn(m)}</span>
-                        <span className="mt-0.5 block font-mono text-[10.5px] uppercase tracking-wider text-muted">{near.get(m.id) === 1 ? t("1 passo") : t("{n} passos", { n: near.get(m.id)! })}</span>
-                      </span>
-                      <ArrowRight size={15} aria-hidden="true" className="shrink-0 text-muted transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:transition-none" />
-                    </Link>
-                  ))}
-                </div>
+                {stepCards(starts, (m) => routeHref({ game: game.key, from: m.slug, to: to.slug }))}
               </Section>
             </>
           )
+        ) : from && !to && direct.length ? (
+          <>
+            <Section title={t("Evolui para")} description={t("Para quem {name} evolui direto em {game} e o que o jogo pede.", { name: dn(from), game: game.short })}>
+              <EvolutionSources into edges={direct} mons={nearMons} />
+              {credits && <div className="mt-4">{credits}</div>}
+            </Section>
+            <Section title={t("Até onde dá pra chegar")} description={t("As formas mais altas que {name} alcança em {game}. Escolha uma para ver a rota.", { name: dn(from), game: game.short })}>
+              {stepCards(goals, (m) => routeHref({ game: game.key, from: from.slug, to: m.slug }))}
+            </Section>
+          </>
         ) : !from || !to ? (
-          <Section title={t("Rotas populares")} description={t("Comece por uma destas ou escolha os dois Digimon acima.")}>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {presets.map(({ x, y, steps }, i) => (
-                <Link key={`${x.slug}-${y.slug}`} href={routeHref({ game: game.key, from: x.slug, to: y.slug })} className="card rise-in group flex flex-col gap-2.5 p-3 transition-colors hover:border-primary/70" style={{ animationDelay: `${i * 60}ms` }}>
-                  <span className="flex items-center gap-3">
-                    <DigimonAvatar name={dn(x)} imageUrl={x.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 motion-reduce:transition-none" />
-                    <span className="flex min-w-0 flex-1 items-center gap-2">
-                      <span className="h-px flex-1 border-t border-dashed border-line transition-colors group-hover:border-primary/70" aria-hidden="true" />
-                      <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-wider text-muted">{t("{n} passos", { n: steps })}</span>
-                      <span className="h-px flex-1 border-t border-dashed border-line transition-colors group-hover:border-primary/70" aria-hidden="true" />
+          <>
+            {from && (
+              <div className="space-y-4">
+                <EmptyState>{t(inGame.has(from.id) ? "{names} não evolui para mais nenhum Digimon em {game}." : "{names} não aparece em {game}.", { names: dn(from), game: game.short })}</EmptyState>
+                {inGame.has(from.id) && (
+                  <div className="text-center">
+                    <Link href={routeHref({ game: game.key, to: from.slug })} className="btn btn-ghost">{t("Como chegar em {name} em {game}", { name: dn(from), game: game.short })}</Link>
+                  </div>
+                )}
+              </div>
+            )}
+            <Section title={t("Rotas populares")} description={t("Comece por uma destas ou escolha os dois Digimon acima.")}>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {presets.map(({ x, y, steps }, i) => (
+                  <Link key={`${x.slug}-${y.slug}`} href={routeHref({ game: game.key, from: x.slug, to: y.slug })} className="card rise-in group flex flex-col gap-2.5 p-3 transition-colors hover:border-primary/70" style={{ animationDelay: `${i * 60}ms` }}>
+                    <span className="flex items-center gap-3">
+                      <DigimonAvatar name={dn(x)} imageUrl={x.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 motion-reduce:transition-none" />
+                      <span className="flex min-w-0 flex-1 items-center gap-2">
+                        <span className="h-px flex-1 border-t border-dashed border-line transition-colors group-hover:border-primary/70" aria-hidden="true" />
+                        <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-wider text-muted">{t("{n} passos", { n: steps })}</span>
+                        <span className="h-px flex-1 border-t border-dashed border-line transition-colors group-hover:border-primary/70" aria-hidden="true" />
+                      </span>
+                      <DigimonAvatar name={dn(y)} imageUrl={y.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:-translate-x-1.5 motion-reduce:transition-none" />
                     </span>
-                    <DigimonAvatar name={dn(y)} imageUrl={y.imageUrl} className="h-12 w-12 shrink-0 transition-transform duration-300 group-hover:-translate-x-1.5 motion-reduce:transition-none" />
-                  </span>
-                  <span className="flex items-baseline justify-between gap-3 text-sm font-semibold">
-                    <span className="truncate group-hover:text-primary">{dn(x)}</span>
-                    <span className="truncate text-right group-hover:text-primary">{y.name}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </Section>
+                    <span className="flex items-baseline justify-between gap-3 text-sm font-semibold">
+                      <span className="truncate group-hover:text-primary">{dn(x)}</span>
+                      <span className="truncate text-right group-hover:text-primary">{y.name}</span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </Section>
+          </>
         ) : from.id === to.id ? (
           <EmptyState>{t("Escolha dois Digimon diferentes.")}</EmptyState>
         ) : !route ? (

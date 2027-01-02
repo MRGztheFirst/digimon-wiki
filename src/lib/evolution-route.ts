@@ -56,6 +56,8 @@ export function findStarts(edges: RouteEdge[], goal: number) {
   return dist;
 }
 
+export const findReach = (edges: RouteEdge[], start: number) => findStarts(edges.map((e) => ({ ...e, from: e.to, to: e.from })), start);
+
 export function findRoutes(edges: RouteEdge[], start: number, goal: number, limit = 4): RouteStep[][] {
   if (start === goal) return [];
   const next = new Map<number, RouteStep[]>();

@@ -8,7 +8,7 @@ import { Container, PageHeader } from "@/components/ui";
 import { AttributeBadge, StageBadge } from "@/components/badges";
 import { param } from "@/lib/utils";
 import { editorEnabled } from "@/lib/editor";
-import { evolutionNames, evolutionSentences, joinSentences } from "@/lib/seo";
+import { evolutionNames, evolutionSentences, joinSentences, titleName } from "@/lib/seo";
 import { getI18n, localeFromParams } from "@/i18n/server";
 
 const MAX_NAMES = 5;
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (!d) return { title: t("Linha evolutiva") };
   const name = dn(d);
   return {
-    title: t("Linha evolutiva de {name}", { name }),
+    title: t("Linha evolutiva de {name}", { name: await titleName(i18n, d) }),
     description: joinSentences([t("Árvore evolutiva interativa de {name}.", { name }), ...evolutionSentences(i18n, d, MAX_NAMES)], locale),
   };
 }

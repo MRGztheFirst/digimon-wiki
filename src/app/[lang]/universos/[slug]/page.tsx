@@ -11,6 +11,7 @@ import { DigimonCard, DigimonChip, EmptyState } from "@/components/digimon-card"
 import { MEDIA_ICONS } from "@/components/media-timeline";
 import { EVOLUTION_KINDS, FEATURE_CATEGORIES, MEDIA_KINDS, evoKindOf, mediaKindOf, type FeatureCategory } from "@/lib/constants";
 import { cn, yearRange } from "@/lib/utils";
+import { titleName } from "@/lib/seo";
 import { getI18n, localeFromParams } from "@/i18n/server";
 import { DW1_MEDIA, dw1Breakdown } from "@/lib/dw1";
 import { Dw1Table } from "@/components/dw1-requirements";
@@ -22,9 +23,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   await localeFromParams(params);
-  const { t, td, ln } = await getI18n();
+  const i18n = await getI18n();
+  const { t, td } = i18n;
   const m = await db.media.findUnique({ where: { slug }, select: { name: true, nameJp: true, description: true } });
-  return { title: m ? ln(m) : t("Universo"), description: td(m?.description) ?? undefined };
+  return { title: m ? await titleName(i18n, m, "media") : t("Universo"), description: td(m?.description) ?? undefined };
 }
 
 const FEATURE_ICONS: Record<FeatureCategory, React.ReactNode> = {

@@ -1,4 +1,5 @@
 import type { i18nFor } from "@/i18n/server";
+import { db } from "./db";
 
 type I18n = ReturnType<typeof i18nFor>;
 type Named = { name: string; nameJp: string | null };
@@ -32,3 +33,12 @@ export function evolutionSentences({ t, dn, locale }: I18n, d: WithEvolutions, m
 
 export const joinSentences = (parts: (string | null | undefined)[], locale: I18n["locale"]) =>
   parts.filter(Boolean).join(locale === "ja" ? "" : " ");
+
+// Em japonês, alguns Digimon e obras têm exatamente o mesmo nome. O título leva o nome internacional junto para não repetir.
+export async function titleName({ locale, dn, ln }: I18n, d: Named, kind: "digimon" | "media" = "digimon") {
+  const name = kind === "media" ? ln(d) : dn(d);
+  if (locale !== "ja" || !d.nameJp || d.nameJp === d.name) return name;
+  const where = { nameJp: d.nameJp };
+  const same = kind === "media" ? await db.media.count({ where }) : await db.digimon.count({ where });
+  return same > 1 ? `${name}（${d.name}）` : name;
+}

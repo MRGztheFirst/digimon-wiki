@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, isLocale, localizePath, type Locale } from "@/i18n/config";
 import { ROUTE_GAMES } from "@/lib/evolution-route";
-import { gameByCode, gameCode } from "@/lib/game-stats";
+import { TEAM_GAMES, gameByCode, gameCode } from "@/lib/game-stats";
 import { MOVED_DIGIMON, MOVED_TYPES } from "@/lib/moved";
-import { pageExists } from "@/lib/page-exists";
+import { hasLine, linkedIn, pageExists } from "@/lib/page-exists";
 
 const SITE = "https://www.digimondb.com";
 
@@ -39,12 +39,25 @@ function movedPath([section, ...rest]: string[]) {
   return target ? `/${section}/${target}` : null;
 }
 
-function canonicalPath(path: string, [section, slug, from, to]: string[]) {
-  if (section === "time") return "/time";
+async function canonicalPath(path: string, [section, slug, from, to]: string[]) {
+  if (section === "time") {
+    const game = gameByCode(TEAM_GAMES, slug) ?? TEAM_GAMES[0];
+    return game === TEAM_GAMES[0] ? "/time" : `/time/${gameCode(game.key)}`;
+  }
+  if (section === "linhas" && slug && !(await hasLine(slug).catch(() => true))) return `/digimon/${encodeURIComponent(slug)}`;
   const game = section === "rota" && slug ? gameByCode(ROUTE_GAMES, slug) : undefined;
   if (!game) return path;
   const base = `/rota/${gameCode(game.key)}`;
-  return to && to !== "-" ? `${base}/${encodeURIComponent(from)}/${encodeURIComponent(to)}` : base;
+  const a = from && from !== "-" ? from : null;
+  const b = to && to !== "-" ? to : null;
+  if (!a && !b) return base;
+  const own = `${base}/${a ? encodeURIComponent(a) : "-"}${b ? `/${encodeURIComponent(b)}` : ""}`;
+  try {
+    const checks = a && b ? [linkedIn(a, game.media, "any"), linkedIn(b, game.media, "any")] : [a ? linkedIn(a, game.media, "from") : linkedIn(b!, game.media, "to")];
+    return (await Promise.all(checks)).every(Boolean) ? own : base;
+  } catch {
+    return own;
+  }
 }
 
 async function isMissing(parts: string[], q: URLSearchParams) {
@@ -98,7 +111,7 @@ export async function proxy(req: NextRequest) {
     url.pathname = `/${DEFAULT_LOCALE}${path === "/" ? "" : path}`;
     res = NextResponse.rewrite(url);
   }
-  res.headers.set("Link", linkHeader(canonicalPath(path, parts), locale));
+  res.headers.set("Link", linkHeader(await canonicalPath(path, parts), locale));
   return res;
 }
 
