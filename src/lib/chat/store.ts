@@ -182,6 +182,9 @@ export function deleteAccount(userId: number) {
   });
 }
 
+export const reportCount = () =>
+  get<{ n: number }>("SELECT COUNT(DISTINCT r.message_id) AS n FROM reports r JOIN messages m ON m.id = r.message_id WHERE m.reviewed = 0")!.n;
+
 export function queue() {
   const reported = all<Row & { hidden: number; reports: number }>(
     `SELECT m.id, u.nick, u.partner, m.body, m.lang, m.created_at AS at, u.subject, m.hidden, COUNT(*) AS reports

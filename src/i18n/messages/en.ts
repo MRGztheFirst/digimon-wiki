@@ -947,6 +947,7 @@ const en: Record<string, string> = {
   "Apelido, parceiro e mensagens são públicos: qualquer visitante pode ver.": "Nickname, partner and messages are public: any visitor can see them.",
   "Como apagar": "How to delete it",
   "No chat, clique no seu retrato e em “Apagar minha conta”. O apelido, as mensagens e as denúncias somem na hora.": "In the chat, click your portrait and then “Delete my account”. Your nickname, messages and reports are gone right away.",
+  "O chat tem uma cópia de segurança diária, guardada só no servidor por até 7 dias. O que você apagar some dela depois desse prazo.": "The chat has a daily backup, kept only on the server for up to 7 days. Anything you delete disappears from it after that.",
   "Se a conta foi bloqueada por quebrar as regras, o código e o apelido continuam na lista de bloqueio.": "If the account was blocked for breaking the rules, the code and nickname stay on the block list.",
   "Você também pode tirar o acesso do Digimon DB na página de segurança da sua conta Google.": "You can also remove Digimon DB's access on your Google account's security page.",
   "O chat é para quem tem 13 anos ou mais.": "The chat is for people aged 13 or older.",

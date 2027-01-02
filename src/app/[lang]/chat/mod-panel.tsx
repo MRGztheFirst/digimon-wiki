@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { Bubble, Portrait } from "@/components/pixel-bubble";
+import { announceReports } from "@/components/mod-alert";
 import { PX } from "@/components/pixel-icons";
 import { useI18n } from "@/i18n/client";
 import type { Partner } from "@/lib/chat/partners";
@@ -15,7 +16,9 @@ export function ModPanel({ partners, onChange }: { partners: Partner[]; onChange
 
   const load = useCallback(async () => {
     const r = await call<Queue>("mod");
-    if (r.ok) setQueue(r);
+    if (!r.ok) return;
+    setQueue(r);
+    announceReports(r.reported.length);
   }, []);
 
   useEffect(() => {

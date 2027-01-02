@@ -947,6 +947,7 @@ const ja: Record<string, string> = {
   "Apelido, parceiro e mensagens são públicos: qualquer visitante pode ver.": "ニックネーム、パートナー、メッセージは公開され、誰でも見ることができます。",
   "Como apagar": "削除の方法",
   "No chat, clique no seu retrato e em “Apagar minha conta”. O apelido, as mensagens e as denúncias somem na hora.": "チャットで自分のアイコンを押し、「アカウントを削除」を選びます。ニックネーム、メッセージ、報告はすぐに消えます。",
+  "O chat tem uma cópia de segurança diária, guardada só no servidor por até 7 dias. O que você apagar some dela depois desse prazo.": "チャットは毎日バックアップされ、サーバー内だけに最長7日間保存されます。削除した内容は、その期間が過ぎるとバックアップからも消えます。",
   "Se a conta foi bloqueada por quebrar as regras, o código e o apelido continuam na lista de bloqueio.": "ルール違反でブロックされたアカウントは、コードとニックネームがブロックリストに残ります。",
   "Você também pode tirar o acesso do Digimon DB na página de segurança da sua conta Google.": "Googleアカウントのセキュリティページから、Digimon DBのアクセスを取り消すこともできます。",
   "O chat é para quem tem 13 anos ou mais.": "チャットは13歳以上の方が対象です。",

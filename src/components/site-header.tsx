@@ -8,6 +8,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { LanguageSelect } from "./language-select";
 import { SearchBox } from "./search-box";
 import { Logo, Wordmark } from "./logo";
+import { ReportBadge, useReports } from "./mod-alert";
 import { FEATURED, NAV, isActive, itemActive, type NavItem, type NavLink, type NavSection } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { useI18n, useSitePathname } from "@/i18n/client";
@@ -23,6 +24,8 @@ function Underline() {
 export function SiteHeader() {
   const pathname = useSitePathname();
   const { t } = useI18n();
+  const reports = useReports();
+  const chatLabel = (label: string) => (reports ? `${label} · ${t("Moderação: {n} para revisar", { n: reports })}` : label);
   const [mobile, setMobile] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const nav = useRef<HTMLElement>(null);
@@ -76,21 +79,24 @@ export function SiteHeader() {
         <nav ref={nav} className="hidden h-full items-stretch lg:flex" aria-label={t("Principal")}>
           {NAV.map((item) => {
             const active = itemActive(pathname, item);
-            if (item.href && item.highlight)
+            if (item.href && item.highlight) {
+              const label = item.href === "/chat" ? chatLabel(t(item.label)) : t(item.label);
               return (
                 <div key={item.label} className="flex items-center pl-2">
                   <Link
                     href={item.href}
-                    aria-label={t(item.label)}
-                    title={t(item.label)}
+                    aria-label={label}
+                    title={label}
                     aria-current={active ? "page" : undefined}
-                    className={cn("btn h-8 rounded-full px-2.5 xl:px-3", item.highlight === "solid" ? "btn-primary" : "btn-ghost", active && "border-[var(--holo)]")}
+                    className={cn("btn relative h-8 rounded-full px-2.5 xl:px-3", item.highlight === "solid" ? "btn-primary" : "btn-ghost", active && "border-[var(--holo)]")}
                   >
                     {item.icon && <item.icon />}
                     <span className={cn(item.highlight === "ghost" && "hidden xl:inline")}>{t(item.label)}</span>
+                    {item.href === "/chat" && <ReportBadge count={reports} />}
                   </Link>
                 </div>
               );
+            }
             if (item.href)
               return (
                 <Link key={item.label} href={item.href} aria-current={active ? "page" : undefined} className={cn(TOP, active ? "font-medium text-fg" : "text-muted hover:text-fg")}>
@@ -133,8 +139,9 @@ export function SiteHeader() {
               <SearchBox compact placeholder={t("Buscar Digimon, golpes...")} menuClassName="right-0 w-[min(26rem,calc(100vw-2rem))]" />
             </div>
           )}
-          <Link href="/chat" aria-label={t("Chat da comunidade")} title={t("Chat da comunidade")} className="btn btn-primary h-9 w-9 rounded-[8px] p-0 lg:hidden">
+          <Link href="/chat" aria-label={chatLabel(t("Chat da comunidade"))} title={chatLabel(t("Chat da comunidade"))} className="btn btn-primary relative h-9 w-9 rounded-[8px] p-0 lg:hidden">
             <PX.chat />
+            <ReportBadge count={reports} />
           </Link>
           <Link
             href="/apoiar"

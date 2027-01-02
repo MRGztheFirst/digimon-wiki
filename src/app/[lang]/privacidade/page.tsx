@@ -4,7 +4,7 @@ import { LOCALE_INFO } from "@/i18n/config";
 import { getI18n, localeFromParams } from "@/i18n/server";
 
 const CONTACT = "digimondb.contato@gmail.com";
-const UPDATED = new Date("2027-01-01T12:00:00Z");
+const UPDATED = new Date("2027-01-02T12:00:00Z");
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   await localeFromParams(params);
@@ -38,6 +38,7 @@ export default async function PrivacyPage({ params }: { params: Promise<{ lang: 
     ]],
     [t("Como apagar"), [
       t("No chat, clique no seu retrato e em “Apagar minha conta”. O apelido, as mensagens e as denúncias somem na hora."),
+      t("O chat tem uma cópia de segurança diária, guardada só no servidor por até 7 dias. O que você apagar some dela depois desse prazo."),
       t("Se a conta foi bloqueada por quebrar as regras, o código e o apelido continuam na lista de bloqueio."),
       t("Você também pode tirar o acesso do Digimon DB na página de segurança da sua conta Google."),
       t("O chat é para quem tem 13 anos ou mais."),

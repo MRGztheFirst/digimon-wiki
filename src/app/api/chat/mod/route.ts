@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { chatEnabled } from "@/lib/chat/config";
 import { fail, json, member, readWrite, toId } from "@/lib/chat/http";
-import { approve, ban, queue, unban } from "@/lib/chat/store";
+import { approve, ban, queue, reportCount, unban } from "@/lib/chat/store";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,8 @@ const ACTIONS: Record<string, (id: number) => boolean> = { approve, ban, unban }
 export function GET(req: NextRequest) {
   if (!chatEnabled()) return fail("off", 503);
   const m = member(req);
-  return m.user?.owner ? json(queue()) : fail("not-found", 404);
+  if (!m.user?.owner) return fail("not-found", 404);
+  return json(req.nextUrl.searchParams.has("count") ? { count: reportCount() } : queue());
 }
 
 export async function POST(req: NextRequest) {
