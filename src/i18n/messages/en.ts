@@ -832,7 +832,6 @@ const en: Record<string, string> = {
   "Como a equipe compila": "How our team compiles data",
   "Dados reunidos de fontes da comunidade e cruzados quando há mais de uma. Cada registro mantém o crédito da fonte de origem.": "Data gathered from community sources and cross-checked when there is more than one. Every entry keeps the credit of its original source.",
   "Dado": "Data",
-  "Cruzado entre": "Cross-checked between",
   "Registros": "Entries",
   "Classificação (nível, atributo e tipo)": "Classification (level, attribute and type)",
   "Ligações da árvore evolutiva": "Evolution tree links",
@@ -845,7 +844,6 @@ const en: Record<string, string> = {
   "Ver o que foi cruzado em cada jogo": "See what was cross-checked in each game",
   "Referências": "References",
   "Guias de jogadores usados na compilação:": "Player guides used in the compilation:",
-  "Quando só uma fonte tem o dado, aparece só o nome dela. Quando duas fontes batem, aparecem as duas.": "Data that only one source has shows just that source's name. When two sources match, both are shown.",
   "Guia de jogador": "Player guide",
   "Wiki": "Wiki",
   "Próximo": "Next",
@@ -967,6 +965,10 @@ const en: Record<string, string> = {
   "O chat é para quem tem 13 anos ou mais.": "The chat is for people aged 13 or older.",
   "Fale comigo": "Contact",
   "Dúvidas ou pedidos sobre seus dados:": "Questions or requests about your data:",
+  "Mostrar menos": "Show less",
+  "Mostrar os outros {n}": "Show the other {n}",
+  "O número soma evoluções e requisitos. Abra um jogo para ver cada um e as fontes.": "The number adds up evolutions and requirements. Open a game to see each one and the sources.",
+  "Ver a obra": "View title",
 };
 
 export default en;

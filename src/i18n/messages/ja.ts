@@ -832,7 +832,6 @@ const ja: Record<string, string> = {
   "Como a equipe compila": "チームによる編集の方法",
   "Dados reunidos de fontes da comunidade e cruzados quando há mais de uma. Cada registro mantém o crédito da fonte de origem.": "コミュニティの出典から集めたデータを、複数ある場合は照合しています。各項目には元の出典を引き続き明記します。",
   "Dado": "データ",
-  "Cruzado entre": "照合した出典",
   "Registros": "件数",
   "Classificação (nível, atributo e tipo)": "分類（世代・属性・タイプ）",
   "Ligações da árvore evolutiva": "進化ツリーのつながり",
@@ -845,7 +844,6 @@ const ja: Record<string, string> = {
   "Ver o que foi cruzado em cada jogo": "ゲームごとの照合内容を見る",
   "Referências": "参考資料",
   "Guias de jogadores usados na compilação:": "編集に使ったプレイヤー作成のガイド：",
-  "Quando só uma fonte tem o dado, aparece só o nome dela. Quando duas fontes batem, aparecem as duas.": "1つの出典にしかないデータはその出典名だけを、2つの出典が一致したデータは両方を表示します。",
   "Guia de jogador": "プレイヤー作成のガイド",
   "Wiki": "Wiki",
   "Próximo": "次へ",
@@ -967,6 +965,10 @@ const ja: Record<string, string> = {
   "O chat é para quem tem 13 anos ou mais.": "チャットは13歳以上の方が対象です。",
   "Fale comigo": "お問い合わせ",
   "Dúvidas ou pedidos sobre seus dados:": "データに関するご質問、ご依頼：",
+  "Mostrar menos": "閉じる",
+  "Mostrar os outros {n}": "残り{n}件を表示",
+  "O número soma evoluções e requisitos. Abra um jogo para ver cada um e as fontes.": "数字は進化と条件の合計です。作品を開くと内訳と出典が見られます。",
+  "Ver a obra": "作品を見る",
 };
 
 export default ja;

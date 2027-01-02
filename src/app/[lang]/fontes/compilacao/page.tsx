@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
+import { ChevronDown } from "lucide-react";
 import Link from "@/components/link";
 import { Container, PageHeader, Section } from "@/components/ui";
-import { REVIEW_STATUSES } from "@/lib/constants";
 import { ATTACK_BASIS, CLASSIFICATION_BASIS, EDGE_BASIS, compiledData } from "@/lib/compiled";
-import { cn } from "@/lib/utils";
 import { getI18n, localeFromParams } from "@/i18n/server";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -12,16 +11,14 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return { title: t("Como a equipe compila") };
 }
 
-function Marker({ color }: { color: string }) {
-  return <span className="h-3.5 w-1 shrink-0 rounded-full" style={{ background: color }} aria-hidden="true" />;
-}
+const SHOWN = 12;
+type Game = Awaited<ReturnType<typeof compiledData>>["games"][number];
 
 export default async function CompiledPage({ params }: { params: Promise<{ lang: string }> }) {
   await localeFromParams(params);
   const { t, td, ln, num } = await getI18n();
   const data = await compiledData();
   const basisList = (b: string | string[]) => (Array.isArray(b) ? b : b.split(" · ")).map((x) => td(x)).join(", ");
-  const color = REVIEW_STATUSES.compiled.color;
   const rows: [string, string, number][] = [
     [t("Classificação (nível, atributo e tipo)"), basisList(CLASSIFICATION_BASIS), data.classification],
     [t("Golpes"), basisList(ATTACK_BASIS), data.attacks],
@@ -29,47 +26,55 @@ export default async function CompiledPage({ params }: { params: Promise<{ lang:
     [t("Evoluções nos jogos"), t("veja por jogo abaixo"), data.contexts],
     [t("Requisitos de evolução"), t("veja por jogo abaixo"), data.requirements],
   ];
-  const head = "hidden gap-4 border-b border-line bg-surface-2/60 px-4 py-2 font-mono text-[10.5px] uppercase tracking-wider text-muted sm:grid";
+  // Uma linha por jogo. As fontes e o link aparecem ao abrir.
+  const row = (g: Game) => (
+    <li key={g.media.id} className="min-w-0 border-b border-line">
+      <details className="group/jogo">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 py-2 text-sm hover:text-primary [&::-webkit-details-marker]:hidden">
+          <span className="h-3.5 w-1 shrink-0 rounded-full" style={{ background: g.media.color }} aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate font-medium">{ln(g.media)}</span>
+          <span className="shrink-0 font-mono text-xs tabular-nums text-muted">{num(g.contexts + g.requirements)}</span>
+          <ChevronDown size={14} aria-hidden="true" className="shrink-0 text-muted transition-transform group-open/jogo:rotate-180" />
+        </summary>
+        <div className="space-y-1 pb-3 pl-3.5 text-xs leading-relaxed text-muted">
+          <p>{t("Evoluções")}: {num(g.contexts)} · {t("Requisitos")}: {num(g.requirements)}</p>
+          <p>{t("Fontes")}: {basisList([...g.bases])}</p>
+          <Link href={`/universos/${g.media.slug}`} className="link">{t("Ver a obra")}</Link>
+        </div>
+      </details>
+    </li>
+  );
+  const grid = "grid items-start gap-x-8 sm:grid-cols-2 xl:grid-cols-3";
 
   return (
     <div>
-      <PageHeader crumbs={[["/fontes", t("Fontes e confiabilidade")], [null, t("Como a equipe compila")]]} eyebrow={t("Compilado pela equipe")} title={t("Como a equipe compila")}
+      <PageHeader crumbs={[["/fontes", t("Fontes e confiabilidade")], [null, t("Como a equipe compila")]]} title={t("Como a equipe compila")}
         subtitle={t("Dados reunidos de fontes da comunidade e cruzados quando há mais de uma. Cada registro mantém o crédito da fonte de origem.")} />
-      <Container className="holo space-y-14 py-10">
+      <Container className="space-y-10 py-8">
         <Section id="dados" title={t("O que já foi cruzado")}>
-          <div className="holo-box holo-tr rounded-[8px]">
-            <div className={cn(head, "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px]")}>
-              <span>{t("Dado")}</span>
-              <span>{t("Cruzado entre")}</span>
-              <span className="text-right">{t("Registros")}</span>
-            </div>
+          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
             {rows.map(([label, basis, n]) => (
-              <div key={label} className="holo-cell grid gap-1.5 border-b border-line px-4 py-3.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_100px] sm:items-center sm:gap-4">
-                <span className="flex items-center gap-2.5 text-sm font-semibold"><Marker color={color} />{label}</span>
-                <span className="text-sm text-muted">{basis}</span>
-                <span className="font-mono text-sm tabular-nums sm:text-right">{num(n)}</span>
+              <div key={label} className="flex min-w-0 flex-col">
+                <dt className="order-2 text-sm font-medium">{label}</dt>
+                <dd className="order-1 font-display text-2xl font-semibold tabular-nums">{num(n)}</dd>
+                <dd className="order-3 mt-1 text-xs leading-relaxed text-muted">{basis}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </Section>
 
-        <Section id="jogos" title={t("Por jogo")} description={t("Quando só uma fonte tem o dado, aparece só o nome dela. Quando duas fontes batem, aparecem as duas.")}>
-          <div className="holo-box holo-bl rounded-[8px]">
-            <div className={cn(head, "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_90px_90px]")}>
-              <span>{t("Jogo")}</span>
-              <span>{t("Fontes")}</span>
-              <span className="text-right">{t("Evoluções")}</span>
-              <span className="text-right">{t("Requisitos")}</span>
-            </div>
-            {data.games.map((g) => (
-              <div key={g.media.id} className="holo-cell grid gap-1.5 border-b border-line px-4 py-3.5 last:border-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_90px_90px] sm:items-center sm:gap-4">
-                <Link href={`/universos/${g.media.slug}`} className="flex items-center gap-2.5 text-sm font-semibold hover:text-primary"><Marker color={g.media.color} />{ln(g.media)}</Link>
-                <span className="text-sm text-muted">{basisList([...g.bases])}</span>
-                <span className={cn("font-mono text-sm tabular-nums sm:text-right", g.contexts ? "text-fg" : "text-muted")}>{num(g.contexts)}</span>
-                <span className={cn("font-mono text-sm tabular-nums sm:text-right", g.requirements ? "text-fg" : "text-muted")}>{num(g.requirements)}</span>
-              </div>
-            ))}
-          </div>
+        <Section id="jogos" title={t("Por jogo")} description={t("O número soma evoluções e requisitos. Abra um jogo para ver cada um e as fontes.")}>
+          <ul className={grid}>{data.games.slice(0, SHOWN).map(row)}</ul>
+          {data.games.length > SHOWN && (
+            <details className="group/mais mt-5">
+              <summary className="btn btn-ghost w-fit cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <span className="group-open/mais:hidden">{t("Mostrar os outros {n}", { n: data.games.length - SHOWN })}</span>
+                <span className="hidden group-open/mais:inline">{t("Mostrar menos")}</span>
+                <ChevronDown size={15} aria-hidden="true" className="transition-transform group-open/mais:rotate-180" />
+              </summary>
+              <ul className={`${grid} mt-4`}>{data.games.slice(SHOWN).map(row)}</ul>
+            </details>
+          )}
         </Section>
       </Container>
     </div>
